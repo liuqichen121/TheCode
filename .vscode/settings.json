@@ -1,0 +1,26 @@
+{
+    "cph.general.defaultLanguage": "cpp",
+    // "cph.general.defaultLanguageTemplateFileLocation": "E:\\Code\\template.cpp",    // 这是你的模板文件路径
+    "cph.general.firstTime": false,
+    "cph.language.cpp.SubmissionCompiler": "GNU G++20 6.4.0",   // 使用 C++20 标准
+    "cph.language.cpp.Args": "-std=c++20 -O2",    // -O2
+    "files.associations": {
+        "regex": "cpp",
+        "set": "cpp",
+        "iostream": "cpp"
+    },
+    "cmake.sourceDirectory": "/home/liuqichen121/code/HelloWorld",
+    "cmake.ignoreCMakeListsMissing": true,
+    "C_Cpp.autocompleteAddParentheses": true,
+
+    // Python: 使用 py/.venv 虚拟环境，cv2 的类型提示(.pyi)才能被 Pylance 识别
+    "python.defaultInterpreterPath": "${workspaceFolder}/py/.venv/bin/python",
+    "python.terminal.activateEnvironment": true,
+
+    // cv2 的 .pyi 存根只存在于 venv 的 site-packages 里。
+    // 全局解释器 /usr/bin/python3 的 cv2 是 ROS 的纯 .so（无存根），Pylance 无法补全；
+    // 这里把 venv 的 site-packages 加入 Pylance 搜索路径，保证无论选中哪个解释器都能补全 cv2。
+    "python.analysis.extraPaths": [
+        "${workspaceFolder}/py/.venv/lib/python3.14/site-packages"
+    ]
+}

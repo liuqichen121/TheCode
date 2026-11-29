@@ -1,0 +1,8 @@
+CompileFlags:
+  CompilationDatabase: build-clangd
+
+Diagnostics:
+  ClangTidy:
+    Add: []
+  UnusedIncludes: Strict
+  MissingIncludes: Strict

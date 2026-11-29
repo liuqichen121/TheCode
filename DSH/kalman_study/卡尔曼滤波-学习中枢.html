@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>卡尔曼滤波 · 学习中枢 | Kalman Filter from the Ground Up</title>
+<style>
+:root{
+  --ink:#1b1a17; --ink-2:#4b4740; --ink-3:#7c766b;
+  --paper:#faf8f3; --card:#ffffff; --line:#e8e2d6; --line-2:#d9d2c3;
+  --teal:#0f766e; --teal-2:#14b8a6; --teal-soft:#e6f4f1;
+  --amber:#b45309; --amber-soft:#fdf2e2;
+  --blue:#1d4ed8; --blue-soft:#e8effd;
+  --violet:#6d28d9; --violet-soft:#f0eafc;
+  --rose:#be123c; --rose-soft:#fdeaee;
+  --shadow:0 1px 2px rgba(28,25,23,.04), 0 8px 24px -12px rgba(28,25,23,.14);
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; color:var(--ink); background:var(--paper);
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:15px; line-height:1.7; -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(rgba(28,25,23,.045) 1px, transparent 1px);
+  background-size:22px 22px;
+}
+a{color:inherit;text-decoration:none}
+h1,h2,h3,.serif{font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",Georgia,serif; letter-spacing:.01em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+
+/* ---------- header ---------- */
+header.top{
+  position:sticky;top:0;z-index:40;
+  backdrop-filter:saturate(160%) blur(14px);
+  background:rgba(250,248,243,.82);
+  border-bottom:1px solid var(--line);
+}
+.top-in{display:flex;align-items:center;gap:18px;height:64px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700}
+.mark{
+  width:36px;height:36px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;
+  background:linear-gradient(135deg,#0f766e,#14b8a6 60%,#5eead4);
+  box-shadow:0 6px 16px -6px rgba(15,118,110,.55); font-size:13px; letter-spacing:.02em;
+}
+.brand small{display:block;font-weight:400;font-size:11px;color:var(--ink-3);letter-spacing:.14em;text-transform:uppercase}
+nav.top-nav{margin-left:auto;display:flex;gap:4px}
+nav.top-nav a{
+  padding:7px 12px;border-radius:999px;font-size:13.5px;color:var(--ink-2);
+  transition:.18s; 
+}
+nav.top-nav a:hover{background:#fff;color:var(--teal);box-shadow:var(--shadow)}
+.progress-pill{
+  display:flex;align-items:center;gap:9px;padding:6px 12px 6px 8px;border:1px solid var(--line);
+  border-radius:999px;background:#fff;font-size:12.5px;color:var(--ink-2);white-space:nowrap
+}
+.ring{width:26px;height:26px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:3.2;stroke-linecap:round}
+.ring .bg{stroke:#ece7dc}
+.ring .fg{stroke:var(--teal);transition:stroke-dashoffset .5s ease}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 40px;position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:54px;align-items:center}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:8px;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--teal);font-weight:700;margin-bottom:16px
+}
+.eyebrow::before{content:"";width:22px;height:2px;background:var(--teal);border-radius:2px}
+h1.hero-title{font-size:52px;line-height:1.14;margin:0 0 18px;font-weight:700}
+h1.hero-title em{font-style:normal;color:var(--teal)}
+.hero-sub{font-size:16.5px;color:var(--ink-2);max-width:520px;margin:0 0 26px}
+.hero-sub b{color:var(--ink);font-weight:600}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{
+  display:inline-flex;align-items:center;gap:9px;padding:11px 18px;border-radius:12px;font-size:14px;
+  font-weight:600;border:1px solid transparent;transition:.18s;cursor:pointer
+}
+.btn-primary{background:linear-gradient(135deg,#0f766e,#0d9488);color:#fff;box-shadow:0 10px 24px -12px rgba(13,148,136,.8)}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 14px 28px -12px rgba(13,148,136,.9)}
+.btn-ghost{background:#fff;border-color:var(--line-2);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+.stats{display:flex;gap:26px;margin-top:34px;flex-wrap:wrap}
+.stat b{display:block;font-family:"Noto Serif SC",serif;font-size:24px;line-height:1.2}
+.stat span{font-size:12px;color:var(--ink-3);letter-spacing:.05em}
+
+.hero-card{
+  position:relative;background:#fff;border:1px solid var(--line);border-radius:24px;padding:26px 26px 22px;
+  box-shadow:0 30px 60px -40px rgba(28,25,23,.5), var(--shadow); overflow:hidden;
+}
+.hero-card::before{
+  content:"";position:absolute;inset:-40% -30% auto auto;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%, rgba(20,184,166,.18), transparent 65%);
+}
+.eq{
+  font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-size:19px;color:var(--ink);
+  padding:16px 6px 14px;border-bottom:1px dashed var(--line);margin-bottom:14px;white-space:nowrap;overflow:auto
+}
+.eq .op{color:var(--ink-3)}
+.eq sub,.eq sup{font-size:.58em;line-height:0}
+.eq sub{vertical-align:-.28em}
+.eq sup{vertical-align:.42em}
+.eq .hl{color:var(--teal);font-weight:600}
+.hero-card p{margin:0 0 14px;font-size:13.5px;color:var(--ink-2)}
+.hero-card .kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;color:var(--ink-2)}
+.hero-card .kv i{font-style:normal;color:var(--teal);font-weight:700;font-family:serif}
+.chapter-strip{display:flex;gap:8px;margin-top:16px}
+.chapter-strip span{
+  flex:1;height:6px;border-radius:3px;background:#ece7dc;overflow:hidden;position:relative
+}
+.chapter-strip span.done{background:var(--teal-2)}
+
+/* ---------- sections ---------- */
+section{padding:52px 0;scroll-margin-top:80px}
+.sec-head{display:block;margin-bottom:26px}
+.sec-head .row{display:flex;align-items:center;gap:14px}
+.sec-head h2{font-size:30px;margin:0;line-height:1.2}
+.sec-head p{margin:10px 0 0;color:var(--ink-3);font-size:14px;max-width:640px}
+.sec-num{font-family:Georgia,serif;font-size:13px;color:var(--teal);letter-spacing:.1em;border:1px solid var(--teal-soft);background:var(--teal-soft);padding:3px 9px;border-radius:999px}
+
+/* filters */
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{
+  border:1px solid var(--line-2);background:#fff;color:var(--ink-2);padding:6px 12px;border-radius:999px;
+  font-size:13px;cursor:pointer;transition:.16s
+}
+.chip:hover{border-color:var(--teal);color:var(--teal)}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.search{
+  margin-left:auto;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line-2);
+  border-radius:999px;padding:7px 14px;min-width:240px
+}
+.search input{border:0;outline:0;font:inherit;font-size:13.5px;width:100%;background:transparent;color:var(--ink)}
+.search kbd{font-family:inherit;font-size:11px;color:var(--ink-3);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 5px}
+
+/* resource grid */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{
+  position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:20px 20px 16px;display:flex;flex-direction:column;gap:10px;transition:.2s;overflow:hidden
+}
+.card::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent,var(--teal));opacity:.9}
+.card:hover{transform:translateY(-2px);box-shadow:0 18px 36px -24px rgba(28,25,23,.45);border-color:var(--line-2)}
+.card .badge{
+  align-self:flex-start;font-size:11px;letter-spacing:.06em;font-weight:700;padding:3px 9px;border-radius:6px;
+  color:var(--accent);background:color-mix(in srgb, var(--accent) 11%, #fff)
+}
+.card h3{margin:0;font-size:16.5px;line-height:1.45;font-weight:700}
+.card .desc{margin:0;font-size:13.2px;color:var(--ink-2);line-height:1.65;flex:1}
+.card .tags{display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11.5px;color:var(--ink-3);background:#f6f3ec;border:1px solid var(--line);padding:2px 8px;border-radius:6px}
+.card .go{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-3);border-top:1px dashed var(--line);padding-top:11px;margin-top:2px}
+.card .go a{color:var(--accent);font-weight:600}
+.card .go a:hover{text-decoration:underline}
+.card .go .host{margin-left:auto;font-size:11.5px;color:var(--ink-3)}
+.star{position:absolute;right:14px;top:14px;font-size:12px;color:var(--amber)}
+
+/* chapter map */
+.parts{display:flex;flex-direction:column;gap:26px}
+.part{
+  background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px 24px 10px;box-shadow:var(--shadow)
+}
+.part-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.part-no{
+  width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-family:Georgia,serif;
+  background:var(--teal-soft);color:var(--teal);font-weight:700;font-size:14px
+}
+.part-head h3{margin:0;font-size:19px}
+.part-head span{color:var(--ink-3);font-size:12.5px;margin-left:auto}
+.ch{
+  display:grid;grid-template-columns:44px 1fr auto;gap:14px;align-items:start;
+  padding:15px 6px;border-top:1px solid #f1ece2;transition:background .15s;border-radius:10px
+}
+.ch:hover{background:#fcfaf5}
+.ch:first-of-type{border-top:0}
+.ch .num{font-family:Georgia,serif;font-size:15px;color:var(--ink-3);padding-top:2px}
+.ch h4{margin:0 0 6px;font-size:15.5px;font-weight:700;line-height:1.5;cursor:pointer}
+.ch h4:hover{color:var(--teal)}
+.ch .kw{display:flex;gap:6px;flex-wrap:wrap}
+.kw span{font-size:11.5px;color:var(--ink-3);background:#f7f4ed;border:1px solid #efe9dd;border-radius:5px;padding:1px 7px}
+.ch .refs{display:flex;gap:10px;flex-wrap:wrap;margin-top:9px}
+.ch .refs a{font-size:12px;color:var(--teal);border-bottom:1px dotted rgba(15,118,110,.4);line-height:1.4;
+  max-width:300px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;vertical-align:bottom}
+.ch .refs a:hover{border-bottom-style:solid}
+.ch .side{display:grid;grid-template-columns:auto 28px;align-items:center;gap:8px;padding-top:2px}
+.done-btn{
+  width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line-2);background:#fff;cursor:pointer;
+  display:grid;place-items:center;color:transparent;transition:.18s;flex:none
+}
+.done-btn:hover{border-color:var(--teal-2)}
+.done-btn.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.note-btn{
+  font-size:12px;border:1px solid var(--line-2);background:#fff;color:var(--ink-2);border-radius:9px;
+  padding:5px 10px;cursor:pointer;white-space:nowrap;transition:.16s
+}
+.note-btn:hover{border-color:var(--teal);color:var(--teal)}
+.note-btn.has{background:var(--amber-soft);border-color:#f0d9b5;color:var(--amber)}
+
+/* notes drawer */
+.backdrop{position:fixed;inset:0;background:rgba(28,25,23,.28);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:.25s;z-index:50}
+.backdrop.on{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;top:0;right:0;height:100%;width:min(520px,92vw);background:var(--paper);z-index:60;
+  transform:translateX(102%);transition:transform .3s cubic-bezier(.22,.61,.36,1);display:flex;flex-direction:column;
+  box-shadow:-30px 0 60px -40px rgba(28,25,23,.5);border-left:1px solid var(--line)
+}
+.drawer.on{transform:none}
+.drawer-head{padding:20px 22px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px}
+.drawer-head h3{margin:0;font-size:17px}
+.drawer-head .close{margin-left:auto;border:0;background:#fff;border:1px solid var(--line);width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:16px;color:var(--ink-2)}
+.drawer-body{padding:18px 22px;overflow:auto;flex:1}
+.drawer-body .hint{font-size:12.5px;color:var(--ink-3);margin:0 0 10px}
+textarea{
+  width:100%;min-height:340px;resize:vertical;border:1px solid var(--line-2);border-radius:14px;background:#fff;
+  padding:14px 16px;font:inherit;font-size:14px;line-height:1.8;color:var(--ink);outline:none
+}
+textarea:focus{border-color:var(--teal-2);box-shadow:0 0 0 3px rgba(20,184,166,.12)}
+.drawer-foot{padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.saved{font-size:12px;color:var(--ink-3);margin-left:auto}
+.small-btn{font-size:12.5px;padding:7px 12px;border-radius:9px;border:1px solid var(--line-2);background:#fff;cursor:pointer;color:var(--ink-2)}
+.small-btn:hover{border-color:var(--teal);color:var(--teal)}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:34px 0 50px;color:var(--ink-3);font-size:13px}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center}
+footer a{color:var(--teal)}
+.toast{
+  position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:#fff;
+  font-size:13px;padding:9px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:80
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* responsive */
+@media (max-width:1000px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .hero-grid{grid-template-columns:1fr;gap:34px}
+  h1.hero-title{font-size:40px}
+}
+@media (max-width:640px){
+  .wrap{padding:0 18px}
+  .grid{grid-template-columns:1fr}
+  nav.top-nav{display:none}
+  h1.hero-title{font-size:32px}
+  .ch{grid-template-columns:32px 1fr;gap:8px}
+  .ch .side{grid-column:2;justify-self:start}
+  .search{margin-left:0;width:100%}
+}
+@media print{
+  header.top,.backdrop,.drawer,.toolbar,.btns,.done-btn,.note-btn,.toast{display:none!important}
+  body{background:#fff}
+  .card,.part{box-shadow:none;break-inside:avoid}
+  section{padding:20px 0}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <div class="mark">KF</div>
+      <div>卡尔曼滤波 · 学习中枢<small>Study Hub</small></div>
+    </div>
+    <nav class="top-nav">
+      <a href="#res">资源库</a>
+      <a href="#map">章节地图</a>
+      <a href="#howto">怎么用</a>
+    </nav>
+    <div class="progress-pill" title="已掌握章节">
+      <svg class="ring" viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="15"></circle>
+      <circle class="fg" id="ring" cx="18" cy="18" r="15" stroke-dasharray="94.2" stroke-dashoffset="94.2"></circle></svg>
+      <span id="prog-text">0 / 22 章</span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero" style="padding-bottom:10px">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Kalman Filter · from the Ground Up</div>
+        <h1 class="hero-title">把卡尔曼滤波<br>拆成<em>可手写</em>的知识点</h1>
+        <p class="hero-sub">
+          以《Kalman Filter from the Ground Up》中文译版为主线，配齐 <b>GitHub 镜像笔记、知乎长文、交互演示</b>。
+          每学完一章，就在这里记下你自己的推导与直觉——在自己的基础上向外扩张。
+        </p>
+        <div class="btns">
+          <a class="btn btn-primary" href="#map">从第 1 章开始 →</a>
+          <a class="btn btn-ghost" href="../kalman_translation/卡尔曼滤波器：从零开始（中文译版）.pdf" target="_blank" rel="noopener">打开中文译版 PDF</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>22</b><span>章 + 8 附录</span></div>
+          <div class="stat"><b>26</b><span>精选外部资源</span></div>
+          <div class="stat"><b>436</b><span>页对照译版</span></div>
+          <div class="stat"><b>本地</b><span>笔记自动保存</span></div>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <div class="eq">
+          <span class="hl">x̂</span><sub>k</sub> <span class="op">=</span> x̂<sub>k</sub><sup>−</sup>
+          <span class="op">+</span> <span class="hl">K</span><sub>k</sub>
+          <span class="op">(</span>z<sub>k</sub> <span class="op">−</span> H x̂<sub>k</sub><sup>−</sup><span class="op">)</span>
+        </div>
+        <p>一条式子串起全书：<b>预测</b>、<b>新息</b>、<b>增益</b>、<b>更新</b>。第 4 章用一维数字把它讲透，第 8 章换成矩阵再推一遍。</p>
+        <div class="kv">
+          <i>x̂⁻</i><span>先验估计（只靠模型外推）</span>
+          <i>z</i><span>测量值（传感器读数）</span>
+          <i>K</i><span>卡尔曼增益（该信谁、信几分）</span>
+          <i>P</i><span>协方差 / 不确定度（猜的底气）</span>
+        </div>
+        <div class="chapter-strip" id="strip"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="res">
+    <div class="sec-head">
+      <div class="row"><span class="sec-num">01</span><h2>资源库</h2></div>
+      <p>按来源筛选：官方原书、GitHub 镜像与代码、知乎长文、博客推导、交互演示。★ 为优先推荐。</p>
+    </div>
+    <div class="toolbar">
+      <div class="chips" id="chips">
+        <button class="chip on" data-f="all">全部</button>
+        <button class="chip" data-f="官方">官方 · 原书</button>
+        <button class="chip" data-f="GitHub">GitHub</button>
+        <button class="chip" data-f="知乎">知乎</button>
+        <button class="chip" data-f="博客">博客</button>
+        <button class="chip" data-f="交互">交互 · 课程</button>
+      </div>
+      <label class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#7c766b" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" placeholder="搜索标题、描述、标签…" autocomplete="off">
+        <kbd>/</kbd>
+      </label>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="map">
+    <div class="sec-head">
+      <div class="row"><span class="sec-num">02</span><h2>章节地图</h2></div>
+      <p>与译版页码一一对应。点标题写笔记，点圆圈标记“已掌握”，右侧是这一章最值得对照的外部笔记。</p>
+    </div>
+    <div class="parts" id="parts"></div>
+  </section>
+
+  <section id="howto" style="padding-top:20px">
+    <div class="sec-head">
+      <div class="row"><span class="sec-num">03</span><h2>怎么用这张表</h2></div>
+    </div>
+    <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="card" style="--accent:#0f766e">
+        <div class="badge" style="--accent:#0f766e">STEP 1</div>
+        <h3>先读书，再对照</h3>
+        <p class="desc">读译版一章 → 合上书，用自己的话写出这一章的“输入、输出、公式、直觉”。写不出来，说明还没懂。</p>
+      </div>
+      <div class="card" style="--accent:#b45309">
+        <div class="badge" style="--accent:#b45309">STEP 2</div>
+        <h3>用外部笔记补齐盲点</h3>
+        <p class="desc">同一章挑 1–2 篇不同视角的笔记（矩阵推导 / 代价函数 / 交互演示），只看你卡住的那一步，别重头读。</p>
+      </div>
+      <div class="card" style="--accent:#6d28d9">
+        <div class="badge" style="--accent:#6d28d9">STEP 3</div>
+        <h3>把知识点写回这里</h3>
+        <p class="desc">在章节抽屉里记“一句话结论 + 一个反例 + 一个数值例子”。笔记存在本机浏览器，可一键导出 Markdown。</p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <div>© 学习中枢 · 资源均为外部链接，版权归原作者所有</div>
+    <div style="margin-left:auto">
+      <a href="README.md">资源清单 .md</a> ·
+      <a href="../kalman_translation/README_译版说明.md">译版说明</a> ·
+      <a href="https://kalmanfilter.net" target="_blank" rel="noopener">kalmanfilter.net</a> ·
+      <a href="https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python" target="_blank" rel="noopener">rlabbe 教材</a>
+    </div>
+  </div>
+</footer>
+
+<div class="backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <div>
+      <div style="font-size:11px;letter-spacing:.12em;color:#7c766b;text-transform:uppercase">Chapter notes</div>
+      <h3 id="drawer-title">章节笔记</h3>
+    </div>
+    <button class="close" id="drawer-close" aria-label="关闭">✕</button>
+  </div>
+  <div class="drawer-body">
+    <p class="hint">建议格式：<b>一句话结论</b> / <b>关键公式与符号</b> / <b>一个数值例子</b> / <b>我还不懂的点</b>。输入即自动保存到本机。</p>
+    <textarea id="note" placeholder="例：
+· 一句话：卡尔曼增益 = 预测不确定度占总不确定度的比例。
+· 公式：K = P⁻ / (P⁻ + R)；P 越小越信预测。
+· 数值：P⁻=4, R=1 → K=0.8，估计 10 + 0.8×(13−10)=12.4。
+· 疑问：过程噪声 Q 什么时候不能当常数？"></textarea>
+  </div>
+  <div class="drawer-foot">
+    <button class="small-btn" id="export-one">导出本章 .md</button>
+    <button class="small-btn" id="clear-one">清空</button>
+    <span class="saved" id="saved">已保存</span>
+  </div>
+</aside>
+<div class="toast" id="toast"></div>
+
+<script>
+const RES = [
+ {id:'r1',cat:'官方',star:1,title:'kalmanfilter.net 官方教程站',desc:'作者 Alex Becker 的原始在线教程，Part 1 免费，含一维到多变量的数值示例与交互图。读译版卡住时回这里看原图。',tags:['官方','免费','交互示例'],url:'https://kalmanfilter.net',host:'kalmanfilter.net'},
+ {id:'r2',cat:'官方',title:'原书样章 PDF（官方）',desc:'官方放出的样章，可用来核对英文原句与公式编号；配合译版对照阅读。',tags:['样章','PDF'],url:'http://www.kalmanfilter.net/KF%20book%20sample.pdf',host:'kalmanfilter.net'},
+ {id:'r3',cat:'官方',title:'MathWorks 书目页（第 3 版）',desc:'出版社/ MathWorks 的书籍信息页，含目录、作者简介与版本说明。',tags:['书目','第3版'],url:'https://de.mathworks.com/academia/books/kalman-filter-from-the-ground-up-becker.html',host:'mathworks.com'},
+
+ {id:'r4',cat:'GitHub',star:1,title:'rlabbe / Kalman-and-Bayesian-Filters-in-Python',desc:'公认最好的免费交互教材（Jupyter）。从高斯讲到 UKF、粒子滤波，代码可跑、图可交互，是本书之外最值得通读的一本。',tags:['交互教材','Jupyter','进阶'],url:'https://github.com/rlabbe/Kalman-and-Bayesian-Filters-in-Python',host:'github.com'},
+ {id:'r5',cat:'GitHub',title:'kangyuru / 中文翻译版',desc:'上面那本交互教材的中文翻译，术语与本书基本一致，适合对照第 2、7、11 章的背景知识。',tags:['中文','翻译'],url:'https://github.com/kangyuru/Kalman-and-Bayesian-Filters-in-Python',host:'github.com'},
+ {id:'r6',cat:'GitHub',title:'HITHUghy / 中文翻译（另一版）',desc:'另一份中文翻译，仍在更新；可与 kangyuru 版互校，遇到译名不一致时以本书术语表为准。',tags:['中文','翻译'],url:'https://github.com/HITHUghy/Kalman-and-Bayesian-Filters-in-Python-chinese',host:'github.com'},
+ {id:'r7',cat:'GitHub',star:1,title:'KF_notes：从零开始的中文笔记（镜像）',desc:'“先把每个符号讲清楚”系列，只用中学代数 + 一次求导推完一维 KF，再升级到矩阵；行文风格与本书第 4、8 章高度互补。',tags:['中文笔记','一维推导','镜像'],url:'https://raw.gitcode.com/firestrongarch/KF_notes/raw/main/doc/01_kf_notation_basics.md',host:'gitcode.com'},
+ {id:'r8',cat:'GitHub',title:'mfkiwl / Navigation-Learning：Kalman 滤波课程笔记',desc:'导航方向的研究生课程笔记，含 EKF/UKF 推导与作业，适合第 13、14、17 章之后扩展。',tags:['课程笔记','导航'],url:'https://github.com/mfkiwl/Navigation-Learning/tree/main/%E8%AF%BE%E7%A8%8B%E5%AD%A6%E4%B9%A0%EF%BC%9AKalman%E6%BB%A4%E6%B3%A2',host:'github.com'},
+ {id:'r9',cat:'GitHub',title:'zhoujiakai / openpaper：卡尔曼滤波器资料夹',desc:'中文资料合集（讲义、推导、代码索引），适合当“下一步读什么”的目录。',tags:['资料合集','中文'],url:'https://github.com/zhoujiakai/openpaper/tree/main/processing/ctrl-%E5%8D%A1%E5%B0%94%E6%9B%BC%E6%BB%A4%E6%B3%A2%E5%99%A8',host:'github.com'},
+ {id:'r10',cat:'GitHub',title:'IremOztimur / AI4Robotics',desc:'机器人方向的 KF/EKF/SLAM 实现，带交互可视化；把公式落到“小车定位”场景时很好用。',tags:['机器人','可视化','代码'],url:'https://github.com/IremOztimur/AI4Robotics',host:'github.com'},
+ {id:'r11',cat:'GitHub',title:'LC-Linkous / kalman_filter（UI 示例）',desc:'带界面的最小 KF 示例，适合改参数观察 K、P 的变化，配合第 4、5 章做数值实验。',tags:['最小示例','调参'],url:'https://github.com/LC-Linkous/kalman_filter',host:'github.com'},
+
+ {id:'r12',cat:'知乎',star:1,title:'卡尔曼滤波器详解——从零开始（1）',desc:'中文长文系列，从“为什么需要滤波”讲到一维推导，符号与本书接近，适合第 1–4 章同步读。',tags:['中文','系列','入门'],url:'https://zhuanlan.zhihu.com/p/166342719',host:'zhuanlan.zhihu.com'},
+ {id:'r13',cat:'知乎',title:'从零学卡尔曼滤波（1）：为什么要滤波？',desc:'新系列的开篇，用“两个不准的秤”建立融合直觉，正好对应本书例 1 称金条。',tags:['直觉','入门'],url:'https://zhuanlan.zhihu.com/p/2104006878648857899',host:'zhuanlan.zhihu.com'},
+ {id:'r14',cat:'知乎',title:'从零学卡尔曼滤波（5）：极大后验视角',desc:'从 MAP 角度重新解释增益，读完第 8 章再看，能把“最小方差”和“最大后验”两条线接起来。',tags:['MAP','进阶'],url:'https://zhuanlan.zhihu.com/p/2104012256635794544',host:'zhuanlan.zhihu.com'},
+ {id:'r15',cat:'知乎',star:1,title:'彻底搞懂卡尔曼滤波：预测和测量都不准，为什么融合更准？',desc:'用一个问题贯穿全文，把“两个不确定度相除”讲得非常直观；适合学完第 4 章后自测。',tags:['直觉','自测'],url:'https://zhuanlan.zhihu.com/p/2091643639852175811',host:'zhuanlan.zhihu.com'},
+ {id:'r16',cat:'知乎',title:'卡尔曼滤波粗浅理解',desc:'短文，重点在“协方差椭圆”和“置信区间”的几何解释，对应第 7 章。',tags:['几何','协方差'],url:'https://zhuanlan.zhihu.com/p/2101771190717125479',host:'zhuanlan.zhihu.com'},
+ {id:'r17',cat:'知乎',title:'【夯实基础】卡尔曼滤波',desc:'偏工程实现的中文总结，公式、流程、参数整定都有，适合第 17–22 章的实践部分。',tags:['工程','实现'],url:'https://zhuanlan.zhihu.com/p/429383120',host:'zhuanlan.zhihu.com'},
+ {id:'r18',cat:'知乎',title:'用“代价函数”彻底讲透线性卡尔曼滤波',desc:'把 KF 写成最小二乘/代价函数问题，和本书附录 F（统计线性回归）是一条线。',tags:['最小二乘','代价函数'],url:'https://zhuanlan.zhihu.com/p/2078232255449847545',host:'zhuanlan.zhihu.com'},
+ {id:'r19',cat:'知乎',title:'怎样才叫真正理解卡尔曼滤波？（问答）',desc:'高赞问答，适合检验自己是否只会套公式；碎片时间读。',tags:['问答','检验'],url:'https://www.zhihu.com/question/47559783/answer/2106320068237846204',host:'zhihu.com'},
+
+ {id:'r20',cat:'博客',star:1,title:'CSDN：线性 / 扩展 / 无迹卡尔曼滤波完整总结',desc:'一篇覆盖 KF→EKF→UKF 的中文总结，公式齐全，可当第 13–15 章的速查表。',tags:['EKF','UKF','速查'],url:'https://blog.csdn.net/payphone15423/article/details/134738414',host:'blog.csdn.net'},
+ {id:'r21',cat:'博客',title:'华为云：卡尔曼滤波器 1——递归算法（笔记 + 代码）',desc:'把“递归”讲得很清楚：为什么不用保存全部历史测量。对应第 3、4 章的 α-β-γ 与一维 KF。',tags:['递归','代码'],url:'https://bbs.huaweicloud.com/blogs/detail/297253',host:'bbs.huaweicloud.com'},
+ {id:'r22',cat:'博客',title:'阿里云：卡尔曼滤波详细推导',desc:'从期望、方差推到矩阵形式，推导步骤完整，适合第 7、8 章卡住时逐行对照。',tags:['推导','矩阵'],url:'https://developer.aliyun.com/article/1141625',host:'developer.aliyun.com'},
+ {id:'r23',cat:'博客',title:'公众号：发现了宝藏 kalman filter 学习网站',desc:'介绍 kalmanfilter.net 的使用路径，顺带说明哪些章节免费。',tags:['导航','官方站'],url:'https://mp.weixin.qq.com/s/QGmX4ygxqpVXjpkl40MBiA',host:'mp.weixin.qq.com'},
+
+ {id:'r24',cat:'交互',star:1,title:'NovaSolver：卡尔曼滤波器模拟器',desc:'网页版可视化：拖动过程噪声/测量噪声，实时看估计曲线与置信区间收缩。学第 5 章“过程噪声”时最直观。',tags:['可视化','调参','网页'],url:'https://novasolver.jp/zh/tools/kalman-filter.html',host:'novasolver.jp'},
+ {id:'r25',cat:'交互',title:'西安交大：非线性系统滤波算法（课程页）',desc:'高校课程资源页，EKF/UKF/粒子滤波的讲义线索，适合第 12–14 章之后系统补课。',tags:['课程','非线性'],url:'http://jpkc.xjtu.edu.cn/info/4818/1273.htm',host:'jpkc.xjtu.edu.cn'},
+ {id:'r26',cat:'交互',title:'知乎话题：卡尔曼滤波（持续更新）',desc:'话题页，按热度浏览最新中文讨论；遇到具体实现问题时适合搜索。',tags:['社区','讨论'],url:'https://www.zhihu.com/topic/20016366/hot',host:'zhihu.com'}
+];
+
+const PARTS = [
+ {no:'I', name:'卡尔曼滤波器入门', range:'第 1–5 章 · 无需矩阵基础', chs:[
+  {n:1, t:'预测的必要性', kw:['跟踪雷达','预测 vs 测量','牛顿运动方程'], res:['r1','r12','r13']},
+  {n:2, t:'必备背景知识 I', kw:['均值/期望','方差/标准差','正态分布','随机变量'], res:['r4','r17','r22']},
+  {n:3, t:'α–β–γ 滤波器', kw:['例1 称金条','例2 匀速飞机','例3 加速飞机','例4 跟踪'], res:['r12','r21','r1']},
+  {n:4, t:'一维卡尔曼滤波器', kw:['卡尔曼增益','状态更新','协方差更新','例5'], res:['r7','r20','r21']},
+  {n:5, t:'引入过程噪声', kw:['过程噪声 Q','预测方差','例6 储罐','例7 加热'], res:['r4','r22','r24']}
+ ]},
+ {no:'II', name:'多变量卡尔曼滤波器', range:'第 6–9 章 · 矩阵形式', chs:[
+  {n:6, t:'前言：从一维到多维', kw:['状态向量','矩阵记号'], res:['r4','r18']},
+  {n:7, t:'必备背景知识 II', kw:['矩阵运算','期望代数','多元正态','协方差椭圆'], res:['r4','r22','r16']},
+  {n:8, t:'卡尔曼滤波器方程推导', kw:['状态外推','协方差外推','卡尔曼增益','更新方程'], res:['r22','r18','r7']},
+  {n:9, t:'多变量卡尔曼滤波器示例', kw:['例9 车辆位置','例10 火箭高度','数值示例'], res:['r4','r20','r10']}
+ ]},
+ {no:'III', name:'非线性卡尔曼滤波器', range:'第 10–16 章 · EKF / UKF', chs:[
+  {n:10, t:'前言：非线性从哪来', kw:['非线性系统','高斯假设'], res:['r4','r17']},
+  {n:11, t:'必备背景知识 III', kw:['雅可比矩阵','泰勒展开','线性化'], res:['r4','r17','r22']},
+  {n:12, t:'非线性问题', kw:['非线性函数传播','分布变形'], res:['r17','r15']},
+  {n:13, t:'扩展卡尔曼滤波器（EKF）', kw:['雅可比 F/H','例11 雷达','例12 车辆'], res:['r4','r20','r25']},
+  {n:14, t:'无迹卡尔曼滤波器（UKF）', kw:['sigma 点','无迹变换','例13/14'], res:['r4','r24','r20']},
+  {n:15, t:'非线性滤波器比较', kw:['EKF vs UKF','精度/代价'], res:['r20','r15']},
+  {n:16, t:'结论', kw:['选型','实践建议'], res:['r15','r19']}
+ ]},
+ {no:'IV', name:'卡尔曼滤波器实践', range:'第 17–22 章 · 工程落地', chs:[
+  {n:17, t:'传感器融合', kw:['多传感器','融合架构'], res:['r4','r10','r8']},
+  {n:18, t:'变化的测量误差', kw:['R 随场景变化','自适应'], res:['r4','r21']},
+  {n:19, t:'处理缺失测量', kw:['丢包','只预测不更新'], res:['r4','r21']},
+  {n:20, t:'处理离群值', kw:['异常检测','门限/鲁棒'], res:['r4','r10']},
+  {n:21, t:'卡尔曼滤波器初始化', kw:['P0 选取','收敛速度'], res:['r4','r25']},
+  {n:22, t:'卡尔曼滤波器开发流程', kw:['建模','仿真','评估'], res:['r8','r10','r4']}
+ ]},
+ {no:'V', name:'附录', range:'A–H · 数学补丁', chs:[
+  {n:'A', t:'方差的期望', kw:['E[(X−μ)²]'], res:['r22','r4']},
+  {n:'B', t:'置信区间', kw:['z 分数','正态表'], res:['r4','r16']},
+  {n:'C', t:'线性动态系统建模', kw:['状态空间','微分方程','单摆'], res:['r4','r22']},
+  {n:'D', t:'矩阵乘积迹的导数', kw:['矩阵微积分'], res:['r22','r4']},
+  {n:'E', t:'单摆运动仿真', kw:['非线性模型','仿真'], res:['r4','r10']},
+  {n:'F', t:'统计线性回归', kw:['最小二乘','拟合'], res:['r18','r4']},
+  {n:'G', t:'一元高斯 PDF 之积', kw:['配方','信息量'], res:['r4','r22']},
+  {n:'H', t:'多元高斯 PDF 之积', kw:['矩阵配方'], res:['r4','r22']}
+ ]}
+];
+
+const CAT_COLOR = {'官方':'#0f766e','GitHub':'#1d4ed8','知乎':'#1d4ed8','博客':'#b45309','交互':'#6d28d9'};
+const byId = Object.fromEntries(RES.map(r=>[r.id,r]));
+
+/* ---------- render resources ---------- */
+const grid = document.getElementById('grid');
+function cardHTML(r){
+  const c = CAT_COLOR[r.cat] || '#0f766e';
+  return `<article class="card" data-cat="${r.cat}" style="--accent:${c}">
+    ${r.star?'<div class="star">★ 推荐</div>':''}
+    <div class="badge">${r.cat}</div>
+    <h3>${r.title}</h3>
+    <p class="desc">${r.desc}</p>
+    <div class="tags">${r.tags.map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    <div class="go"><a href="${r.url}" target="_blank" rel="noopener">打开链接 ↗</a><span class="host">${r.host}</span></div>
+  </article>`;
+}
+grid.innerHTML = RES.map(cardHTML).join('');
+
+/* filter + search */
+let curFilter='all', curQ='';
+function applyFilter(){
+  const q = curQ.trim().toLowerCase();
+  document.querySelectorAll('#grid .card').forEach(el=>{
+    const cat = el.dataset.cat;
+    const txt = el.textContent.toLowerCase();
+    const ok = (curFilter==='all' || cat===curFilter) && (!q || txt.includes(q));
+    el.style.display = ok ? '' : 'none';
+  });
+}
+document.getElementById('chips').addEventListener('click', e=>{
+  const b = e.target.closest('.chip'); if(!b) return;
+  document.querySelectorAll('#chips .chip').forEach(c=>c.classList.toggle('on', c===b));
+  curFilter = b.dataset.f; applyFilter();
+});
+const qInput = document.getElementById('q');
+qInput.addEventListener('input', ()=>{ curQ = qInput.value; applyFilter(); });
+document.addEventListener('keydown', e=>{
+  if(e.key==='/' && document.activeElement!==qInput){ e.preventDefault(); qInput.focus(); }
+  if(e.key==='Escape'){ closeDrawer(); }
+});
+
+/* ---------- render chapters ---------- */
+const partsEl = document.getElementById('parts');
+partsEl.innerHTML = PARTS.map(p=>`
+  <div class="part">
+    <div class="part-head">
+      <div class="part-no">${p.no}</div>
+      <h3>${p.name}</h3>
+      <span>${p.range}</span>
+    </div>
+    ${p.chs.map(c=>`
+      <div class="ch" data-ch="${c.n}">
+        <div class="num">${c.n}</div>
+        <div>
+          <h4 data-open="${c.n}">${c.t}</h4>
+          <div class="kw">${c.kw.map(k=>`<span>${k}</span>`).join('')}</div>
+          <div class="refs">${c.res.map(id=>{
+            const r = byId[id];
+            return r ? `<a href="${r.url}" target="_blank" rel="noopener" title="${r.title} — ${r.desc.replace(/"/g,'&quot;')}">↗ ${r.title}</a>` : '';
+          }).join('')}</div>
+        </div>
+        <div class="side">
+          <button class="note-btn" data-note="${c.n}">笔记</button>
+          <button class="done-btn" data-done="${c.n}" title="标记已掌握" aria-label="标记已掌握">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12.5 5 5L20 6.5"/></svg>
+          </button>
+        </div>
+      </div>`).join('')}
+  </div>`).join('');
+
+/* ---------- storage ---------- */
+const LS_DONE = 'kf.done.v1', LS_NOTES = 'kf.notes.v1', LS_CUR = 'kf.cur.v1';
+const store = (()=>{ try{ localStorage.setItem('__t','1'); localStorage.removeItem('__t'); return localStorage; }
+  catch(e){ const m={}; return {getItem:k=>Object.prototype.hasOwnProperty.call(m,k)?m[k]:null, setItem:(k,v)=>{m[k]=String(v)}, removeItem:k=>{delete m[k]}}; } })();
+const done = new Set(JSON.parse(store.getItem(LS_DONE) || '[]'));
+let notes = JSON.parse(store.getItem(LS_NOTES) || '{}');
+let curCh = store.getItem(LS_CUR) || '1';
+
+function saveDone(){ store.setItem(LS_DONE, JSON.stringify([...done])); paintProgress(); }
+function paintProgress(){
+  document.querySelectorAll('[data-done]').forEach(b=>b.classList.toggle('on', done.has(String(b.dataset.done))));
+  const total = 22, n = [...done].filter(x=>Number(x)<=22).length;
+  document.getElementById('prog-text').textContent = `${n} / ${total} 章`;
+  const ring = document.getElementById('ring');
+  const C = 2*Math.PI*15;
+  ring.style.strokeDashoffset = String(C - C*Math.min(1,n/total));
+  const strip = document.getElementById('strip');
+  strip.innerHTML = Array.from({length:22},(_,i)=>`<span class="${done.has(String(i+1))?'done':''}"></span>`).join('');
+}
+paintProgress();
+
+function saveNotes(){ store.setItem(LS_NOTES, JSON.stringify(notes)); }
+function paintNotesBadges(){
+  document.querySelectorAll('[data-note]').forEach(b=>{
+    const has = (notes[b.dataset.note]||'').trim().length>0;
+    b.classList.toggle('has', has);
+    b.textContent = has ? '笔记 ●' : '笔记';
+  });
+}
+paintNotesBadges();
+
+/* ---------- drawer ---------- */
+const drawer = document.getElementById('drawer');
+const backdrop = document.getElementById('backdrop');
+const noteEl = document.getElementById('note');
+const titleEl = document.getElementById('drawer-title');
+const savedEl = document.getElementById('saved');
+let saveTimer=null;
+
+function openDrawer(ch){
+  curCh = String(ch); store.setItem(LS_CUR, curCh);
+  const info = PARTS.flatMap(p=>p.chs).find(c=>String(c.n)===String(ch));
+  titleEl.textContent = info ? `第 ${info.n} 章 · ${info.t}` : `第 ${ch} 章`;
+  noteEl.value = notes[curCh] || '';
+  drawer.classList.add('on'); backdrop.classList.add('on'); drawer.setAttribute('aria-hidden','false');
+  savedEl.textContent = noteEl.value ? '已保存' : '尚未记录';
+  setTimeout(()=>noteEl.focus(), 250);
+}
+function closeDrawer(){
+  drawer.classList.remove('on'); backdrop.classList.remove('on'); drawer.setAttribute('aria-hidden','true');
+}
+document.addEventListener('click', e=>{
+  const o = e.target.closest('[data-open]'); if(o){ openDrawer(o.dataset.open); return; }
+  const n = e.target.closest('[data-note]'); if(n){ openDrawer(n.dataset.note); return; }
+  const d = e.target.closest('[data-done]');
+  if(d){ const k=d.dataset.done; done.has(k)?done.delete(k):done.add(k); saveDone(); return; }
+});
+document.getElementById('drawer-close').onclick = closeDrawer;
+backdrop.onclick = closeDrawer;
+
+noteEl.addEventListener('input', ()=>{
+  savedEl.textContent = '输入中…';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(()=>{
+    notes[curCh] = noteEl.value;
+    if(!noteEl.value.trim()) delete notes[curCh];
+    saveNotes(); paintNotesBadges();
+    savedEl.textContent = '已保存 ' + new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'});
+  }, 350);
+});
+
+document.getElementById('clear-one').onclick = ()=>{
+  if(!confirm('清空本章笔记？')) return;
+  noteEl.value=''; delete notes[curCh]; saveNotes(); paintNotesBadges(); savedEl.textContent='已清空';
+};
+function download(name, text){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}));
+  a.download=name; a.click(); URL.revokeObjectURL(a.href);
+  toast('已导出 '+name);
+}
+document.getElementById('export-one').onclick = ()=>{
+  const info = PARTS.flatMap(p=>p.chs).find(c=>String(c.n)===String(curCh));
+  const body = `# 第 ${curCh} 章 ${info?info.t:''}\n\n${noteEl.value.trim()||'_（空）_'}\n`;
+  download(`KF-第${curCh}章-笔记.md`, body);
+};
+
+/* export all */
+const exportAll = document.createElement('button');
+exportAll.className='small-btn'; exportAll.textContent='导出全部';
+exportAll.onclick = ()=>{
+  const lines = ['# 卡尔曼滤波 · 学习笔记','', '> 由学习中枢导出 · '+new Date().toLocaleDateString('zh-CN'),''];
+  PARTS.forEach(p=>{
+    lines.push(`## ${p.no} ${p.name}`,'');
+    p.chs.forEach(c=>{
+      const t=(notes[String(c.n)]||'').trim();
+      if(t) lines.push(`### 第 ${c.n} 章 ${c.t}`,'',t,'');
+    });
+  });
+  download('卡尔曼滤波-学习笔记.md', lines.join('\n'));
+};
+document.querySelector('.drawer-foot').appendChild(exportAll);
+
+/* toast */
+let toastTimer;
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('on'),1600);
+}
+
+/* deep link to chapter: #ch-4 */
+if(location.hash.startsWith('#ch-')){ openDrawer(location.hash.slice(4)); }
+</script>
+</body>
+</html>
