@@ -1,0 +1,80 @@
+{
+  "families": [
+    {
+      "family": "16h5",
+      "max_dist_m": 5.9,
+      "tag_px_at_max": 10.2
+    },
+    {
+      "family": "25h9",
+      "max_dist_m": 4.2,
+      "tag_px_at_max": 14.3
+    },
+    {
+      "family": "36h10",
+      "max_dist_m": 3.7,
+      "tag_px_at_max": 16.2
+    },
+    {
+      "family": "36h11",
+      "max_dist_m": 4.2,
+      "tag_px_at_max": 14.3
+    }
+  ],
+  "accuracy_36h11": [
+    {
+      "z_m": 0.5,
+      "tag_px": 120.0,
+      "err_mm": 2.41,
+      "err_pct": 0.48
+    },
+    {
+      "z_m": 0.8,
+      "tag_px": 75.0,
+      "err_mm": 3.07,
+      "err_pct": 0.38
+    },
+    {
+      "z_m": 1.2,
+      "tag_px": 50.0,
+      "err_mm": 11.69,
+      "err_pct": 0.97
+    },
+    {
+      "z_m": 2.0,
+      "tag_px": 30.0,
+      "err_mm": 28.7,
+      "err_pct": 1.43
+    },
+    {
+      "z_m": 3.0,
+      "tag_px": 20.0,
+      "err_mm": 43.74,
+      "err_pct": 1.46
+    },
+    {
+      "z_m": 4.0,
+      "tag_px": 15.0,
+      "err_mm": 213.08,
+      "err_pct": 5.33
+    }
+  ],
+  "speed": [
+    {
+      "family": "16h5",
+      "ms_per_frame": 0.599
+    },
+    {
+      "family": "25h9",
+      "ms_per_frame": 0.644
+    },
+    {
+      "family": "36h10",
+      "ms_per_frame": 1.053
+    },
+    {
+      "family": "36h11",
+      "ms_per_frame": 0.589
+    }
+  ]
+}
