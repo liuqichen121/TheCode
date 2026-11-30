@@ -5,7 +5,7 @@
     python 04_benchmark.py --quick      # 只测两个家族
 
 产物：
-    out/04_benchmark.json
+    out/04_benchmark_<cv2 版本>.json
 """
 
 from __future__ import annotations
@@ -86,8 +86,9 @@ def main() -> int:
 
     OUT.mkdir(parents=True, exist_ok=True)
     families = ["16h5", "36h11"] if args.quick else ["16h5", "25h9", "36h10", "36h11"]
-    report = {"families": [], "accuracy_36h11": [], "speed": []}
+    report = {"opencv": cv2.__version__, "families": [], "accuracy_36h11": [], "speed": []}
 
+    print(f"== OpenCV {cv2.__version__}")
     print("== 最远可检距离（100 mm tag, f=600, 480x640, 3x3 模糊）")
     for fam in families:
         z, px = min_detectable(fam)
@@ -107,9 +108,9 @@ def main() -> int:
         print(f"  {fam:6s}: {ms:5.2f} ms/帧  ({1000/ms:4.0f} FPS)")
         report["speed"].append({"family": fam, "ms_per_frame": round(ms, 3)})
 
-    (OUT / "04_benchmark.json").write_text(json.dumps(report, ensure_ascii=False, indent=2),
-                                           encoding="utf-8")
-    print("\n输出: out/04_benchmark.json")
+    dst = OUT / f"04_benchmark_{cv2.__version__}.json"
+    dst.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"\n输出: {dst}")
     return 0
 
 

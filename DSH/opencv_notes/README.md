@@ -171,6 +171,11 @@ if __name__ == "__main__":
 - C++ 练习：[cpp/opencv_cpp/](../../cpp/opencv_cpp/)（CMake 工程，含 BGR 灰度、视频读取/播放、车辆检测）
 - 本手册示例：[examples/](examples/)
 
+## 相关手册（同一系列）
+
+- [apriltag_notes/](../apriltag_notes/) —— AprilTag 生成、检测、位姿（`aruco` 模块的实战进阶），其中相机内参/畸变标定直接复用本手册 07 章的 `calibrateCamera`
+- [yolo_notes/](../yolo_notes/) —— YOLO 目标检测
+
 ## 示例怎么跑
 
 ```bash

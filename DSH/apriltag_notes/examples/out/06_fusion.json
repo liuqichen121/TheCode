@@ -1,0 +1,13 @@
+{
+  "frames": 15,
+  "single_tag": {
+    "pos_err_mm": 7.37,
+    "jitter_mm": 5.83,
+    "rot_err_deg": 5.36
+  },
+  "nine_tag_board": {
+    "pos_err_mm": 1.62,
+    "jitter_mm": 0.78,
+    "rot_err_deg": 0.49
+  }
+}

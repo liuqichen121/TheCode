@@ -1,4 +1,5 @@
 {
+  "opencv": "5.1.0",
   "families": [
     {
       "family": "16h5",
@@ -62,19 +63,19 @@
   "speed": [
     {
       "family": "16h5",
-      "ms_per_frame": 0.599
+      "ms_per_frame": 0.583
     },
     {
       "family": "25h9",
-      "ms_per_frame": 0.644
+      "ms_per_frame": 0.646
     },
     {
       "family": "36h10",
-      "ms_per_frame": 1.053
+      "ms_per_frame": 1.161
     },
     {
       "family": "36h11",
-      "ms_per_frame": 0.589
+      "ms_per_frame": 0.708
     }
   ]
 }
