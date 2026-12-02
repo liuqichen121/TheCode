@@ -22,5 +22,6 @@
     // 这里把 venv 的 site-packages 加入 Pylance 搜索路径，保证无论选中哪个解释器都能补全 cv2。
     "python.analysis.extraPaths": [
         "${workspaceFolder}/py/.venv/lib/python3.14/site-packages"
-    ]
+    ],
+    "python-envs.defaultEnvManager": "ms-python.python:system"
 }

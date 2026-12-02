@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>创建工作空间 &mdash; ROS 2 Documentation: Humble  documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=fa44fd50" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/css/theme.css?v=19f00094" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/graphviz.css?v=eafc0fe6" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/copybutton.css?v=76b2166b" />
+      <link rel="stylesheet" type="text/css" href="../../../_static/tabs.css?v=a5c4661c" />
+
+  
+    <link rel="shortcut icon" href="../../../_static/favicon.ico"/>
+    <link rel="canonical" href="https://ros2docs.robook.org/humble/Tutorials/Beginner-Client-Libraries/Creating-A-Workspace/Creating-A-Workspace.html" />
+  <!--[if lt IE 9]>
+    <script src="../../../_static/js/html5shiv.min.js"></script>
+  <![endif]-->
+  
+        <script src="../../../_static/jquery.js?v=5d32c60e"></script>
+        <script src="../../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../../_static/documentation_options.js?v=9eb32ce0"></script>
+        <script src="../../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+        <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../../../_static/copybutton.js?v=6dbb43f8"></script>
+        <script src="../../../_static/tabs.js?v=3030b3cb"></script>
+    <script src="../../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="https://docs.ros.org/en/humble/../../../genindex.html" />
+    <link rel="search" title="Search" href="https://docs.ros.org/en/humble/../../../search.html" />
+    <link rel="next" title="创建 ROS 2 包" href="https://docs.ros.org/en/humble/../Creating-Your-First-ROS2-Package.html" />
+    <link rel="prev" title="使用 colcon 构建包" href="https://docs.ros.org/en/humble/../Colcon-Tutorial.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="https://docs.ros.org/en/humble/../../../index.html" class="icon icon-home">
+            ROS 2 文档：Humble
+              <img src="../../../_static/humble-small.png" class="logo" alt="Logo"/>
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation.html">安装</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation/Ubuntu-Install-Debs.html">Ubuntu (deb packages)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation/Windows-Install-Binary.html">Windows (binary)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation/RHEL-Install-RPMs.html">RHEL (RPM packages)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation/Alternatives.html">Alternatives</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation/Alternatives/Ubuntu-Development-Setup.html">Ubuntu (source)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation/Alternatives/Ubuntu-Install-Binary.html">Ubuntu (binary)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation/Alternatives/Windows-Development-Setup.html">Windows (source)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation/Alternatives/RHEL-Development-Setup.html">RHEL (source)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation/Alternatives/RHEL-Install-Binary.html">RHEL (binary)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation/Alternatives/macOS-Development-Setup.html">macOS (source)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation/Alternatives/Fedora-Development-Setup.html">Fedora (source)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation/Alternatives/Latest-Development-Setup.html">Latest development (source)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation/Maintaining-a-Source-Checkout.html">Maintain source checkout</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation/Testing.html">Testing with pre-release binaries</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation/DDS-Implementations.html">DDS implementations</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation/DDS-Implementations/Install-Connext-Security-Plugins.html">Connext security plugins</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation/DDS-Implementations/Install-Connext-University-Eval.html">RTI Connext DDS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation/DDS-Implementations/Working-with-Eclipse-CycloneDDS.html">Eclipse Cyclone DDS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation/DDS-Implementations/Working-with-GurumNetworks-GurumDDS.html">GurumNetworks GurumDDS</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation/DDS-Implementations/Working-with-eProsima-Fast-DDS.html">eProsima Fast DDS</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases.html">发行版</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Release-Jazzy-Jalisco.html">Jazzy Jalisco (<code class="docutils literal notranslate"><span class="pre">jazzy</span></code>)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Jazzy-Jalisco-Complete-Changelog.html">Jazzy Jalisco changelog</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Release-Humble-Hawksbill.html">Humble Hawksbill (<code class="docutils literal notranslate"><span class="pre">humble</span></code>)</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Humble-Hawksbill-Complete-Changelog.html">Humble Hawksbill changelog</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Release-Rolling-Ridley.html">Rolling Ridley (<code class="docutils literal notranslate"><span class="pre">rolling</span></code>)</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Development.html">Development Distribution</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Release-Kilted-Kaiju.html">Kilted Kaiju (codename ‘kilted’; May, 2025)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/End-of-Life.html">End-of-Life Distributions</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Release-Iron-Irwini.html">Iron Irwini (<code class="docutils literal notranslate"><span class="pre">iron</span></code>)</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Iron-Irwini-Complete-Changelog.html">Iron Irwini Changelog</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Release-Galactic-Geochelone.html">Galactic Geochelone (<code class="docutils literal notranslate"><span class="pre">galactic</span></code>)</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Galactic-Geochelone-Complete-Changelog.html">Galactic Geochelone changelog</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Release-Foxy-Fitzroy.html">Foxy Fitzroy (<code class="docutils literal notranslate"><span class="pre">foxy</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Release-Eloquent-Elusor.html">Eloquent Elusor (<code class="docutils literal notranslate"><span class="pre">eloquent</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Release-Dashing-Diademata.html">Dashing Diademata (<code class="docutils literal notranslate"><span class="pre">dashing</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Release-Crystal-Clemmys.html">Crystal Clemmys (<code class="docutils literal notranslate"><span class="pre">crystal</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Release-Bouncy-Bolson.html">Bouncy Bolson (<code class="docutils literal notranslate"><span class="pre">bouncy</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Release-Ardent-Apalone.html">Ardent Apalone (<code class="docutils literal notranslate"><span class="pre">ardent</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Beta3-Overview.html">Beta 3 (<code class="docutils literal notranslate"><span class="pre">r2b3</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Beta2-Overview.html">Beta 2 (<code class="docutils literal notranslate"><span class="pre">r2b2</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Beta1-Overview.html">Beta 1 (<code class="docutils literal notranslate"><span class="pre">Asphalt</span></code>)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Alpha-Overview.html">Alphas</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Releases/Release-Process.html">Development process for a release</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="../../../Tutorials.html">教程</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Beginner-CLI-Tools.html">初级: 命令行交互工具</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Beginner-CLI-Tools/Configuring-ROS2-Environment.html">配置环境</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Beginner-CLI-Tools/Introducing-Turtlesim/Introducing-Turtlesim.html">使用 <code class="docutils literal notranslate"><span class="pre">turtlesim</span></code>, <code class="docutils literal notranslate"><span class="pre">ros2</span></code>, <code class="docutils literal notranslate"><span class="pre">rqt</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Beginner-CLI-Tools/Understanding-ROS2-Nodes/Understanding-ROS2-Nodes.html">理解节点</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Beginner-CLI-Tools/Understanding-ROS2-Topics/Understanding-ROS2-Topics.html">理解 topics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Beginner-CLI-Tools/Understanding-ROS2-Services/Understanding-ROS2-Services.html">理解服务</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Beginner-CLI-Tools/Understanding-ROS2-Parameters/Understanding-ROS2-Parameters.html">理解参数</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Beginner-CLI-Tools/Understanding-ROS2-Actions/Understanding-ROS2-Actions.html">理解 actions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Beginner-CLI-Tools/Using-Rqt-Console/Using-Rqt-Console.html">使用 <code class="docutils literal notranslate"><span class="pre">rqt_console</span></code> 查看日志</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Beginner-CLI-Tools/Launching-Multiple-Nodes/Launching-Multiple-Nodes.html">启动多个节点</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Beginner-CLI-Tools/Recording-And-Playing-Back-Data/Recording-And-Playing-Back-Data.html">记录和回放数据</a></li>
+</ul>
+</li>
+<li class="toctree-l2 current"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Beginner-Client-Libraries.html">初级: 客户端库</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../Colcon-Tutorial.html">使用 <code class="docutils literal notranslate"><span class="pre">colcon</span></code> 构建包</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">创建工作空间</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../Creating-Your-First-ROS2-Package.html">创建 ROS 2 包</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../Writing-A-Simple-Cpp-Publisher-And-Subscriber.html">实现发布者和订阅者(publisher &amp; subscriber)(C++)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../Writing-A-Simple-Py-Publisher-And-Subscriber.html">实现发布者和订阅者(publisher &amp; subscriber) (Python)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../Writing-A-Simple-Cpp-Service-And-Client.html">实现服务与客户端(Service and Client)(C++)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../Writing-A-Simple-Py-Service-And-Client.html">实现服务与客户端(Service and Client)(Python)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../Custom-ROS2-Interfaces.html">创建自定义的 msg 和 srv</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../Single-Package-Define-And-Use-Interface.html">实现自定义接口(interfaces)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../Using-Parameters-In-A-Class-CPP.html">在类中使用参数 (C++)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../Using-Parameters-In-A-Class-Python.html">在类中使用参数 (Python)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../Getting-Started-With-Ros2doctor.html">Using <code class="docutils literal notranslate"><span class="pre">ros2doctor</span></code> to identify issues</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../Pluginlib.html">Creating and using plugins (C++)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate.html">中级教程</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Rosdep.html">Managing Dependencies with rosdep</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Creating-an-Action.html">创建 action</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Writing-an-Action-Server-Client/Cpp.html">实现 action 服务器和客户端(C++)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Writing-an-Action-Server-Client/Py.html">实现 action 服务器和客户端(Python)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Writing-a-Composable-Node.html">Writing a Composable Node (C++)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Composition.html">Composing multiple nodes in a single process</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Using-Node-Interfaces-Template-Class.html">Using the Node Interfaces Template Class (C++)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Monitoring-For-Parameter-Changes-CPP.html">Monitoring for parameter changes (C++)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Launch/Launch-Main.html">启动(Launch)</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Launch/Creating-Launch-Files.html">创建启动文件</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Launch/Launch-system.html">将启动文件集成到 ROS 2 包中</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Launch/Using-Substitutions.html">使用可替换变量(substitutions)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Launch/Using-Event-Handlers.html">使用事件处理器(event handlers)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Launch/Using-ROS2-Launch-For-Large-Projects.html">管理大型项目</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Tf2/Tf2-Main.html"><code class="docutils literal notranslate"><span class="pre">tf2</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Tf2/Introduction-To-Tf2.html">Introducing <code class="docutils literal notranslate"><span class="pre">tf2</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Tf2/Writing-A-Tf2-Static-Broadcaster-Py.html">Writing a static broadcaster (Python)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Tf2/Writing-A-Tf2-Static-Broadcaster-Cpp.html">Writing a static broadcaster (C++)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Tf2/Writing-A-Tf2-Broadcaster-Py.html">Writing a broadcaster (Python)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Tf2/Writing-A-Tf2-Broadcaster-Cpp.html">Writing a broadcaster (C++)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Tf2/Writing-A-Tf2-Listener-Py.html">Writing a listener (Python)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Tf2/Writing-A-Tf2-Listener-Cpp.html">Writing a listener (C++)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Tf2/Adding-A-Frame-Py.html">Adding a frame (Python)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Tf2/Adding-A-Frame-Cpp.html">Adding a frame (C++)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Tf2/Learning-About-Tf2-And-Time-Cpp.html">Using time (C++)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Tf2/Time-Travel-With-Tf2-Cpp.html">Traveling in time (C++)</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Tf2/Debugging-Tf2-Problems.html">Debugging</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Tf2/Quaternion-Fundamentals.html">Quaternion fundamentals</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Tf2/Using-Stamped-Datatypes-With-Tf2-Ros-MessageFilter.html">Using stamped datatypes with <code class="docutils literal notranslate"><span class="pre">tf2_ros::MessageFilter</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Testing/Testing-Main.html">Testing</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Testing/CLI.html">Running Tests in ROS 2 from the Command Line</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Testing/Cpp.html">Writing Basic Tests with C++ with GTest</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Testing/Python.html">Writing Basic Tests with Python</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Testing/Integration.html">Writing Basic Integration Tests with launch_testing</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Testing/BuildFarmTesting.html">Testing Your Code with the ROS Build Farm</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/URDF/URDF-Main.html">URDF</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/URDF/Building-a-Visual-Robot-Model-with-URDF-from-Scratch.html">Building a visual robot model from scratch</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/URDF/Building-a-Movable-Robot-Model-with-URDF.html">Building a movable robot model</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/URDF/Adding-Physical-and-Collision-Properties-to-a-URDF-Model.html">Adding physical and collision properties</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/URDF/Using-Xacro-to-Clean-Up-a-URDF-File.html">Using Xacro to clean up your code</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/URDF/Using-a-URDF-in-Gazebo.html">Using a URDF in Gazebo</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/URDF/Using-URDF-with-Robot-State-Publisher-cpp.html">Using URDF with <code class="docutils literal notranslate"><span class="pre">robot_state_publisher</span></code> in CPP</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/URDF/Using-URDF-with-Robot-State-Publisher-py.html">Using URDF with <code class="docutils literal notranslate"><span class="pre">robot_state_publisher</span></code> in Python</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/URDF/Exporting-an-URDF-File.html">Generating an URDF File</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/RViz/RViz-Main.html">RViz</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/RViz/RViz-User-Guide/RViz-User-Guide.html">RViz User Guide</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/RViz/RViz-Custom-Display/RViz-Custom-Display.html">Building a Custom RViz Display</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/RViz/RViz-Custom-Panel/RViz-Custom-Panel.html">Building a Custom RViz Panel</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/RViz/Marker-Display-types/Marker-Display-types.html">Marker: Display types</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced.html">高级教程</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Topic-Statistics-Tutorial/Topic-Statistics-Tutorial.html">Enabling topic statistics (C++)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Discovery-Server/Discovery-Server.html">Using Fast DDS Discovery Server as discovery protocol [community-contributed]</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Allocator-Template-Tutorial.html">Implementing a custom memory allocator</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Ament-Lint-For-Clean-Code.html">Ament Lint CLI Utilities</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/FastDDS-Configuration.html">Unlocking the potential of Fast DDS middleware [community-contributed]</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Recording-A-Bag-From-Your-Own-Node-CPP.html">Recording a bag from a node (C++)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Recording-A-Bag-From-Your-Own-Node-Py.html">Recording a bag from a node (Python)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/ROS2-Tracing-Trace-and-Analyze.html">How to use ros2_tracing to trace and analyze an application</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Reading-From-A-Bag-File-CPP.html">Reading from a bag file (C++)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Simulators/Simulation-Main.html">Simulators</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Simulators/Webots/Simulation-Webots.html">Webots</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Simulators/Webots/Installation-Ubuntu.html">Installation (Ubuntu)</a></li>
+<li class="toctree-l5"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Simulators/Webots/Installation-Windows.html">Installation (Windows)</a></li>
+<li class="toctree-l5"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Simulators/Webots/Installation-MacOS.html">Installation (macOS)</a></li>
+<li class="toctree-l5"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Simulators/Webots/Setting-Up-Simulation-Webots-Basic.html">Setting up a robot simulation (Basic)</a></li>
+<li class="toctree-l5"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Simulators/Webots/Setting-Up-Simulation-Webots-Advanced.html">Setting up a robot simulation (Advanced)</a></li>
+<li class="toctree-l5"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Simulators/Webots/Simulation-Supervisor.html">The Ros2Supervisor Node</a></li>
+<li class="toctree-l5"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Simulators/Webots/Simulation-Reset-Handler.html">Setting up a Reset Handler</a></li>
+</ul>
+</li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Simulators/Gazebo/Simulation-Gazebo.html">Gazebo</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Simulators/Gazebo/Gazebo.html">Setting up a robot simulation (Gazebo)</a></li>
+<li class="toctree-l5"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/URDF/Using-a-URDF-in-Gazebo.html">Using a URDF in Gazebo</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Security/Security-Main.html">Security</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Security/Introducing-ros2-security.html">Setting up security</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Security/The-Keystore.html">Understanding the security keystore</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Security/Security-on-Two.html">Ensuring security across machines</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Security/Examine-Traffic.html">Examining network traffic</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Security/Access-Controls.html">Setting access controls</a></li>
+<li class="toctree-l4"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Advanced/Security/Deployment-Guidelines.html">Deployment Guidelines</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Demos.html">Demos</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Demos/Quality-of-Service.html">Using quality-of-service settings for lossy networks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Demos/Managed-Nodes.html">Managing nodes with managed lifecycles</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Demos/Intra-Process-Communication.html">Setting up efficient intra-process communication</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Demos/Rosbag-with-ROS1-Bridge.html">Recording and playing back data with <code class="docutils literal notranslate"><span class="pre">rosbag</span></code> using the ROS 1 bridge</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Demos/Real-Time-Programming.html">Understanding real-time programming</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Demos/dummy-robot-demo.html">Experimenting with a dummy robot</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Demos/Logging-and-logger-configuration.html">Logging</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Demos/Content-Filtering-Subscription.html">Creating a content filtering subscription</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Miscellaneous.html">杂项</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Miscellaneous/Deploying-ROS-2-on-IBM-Cloud.html">Deploying on IBM Cloud Kubernetes [community-contributed]</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Miscellaneous/Eclipse-Oxygen-with-ROS-2-and-rviz2.html">Using Eclipse Oxygen with <code class="docutils literal notranslate"><span class="pre">rviz2</span></code> [community-contributed]</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Miscellaneous/Building-Realtime-rt_preempt-kernel-for-ROS-2.html">Building a real-time Linux kernel [community-contributed]</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../Miscellaneous/Building-ROS2-Package-with-eclipse-2021-06.html">Building a package with Eclipse 2021-06</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides.html">应用指南</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Installation-Troubleshooting.html">安装问题排查</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Developing-a-ROS-2-Package.html">开发 ROS 2 包</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Documenting-a-ROS-2-Package.html">Documenting a ROS 2 package</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Ament-CMake-Documentation.html">ament_cmake user documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Ament-CMake-Python-Documentation.html">ament_cmake_python user documentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Migrating-from-ROS1.html">Migrating from ROS 1 to ROS 2</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Migrating-from-ROS1/Migrating-Packages.html">Migrating Packages</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Migrating-from-ROS1/Migrating-Package-XML.html">Migrating your package.xml to format 2</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Migrating-from-ROS1/Migrating-Interfaces.html">Migrating Interfaces</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Migrating-from-ROS1/Migrating-CPP-Package-Example.html">Migrating a C++ Package Example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Migrating-from-ROS1/Migrating-CPP-Packages.html">Migrating C++ Packages Reference</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Migrating-from-ROS1/Migrating-Python-Package-Example.html">Migrating a Python Package Example</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Migrating-from-ROS1/Migrating-Python-Packages.html">Migrating Python Packages Reference</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Migrating-from-ROS1/Migrating-Launch-Files.html">Migrating Launch Files</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Migrating-from-ROS1/Migrating-Parameters.html">Migrating Parameters</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Migrating-from-ROS1/Migrating-Scripts.html">Migrating Scripts</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Launch-file-different-formats.html">Using Python, XML, and YAML for ROS 2 Launch Files</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Launching-composable-nodes.html">Using ROS 2 launch to launch composable nodes</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Node-arguments.html">Passing ROS arguments to nodes via the command-line</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Sync-Vs-Async.html">同步 vs. 异步 service 客户端</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/DDS-tuning.html">DDS 调优指南</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Overriding-QoS-Policies-For-Recording-And-Playback.html">rosbag2: Overriding QoS Policies</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Working-with-multiple-RMW-implementations.html">Working with multiple ROS 2 middleware implementations</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Cross-compilation.html">Cross-compilation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Releasing/Releasing-a-Package.html">Releasing a Package</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Releasing/Index-Your-Packages.html">Index Your Packages</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Releasing/First-Time-Release.html">First Time Release</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Releasing/Subsequent-Releases.html">Subsequent Releases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Releasing/Release-Team-Repository.html">Release Team / Repository</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Releasing/Release-Track.html">Release Track</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Using-Python-Packages.html">Using Python Packages with ROS 2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Run-2-nodes-in-single-or-separate-docker-containers.html">Running ROS 2 nodes in Docker [community-contributed]</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Visualizing-ROS-2-Data-With-Foxglove-Studio.html">Visualizing ROS 2 data with Foxglove Studio</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Core-maintainer-guide.html">ROS 2 Core Maintainer Guide</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Building-a-Custom-Deb-Package.html">Building a custom deb package</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Building-ROS-2-with-Tracing-Instrumentation.html">Building ROS 2 with tracing instrumentation</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Topics-Services-Actions.html">Topics vs Services vs Actions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Using-Variants.html">Using variants</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Using-ros2-param.html">Using the <code class="docutils literal notranslate"><span class="pre">ros2</span> <span class="pre">param</span></code> command-line tool</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Using-ros1_bridge-Jammy-upstream.html">Using <code class="docutils literal notranslate"><span class="pre">ros1_bridge</span></code> with upstream ROS on Ubuntu 22.04</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Configure-ZeroCopy-loaned-messages.html">Configure Zero Copy Loaned Messages</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Installing-on-Raspberry-Pi.html">ROS 2 on Raspberry Pi</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Using-callback-groups.html">使用 Callback Groups</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Getting-Backtraces-in-ROS-2.html">Getting Backtraces in ROS 2</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/ROS-2-IDEs.html">IDEs and Debugging [community-contributed]</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Setup-ROS-2-with-VSCode-and-Docker-Container.html">Setup ROS 2 with VSCode and Docker [community-contributed]</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../How-To-Guides/Using-Custom-Rosdistro.html">Using Custom Rosdistro Version</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts.html">概念</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Basic.html">基础概念</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Basic/About-Nodes.html">节点(Node)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Basic/About-Discovery.html">发现(Discovery)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Basic/About-Interfaces.html">接口(Interfaces)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Basic/About-Topics.html">Topics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Basic/About-Services.html">服务(Services)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Basic/About-Actions.html">Actions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Basic/About-Parameters.html">参数(Parameters)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Basic/About-Command-Line-Tools.html">使用命令行工具解析数据(Introspection)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Basic/About-Launch.html">启动(Launch)</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Basic/About-Client-Libraries.html">客户端库(Client libraries)</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Intermediate.html">中级概念</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Intermediate/About-Domain-ID.html">The ROS_DOMAIN_ID</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Intermediate/About-Different-Middleware-Vendors.html">Different ROS 2 middleware vendors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Intermediate/About-Logging.html">日志系统配置</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Intermediate/About-Quality-of-Service-Settings.html">Quality of Service settings</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Intermediate/About-Executors.html">Executors</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Intermediate/About-Topic-Statistics.html">Topic statistics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Intermediate/About-RQt.html">Overview and usage of RQt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Intermediate/About-Composition.html">Composition</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Intermediate/About-Cross-Compilation.html">Cross-compilation</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Intermediate/About-Security.html">ROS 2 Security</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Intermediate/About-Tf2.html">Tf2</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Advanced.html">高级概念</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Advanced/About-Build-System.html">The build system</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Advanced/About-Internal-Interfaces.html">Internal ROS 2 interfaces</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Concepts/Advanced/About-Middleware-Implementations.html">ROS 2 middleware implementations</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Contact.html">联系我们</a></li>
+<li class="toctree-l1"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../The-ROS2-Project.html">ROS 2 项目</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../The-ROS2-Project/Contributing.html">Contributing</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../The-ROS2-Project/Contributing/Developer-Guide.html">ROS 2 developer guide</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../The-ROS2-Project/Contributing/Code-Style-Language-Versions.html">Code style and language versions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../The-ROS2-Project/Contributing/Quality-Guide.html">Quality guide: ensuring code quality</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../The-ROS2-Project/Contributing/Build-Farms.html">ROS Build Farms</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../The-ROS2-Project/Contributing/Windows-Tips-and-Tricks.html">Windows Tips and Tricks</a></li>
+<li class="toctree-l3"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../The-ROS2-Project/Contributing/Contributing-To-ROS-2-Documentation.html">Contributing to ROS 2 Documentation</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../The-ROS2-Project/Features.html">Features Status</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../The-ROS2-Project/Feature-Ideas.html">Feature Ideas</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../The-ROS2-Project/Roadmap.html">Roadmap</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../The-ROS2-Project/ROSCon-Content.html">ROSCon Talks</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../The-ROS2-Project/Governance.html">Project Governance</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../The-ROS2-Project/Marketing.html">Marketing</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../The-ROS2-Project/Metrics.html">Metrics</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Package-Docs.html">相关包文档</a></li>
+<li class="toctree-l1"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Related-Projects.html">相关项目</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Related-Projects/Intel-ROS2-Projects.html">Intel ROS 2 Projects</a></li>
+<li class="toctree-l2"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Related-Projects/Nvidia-ROS2-Projects.html">NVIDIA ROS 2 Projects</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Glossary.html">术语表</a></li>
+<li class="toctree-l1"><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Citations.html">引用本项目</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="https://docs.ros.org/en/humble/../../../index.html">ROS 2 文档：Humble</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="https://docs.ros.org/en/humble/../../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../../../Tutorials.html">教程</a></li>
+          <li class="breadcrumb-item"><a href="https://docs.ros.org/en/humble/../../Beginner-Client-Libraries.html">初级: 客户端库</a></li>
+      <li class="breadcrumb-item active">创建工作空间</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://github.com/ros2/ros2_documentation/blob/humble/source/Tutorials/Beginner-Client-Libraries/Creating-A-Workspace/Creating-A-Workspace.rst" class="fa fa-github"> 编辑 GitHub</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody"><div style="background:#f3f6f8;border-left:4px solid #2980b9;padding:.6em .9em;margin:0 0 1.2em;font-size:90%;color:#404040">本页为中文翻译，原文见 <a href="https://docs.ros.org/en/humble/Tutorials.html" target="_blank" rel="noopener">ROS 2 Humble 官方文档</a>（Apache-2.0）。</div>
+             
+
+
+  <section id="ros2workspace">
+<span id="id1"></span><h1>创建工作空间<a class="headerlink" href="#ros2workspace" title="Link to this heading"></a></h1>
+<p><strong>目标:</strong> 创建工作空间，并学习如何配置开发和测试使用的 overlay .</p>
+<p><strong>教程等级:</strong> 初级</p>
+<p><strong>预计时长:</strong> 20 分钟</p>
+<nav class="contents local" id="contents">
+<p class="topic-title">内容</p>
+<ul class="simple">
+<li><p><a class="reference internal" href="#id2" id="id10">背景</a></p></li>
+<li><p><a class="reference internal" href="#id3" id="id11">前提条件</a></p></li>
+<li><p><a class="reference internal" href="#id4" id="id12">任务</a></p>
+<ul>
+<li><p><a class="reference internal" href="#source-ros-2" id="id13">1 Source ROS 2 环境</a></p></li>
+<li><p><a class="reference internal" href="#new-directory" id="id14">2 创建新文件夹</a></p></li>
+<li><p><a class="reference internal" href="#id6" id="id15">3 克隆样例仓库</a></p></li>
+<li><p><a class="reference internal" href="#id7" id="id16">4 安装依赖</a></p></li>
+<li><p><a class="reference internal" href="#colcon" id="id17">5 使用 colcon 构建工作空间</a></p></li>
+<li><p><a class="reference internal" href="#source-the-overlay" id="id18">6 来源覆盖</a></p></li>
+<li><p><a class="reference internal" href="#the-overlay" id="id19">7 修改 the overlay</a></p></li>
+</ul>
+</li>
+<li><p><a class="reference internal" href="#id8" id="id20">总结</a></p></li>
+<li><p><a class="reference internal" href="#id9" id="id21">下一步</a></p></li>
+</ul>
+</nav>
+<section id="id2">
+<h2><a class="toc-backref" href="#id10" role="doc-backlink">背景</a><a class="headerlink" href="#id2" title="Link to this heading"></a></h2>
+<p>工作空间是一个包含有 ROS 2 包的文件夹。
+在使用 ROS 2 之前，需要在终端中 source ROS 2 的环境。
+这样你就能在终端中使用 ROS 2 自带的包了。</p>
+<p>你也可以选择使用 “overlay”（就是一个次级工作空间），这样在其中添加新的包就不会干扰现有的 ROS 2 工作空间（也就是 “underlay”）。
+underlay 必须包含 overlay 中所有包的依赖。
+overlay 中的包会覆盖(override) underlay 中的包。
+overlay 也可以有多层 underlay 和 overlay，每个 overlay 都使用其父 underlay 的包。(译者注：overlay 和 underlay 都是相对的概念，被依赖的都是 underlay，依赖 underlay 的都是 overlay。)</p>
+</section>
+<section id="id3">
+<h2><a class="toc-backref" href="#id11" role="doc-backlink">前提条件</a><a class="headerlink" href="#id3" title="Link to this heading"></a></h2>
+<ul class="simple">
+<li><p><a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation.html"><span class="doc">ROS 2 安装</span></a></p></li>
+<li><p><a class="reference internal" href="https://docs.ros.org/en/humble/../Colcon-Tutorial.html"><span class="doc">colcon 安装</span></a></p></li>
+<li><p><a class="reference external" href="https://git-scm.com/book/en/v2/Getting-Started-Installing-Git">git 安装</a></p></li>
+<li><p><a class="reference internal" href="https://docs.ros.org/en/humble/../../Beginner-CLI-Tools/Introducing-Turtlesim/Introducing-Turtlesim.html"><span class="doc">turtlesim 安装</span></a></p></li>
+<li><p><a class="reference internal" href="https://docs.ros.org/en/humble/../../Intermediate/Rosdep.html"><span class="doc">rosdep 安装</span></a></p></li>
+<li><p>理解基本的命令行指令 (<a class="reference external" href="https://www2.cs.sfu.ca/~ggbaker/reference/unix/">这是 Linux 的指南。</a>)</p></li>
+<li><p>你想用的任意文本编辑器</p></li>
+</ul>
+</section>
+<section id="id4">
+<h2><a class="toc-backref" href="#id12" role="doc-backlink">任务</a><a class="headerlink" href="#id4" title="Link to this heading"></a></h2>
+<section id="source-ros-2">
+<h3><a class="toc-backref" href="#id13" role="doc-backlink">1 Source ROS 2 环境</a><a class="headerlink" href="#source-ros-2" title="Link to this heading"></a></h3>
+<p>在这个教程中，ROS 2 的安装环境就是你的 underlay。
+(请注意，underlay 不一定是 ROS 2 的安装环境。)</p>
+<p>source 所用的指令会由于你的安装方式和部署平台的不同而有所变化。</p>
+<div class="sphinx-tabs docutils container">
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-0-TGludXg=" aria-selected="true" class="sphinx-tabs-tab group-tab" id="tab-0-TGludXg=" name="TGludXg=" role="tab" tabindex="0">Linux</button><button aria-controls="panel-0-bWFjT1M=" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-0-bWFjT1M=" name="bWFjT1M=" role="tab" tabindex="-1">macOS</button><button aria-controls="panel-0-V2luZG93cw==" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-0-V2luZG93cw==" name="V2luZG93cw==" role="tab" tabindex="-1">Windows</button></div><div aria-labelledby="tab-0-TGludXg=" class="sphinx-tabs-panel group-tab" id="panel-0-TGludXg=" name="TGludXg=" role="tabpanel" tabindex="0"><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">source /opt/ros/humble/setup.bash</span>
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-0-bWFjT1M=" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-0-bWFjT1M=" name="bWFjT1M=" role="tabpanel" tabindex="0"><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">. ~/ros2_install/ros2-osx/setup.bash</span>
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-0-V2luZG93cw==" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-0-V2luZG93cw==" name="V2luZG93cw==" role="tabpanel" tabindex="0"><p>记得用 a <code class="docutils literal notranslate"><span class="pre">x64</span> <span class="pre">Native</span> <span class="pre">Tools</span> <span class="pre">Command</span> <span class="pre">Prompt</span> <span class="pre">for</span> <span class="pre">VS</span> <span class="pre">2019</span></code> 为了执行以下命令，我们将构建一个工作空间。</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">call C:\dev\ros2\local_setup.bat</span>
+</pre></div>
+</div>
+</div></div>
+<p>如果这些指令对你的环境没有作用，请查看你所遵循的 <a class="reference internal" href="https://docs.ros.org/en/humble/../../../Installation.html"><span class="doc">安装指南</span></a>。</p>
+</section>
+<section id="new-directory">
+<span id="id5"></span><h3><a class="toc-backref" href="#id14" role="doc-backlink">2 创建新文件夹</a><a class="headerlink" href="#new-directory" title="Link to this heading"></a></h3>
+<p>最好能够为每个新工作空间都创建一个新的文件夹。
+文件夹的名字不重要，但最好能够表明工作空间的用途。
+让我们选择 <code class="docutils literal notranslate"><span class="pre">ros2_ws</span></code> 作为文件夹名字，表示 “development workspace”：</p>
+<div class="sphinx-tabs docutils container">
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-1-TGludXg=" aria-selected="true" class="sphinx-tabs-tab group-tab" id="tab-1-TGludXg=" name="TGludXg=" role="tab" tabindex="0">Linux</button><button aria-controls="panel-1-bWFjT1M=" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-1-bWFjT1M=" name="bWFjT1M=" role="tab" tabindex="-1">macOS</button><button aria-controls="panel-1-V2luZG93cw==" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-1-V2luZG93cw==" name="V2luZG93cw==" role="tab" tabindex="-1">Windows</button></div><div aria-labelledby="tab-1-TGludXg=" class="sphinx-tabs-panel group-tab" id="panel-1-TGludXg=" name="TGludXg=" role="tabpanel" tabindex="0"><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">mkdir -p ~/ros2_ws/src</span>
+<span class="go">cd ~/ros2_ws/src</span>
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-1-bWFjT1M=" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-1-bWFjT1M=" name="bWFjT1M=" role="tabpanel" tabindex="0"><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">mkdir -p ~/ros2_ws/src</span>
+<span class="go">cd ~/ros2_ws/src</span>
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-1-V2luZG93cw==" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-1-V2luZG93cw==" name="V2luZG93cw==" role="tabpanel" tabindex="0"><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">md \ros2_ws\src</span>
+<span class="go">cd \ros2_ws\src</span>
+</pre></div>
+</div>
+</div></div>
+<p>另外一个建议是把工作空间中的包都放在 <code class="docutils literal notranslate"><span class="pre">src</span></code> 目录下。
+前面给出的指令就在 <code class="docutils literal notranslate"><span class="pre">ros2_ws</span></code> 文件夹下创建了一个 <code class="docutils literal notranslate"><span class="pre">src</span></code> 文件夹，并进入了这个文件夹。</p>
+</section>
+<section id="id6">
+<h3><a class="toc-backref" href="#id15" role="doc-backlink">3 克隆样例仓库</a><a class="headerlink" href="#id6" title="Link to this heading"></a></h3>
+<p>在 <code class="docutils literal notranslate"><span class="pre">ros2_ws/src</span></code> 目录下，克隆一个样例仓库。</p>
+<p>在后续的初级教程中，你可能会创建自己的包，但现在你可以练习使用已有的包来组建工作空间。</p>
+<p>如果你已经完成了 <a class="reference internal" href="https://docs.ros.org/en/humble/../../Beginner-CLI-Tools.html"><span class="doc">初级: CLI 工具</span></a> 教程，那应该已经熟悉了 <code class="docutils literal notranslate"><span class="pre">turtlesim</span></code> 这个包，它是 <a class="reference external" href="https://github.com/ros/ros_tutorials/">ros_tutorials</a> 的一部分.</p>
+<p>一个仓库可以有多个分支。
+你需要检出（check out）一个针匹配你的 ROS 2 版本的分支。
+当你克隆仓库时，使用 <code class="docutils literal notranslate"><span class="pre">-b</span></code> 参数，加那个分支的名字就能直接切换到那个分支。</p>
+<p>在 <code class="docutils literal notranslate"><span class="pre">ros2_ws/src</span></code> 目录下，运行以下指令：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">git clone https://github.com/ros/ros_tutorials.git -b humble</span>
+</pre></div>
+</div>
+<p>现在 <code class="docutils literal notranslate"><span class="pre">ros_tutorials</span></code> 就被克隆到你的工作空间了。 <code class="docutils literal notranslate"><span class="pre">ros_tutorials</span></code> 仓库包含了 <code class="docutils literal notranslate"><span class="pre">turtlesim</span></code> 包，我们会在后续的教程中使用它。
+这个仓库中的其他包不会被构建，因为那些文件夹里有 <code class="docutils literal notranslate"><span class="pre">COLCON_IGNORE</span></code> 文件。</p>
+<p>现在，你已经在工作空间中放好了一个样例包，但这还不是一个功能健全的工作空间。
+需要先安装依赖，然后再构建工作空间。</p>
+</section>
+<section id="id7">
+<h3><a class="toc-backref" href="#id16" role="doc-backlink">4 安装依赖</a><a class="headerlink" href="#id7" title="Link to this heading"></a></h3>
+<p>在构建工作空间之前，需要先安装包的依赖。
+你可能已经安装了相关的依赖，但最好还是检查一下。
+你应该不希望等了很久构建失败之后才发现缺少了依赖。</p>
+<p>在工作空间的根目录（ <code class="docutils literal notranslate"><span class="pre">ros2_ws</span></code> ）下，运行以下指令：</p>
+<div class="sphinx-tabs docutils container">
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-2-TGludXg=" aria-selected="true" class="sphinx-tabs-tab group-tab" id="tab-2-TGludXg=" name="TGludXg=" role="tab" tabindex="0">Linux</button><button aria-controls="panel-2-bWFjT1M=" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-2-bWFjT1M=" name="bWFjT1M=" role="tab" tabindex="-1">macOS</button><button aria-controls="panel-2-V2luZG93cw==" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-2-V2luZG93cw==" name="V2luZG93cw==" role="tab" tabindex="-1">Windows</button></div><div aria-labelledby="tab-2-TGludXg=" class="sphinx-tabs-panel group-tab" id="panel-2-TGludXg=" name="TGludXg=" role="tabpanel" tabindex="0"><div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># cd if you&#39;re still in the ``src`` directory with the ``ros_tutorials`` clone</span>
+<span class="nb">cd</span><span class="w"> </span>..
+rosdep<span class="w"> </span>install<span class="w"> </span>-i<span class="w"> </span>--from-path<span class="w"> </span>src<span class="w"> </span>--rosdistro<span class="w"> </span>humble<span class="w"> </span>-y
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-2-bWFjT1M=" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-2-bWFjT1M=" name="bWFjT1M=" role="tabpanel" tabindex="0"><p>rosdep 只在 Linux 上运行，所以你可以跳到“5 用 colcon 构建工作空间”部分。</p>
+</div><div aria-labelledby="tab-2-V2luZG93cw==" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-2-V2luZG93cw==" name="V2luZG93cw==" role="tabpanel" tabindex="0"><p>rosdep 只在 Linux 上运行，所以你可以跳到“5 用 colcon 构建工作空间”部分。</p>
+</div></div>
+<p>如果你是从源码或二进制包安装的 ROS 2，则需要使用 ROS 2 安装指南中的 <code class="docutils literal notranslate"><span class="pre">rosdep</span></code> 指令。
+这里是 <a class="reference internal" href="../../../Installation/Alternatives/Ubuntu-Development-Setup.html#linux-development-setup-install-dependencies-using-rosdep"><span class="std std-ref">源码安装 rosdep 部分</span></a> 和 <a class="reference internal" href="../../../Installation/Alternatives/Ubuntu-Install-Binary.html#linux-install-binary-install-missing-dependencies"><span class="std std-ref">二进制包 rosdep 部分</span></a> 的资料。</p>
+<p>如果你已经安装了所有依赖，那么终端会返回：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">#</span>All<span class="w"> </span>required<span class="w"> </span>rosdeps<span class="w"> </span>installed<span class="w"> </span>successfully
+</pre></div>
+</div>
+<p>package.xml 文件中声明了包的依赖关系（你会在下一个教程中学到更多关于包的知识）。
+这个指令会遍历这些声明，然后安装缺少的依赖。
+你可以在另一个教程中（即将推出）了解更多关于 <code class="docutils literal notranslate"><span class="pre">rosdep</span></code> 的知识。</p>
+</section>
+<section id="colcon">
+<h3><a class="toc-backref" href="#id17" role="doc-backlink">5 使用 colcon 构建工作空间</a><a class="headerlink" href="#colcon" title="Link to this heading"></a></h3>
+<p>从工作空间的根目录（ <code class="docutils literal notranslate"><span class="pre">ros2_ws</span></code> ）下，运行以下指令：</p>
+<div class="sphinx-tabs docutils container">
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-3-TGludXg=" aria-selected="true" class="sphinx-tabs-tab group-tab" id="tab-3-TGludXg=" name="TGludXg=" role="tab" tabindex="0">Linux</button><button aria-controls="panel-3-bWFjT1M=" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-3-bWFjT1M=" name="bWFjT1M=" role="tab" tabindex="-1">macOS</button><button aria-controls="panel-3-V2luZG93cw==" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-3-V2luZG93cw==" name="V2luZG93cw==" role="tab" tabindex="-1">Windows</button></div><div aria-labelledby="tab-3-TGludXg=" class="sphinx-tabs-panel group-tab" id="panel-3-TGludXg=" name="TGludXg=" role="tabpanel" tabindex="0"><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">colcon build</span>
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-3-bWFjT1M=" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-3-bWFjT1M=" name="bWFjT1M=" role="tabpanel" tabindex="0"><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">colcon build</span>
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-3-V2luZG93cw==" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-3-V2luZG93cw==" name="V2luZG93cw==" role="tabpanel" tabindex="0"><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">colcon build --merge-install</span>
+</pre></div>
+</div>
+<p>Windows 不允许长路径，所以 <code class="docutils literal notranslate"><span class="pre">merge-install</span></code> 将所有的路径组合成 <code class="docutils literal notranslate"><span class="pre">install</span></code> 目录中。</p>
+</div></div>
+<p>终端会返回以下信息：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">Starting &gt;&gt;&gt; turtlesim</span>
+<span class="go">Finished &lt;&lt;&lt; turtlesim [5.49s]</span>
+
+<span class="go">Summary: 1 package finished [5.58s]</span>
+</pre></div>
+</div>
+<div class="admonition note">
+<p class="admonition-title">请注意</p>
+<p>其它有用的 <code class="docutils literal notranslate"><span class="pre">colcon</span> <span class="pre">build</span></code> 参数：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">--packages-up-to</span></code> 只构建你想要的包及其依赖，而不是整个工作空间（节省时间）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--symlink-install</span></code> 你可以在修改 python 脚本后不用每次都重新构建</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--event-handlers</span> <span class="pre">console_direct+</span></code> 构建时显示控制台输出（否则在 <code class="docutils literal notranslate"><span class="pre">log</span></code> 目录中查找日志）</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--executor</span> <span class="pre">sequential</span></code> 一个接一个地处理包，而不是并行处理</p></li>
+</ul>
+</div>
+<p>构建完成后，在工作空间根目录（<code class="docutils literal notranslate"><span class="pre">~/ros2_ws</span></code>）下运行以下指令：</p>
+<div class="sphinx-tabs docutils container">
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-4-TGludXg=" aria-selected="true" class="sphinx-tabs-tab group-tab" id="tab-4-TGludXg=" name="TGludXg=" role="tab" tabindex="0">Linux</button><button aria-controls="panel-4-bWFjT1M=" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-4-bWFjT1M=" name="bWFjT1M=" role="tab" tabindex="-1">macOS</button><button aria-controls="panel-4-V2luZG93cw==" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-4-V2luZG93cw==" name="V2luZG93cw==" role="tab" tabindex="-1">Windows</button></div><div aria-labelledby="tab-4-TGludXg=" class="sphinx-tabs-panel group-tab" id="panel-4-TGludXg=" name="TGludXg=" role="tabpanel" tabindex="0"><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">ls</span>
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-4-bWFjT1M=" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-4-bWFjT1M=" name="bWFjT1M=" role="tabpanel" tabindex="0"><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">ls</span>
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-4-V2luZG93cw==" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-4-V2luZG93cw==" name="V2luZG93cw==" role="tabpanel" tabindex="0"><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">dir</span>
+</pre></div>
+</div>
+</div></div>
+<p>你会看到 <code class="docutils literal notranslate"><span class="pre">colcon</span></code> 创建了新的目录：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">build  install  log  src</span>
+</pre></div>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">install</span></code> 目录是工作空间的配置文件，你可以用它来 source 你的 overlay。</p>
+</section>
+<section id="source-the-overlay">
+<h3><a class="toc-backref" href="#id18" role="doc-backlink">6 来源覆盖</a><a class="headerlink" href="#source-the-overlay" title="Link to this heading"></a></h3>
+<p>在 source overlay 之前，请注意要打开一个新的终端，和构建工作空间用的不一样的终端，这一点很重要。
+在与 underlay 同一个终端中 source overlay，或者在 source overlay 的环境中再构建 overlay，可能会导致复杂的问题。</p>
+<p>在新的终端中，source 你的 ROS 2 主环境作为 underlay，这样你就可以在其上构建 overlay：</p>
+<div class="sphinx-tabs docutils container">
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-5-TGludXg=" aria-selected="true" class="sphinx-tabs-tab group-tab" id="tab-5-TGludXg=" name="TGludXg=" role="tab" tabindex="0">Linux</button><button aria-controls="panel-5-bWFjT1M=" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-5-bWFjT1M=" name="bWFjT1M=" role="tab" tabindex="-1">macOS</button><button aria-controls="panel-5-V2luZG93cw==" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-5-V2luZG93cw==" name="V2luZG93cw==" role="tab" tabindex="-1">Windows</button></div><div aria-labelledby="tab-5-TGludXg=" class="sphinx-tabs-panel group-tab" id="panel-5-TGludXg=" name="TGludXg=" role="tabpanel" tabindex="0"><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">source /opt/ros/humble/setup.bash</span>
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-5-bWFjT1M=" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-5-bWFjT1M=" name="bWFjT1M=" role="tabpanel" tabindex="0"><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">. ~/ros2_install/ros2-osx/setup.bash</span>
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-5-V2luZG93cw==" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-5-V2luZG93cw==" name="V2luZG93cw==" role="tabpanel" tabindex="0"><p>在这种情况下，你可以使用普通的命令提示符，因为我们不打算在这个终端中构建任何工作空间。</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">call C:\dev\ros2\local_setup.bat</span>
+</pre></div>
+</div>
+</div></div>
+<p>然后进入工作空间的根目录：</p>
+<div class="sphinx-tabs docutils container">
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-6-TGludXg=" aria-selected="true" class="sphinx-tabs-tab group-tab" id="tab-6-TGludXg=" name="TGludXg=" role="tab" tabindex="0">Linux</button><button aria-controls="panel-6-bWFjT1M=" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-6-bWFjT1M=" name="bWFjT1M=" role="tab" tabindex="-1">macOS</button><button aria-controls="panel-6-V2luZG93cw==" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-6-V2luZG93cw==" name="V2luZG93cw==" role="tab" tabindex="-1">Windows</button></div><div aria-labelledby="tab-6-TGludXg=" class="sphinx-tabs-panel group-tab" id="panel-6-TGludXg=" name="TGludXg=" role="tabpanel" tabindex="0"><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">cd ~/ros2_ws</span>
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-6-bWFjT1M=" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-6-bWFjT1M=" name="bWFjT1M=" role="tabpanel" tabindex="0"><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">cd ~/ros2_ws</span>
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-6-V2luZG93cw==" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-6-V2luZG93cw==" name="V2luZG93cw==" role="tabpanel" tabindex="0"><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">cd \ros2_ws</span>
+</pre></div>
+</div>
+</div></div>
+<p>在根目录中 source 你的 overlay：</p>
+<div class="sphinx-tabs docutils container">
+<div aria-label="Tabbed content" class="closeable" role="tablist"><button aria-controls="panel-7-TGludXg=" aria-selected="true" class="sphinx-tabs-tab group-tab" id="tab-7-TGludXg=" name="TGludXg=" role="tab" tabindex="0">Linux</button><button aria-controls="panel-7-bWFjT1M=" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-7-bWFjT1M=" name="bWFjT1M=" role="tab" tabindex="-1">macOS</button><button aria-controls="panel-7-V2luZG93cw==" aria-selected="false" class="sphinx-tabs-tab group-tab" id="tab-7-V2luZG93cw==" name="V2luZG93cw==" role="tab" tabindex="-1">Windows</button></div><div aria-labelledby="tab-7-TGludXg=" class="sphinx-tabs-panel group-tab" id="panel-7-TGludXg=" name="TGludXg=" role="tabpanel" tabindex="0"><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">source install/local_setup.bash</span>
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-7-bWFjT1M=" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-7-bWFjT1M=" name="bWFjT1M=" role="tabpanel" tabindex="0"><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">. install/local_setup.bash</span>
+</pre></div>
+</div>
+</div><div aria-labelledby="tab-7-V2luZG93cw==" class="sphinx-tabs-panel group-tab" hidden="true" id="panel-7-V2luZG93cw==" name="V2luZG93cw==" role="tabpanel" tabindex="0"><div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">call install\setup.bat</span>
+</pre></div>
+</div>
+</div></div>
+<div class="admonition note">
+<p class="admonition-title">请注意</p>
+<p>source overlay 的 <code class="docutils literal notranslate"><span class="pre">local_setup</span></code> 只会把 overlay 中的包添加到你的环境中。
+<code class="docutils literal notranslate"><span class="pre">setup</span></code> 会同时 source overlay 和它所在的 underlay，这样你就可以同时使用两个工作空间中的资源。</p>
+<p>也就是说，source 你的 ROS 2 安装环境的 <code class="docutils literal notranslate"><span class="pre">setup</span></code>，然后再 source <code class="docutils literal notranslate"><span class="pre">ros2_ws</span></code> overlay 的 <code class="docutils literal notranslate"><span class="pre">local_setup</span></code>，就和直接 source <code class="docutils literal notranslate"><span class="pre">ros2_ws</span></code> 的 <code class="docutils literal notranslate"><span class="pre">setup</span></code> 一样，因为后者已经包含了前者的环境。</p>
+</div>
+<p>现在你可以从 overlay 运行 <code class="docutils literal notranslate"><span class="pre">turtlesim</span></code> 包了：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">ros2 run turtlesim turtlesim_node</span>
+</pre></div>
+</div>
+<p>但是你可能会问：“我怎么知道这是 overlay 中的 turtlesim，而不是 ROS 2 自带的 turtlesim？”</p>
+<p>让我们修改一下 turtlesim 包，这样就能看到效果：</p>
+<ul class="simple">
+<li><p>你可以在 overlay 中单独修改和重新构建包。</p></li>
+<li><p>overlay 会覆盖 underlay。</p></li>
+</ul>
+</section>
+<section id="the-overlay">
+<h3><a class="toc-backref" href="#id19" role="doc-backlink">7 修改 the overlay</a><a class="headerlink" href="#the-overlay" title="Link to this heading"></a></h3>
+<p>你可以修改 overlay 中 <code class="docutils literal notranslate"><span class="pre">turtlesim</span></code> 的标题栏，这样就能看到效果。
+先找到 <code class="docutils literal notranslate"><span class="pre">~/ros2_ws/src/ros_tutorials/turtlesim/src</span></code> 目录下的 <code class="docutils literal notranslate"><span class="pre">turtle_frame.cpp</span></code> 文件。
+用你喜欢的文本编辑器打开 <code class="docutils literal notranslate"><span class="pre">turtle_frame.cpp</span></code> 文件。</p>
+<p>找到 <code class="docutils literal notranslate"><span class="pre">setWindowTitle(&quot;TurtleSim&quot;);</span></code> 函数，把 <code class="docutils literal notranslate"><span class="pre">&quot;TurtleSim&quot;</span></code> 改成 <code class="docutils literal notranslate"><span class="pre">&quot;MyTurtleSim&quot;</span></code>，然后保存文件。</p>
+<p>回到前面你运行 <code class="docutils literal notranslate"><span class="pre">colcon</span> <span class="pre">build</span></code> 的终端，再运行一次这个指令。</p>
+<p>切到第二个终端（source overlay 的终端）再次运行 turtlesim：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">ros2 run turtlesim turtlesim_node</span>
+</pre></div>
+</div>
+<p>你会看到 turtlesim 窗口的标题栏现在显示为 <code class="docutils literal notranslate"><span class="pre">MyTurtleSim</span></code>。</p>
+<img alt="../../../_images/overlay.png" src="../../../_images/overlay.png" />
+<p>虽然你之前在这个终端中 source 了你的 ROS 2 主环境，但 overlay 会覆盖 underlay 中的内容。</p>
+<p>打开一个全新的终端，只 source 你的 ROS 2 安装环境，就能检查它还是不是好的。
+再次运行 turtlesim：</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">ros2 run turtlesim turtlesim_node</span>
+</pre></div>
+</div>
+<img alt="../../../_images/underlay.png" src="../../../_images/underlay.png" />
+<p>你会发现 overlay 中的修改并没有影响到 underlay 中的 turtlesim。</p>
+</section>
+</section>
+<section id="id8">
+<h2><a class="toc-backref" href="#id20" role="doc-backlink">总结</a><a class="headerlink" href="#id8" title="Link to this heading"></a></h2>
+<p>在这个教程中，你 source 了你的 ROS 2 安装环境作为 underlay，然后在新的工作空间中克隆和构建包，创建了一个 overlay。
+source overlay 会将 overlay 的安装路径添加到环境变量中，覆盖掉 underlay 中的同名包，你就能看到 overlay 中对 turtlesim 的修改了。</p>
+<p>使用 overlay 是为了在少量包上工作时更方便，这样你就不用把所有东西都放在同一个工作空间中，每次都要重新构建一个庞大的工作空间。</p>
+</section>
+<section id="id9">
+<h2><a class="toc-backref" href="#id21" role="doc-backlink">下一步</a><a class="headerlink" href="#id9" title="Link to this heading"></a></h2>
+<p>现在你已经了解了创建、构建和 source 你自己的工作空间的细节，接下来可以学习如何 <a class="reference internal" href="https://docs.ros.org/en/humble/../Creating-Your-First-ROS2-Package.html"><span class="doc">创建你自己的包</span></a>。</p>
+</section>
+</section>
+
+
+
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="https://docs.ros.org/en/humble/../Colcon-Tutorial.html" class="btn btn-neutral float-left" title="使用 colcon 构建包" accesskey="p" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 之前的</a>
+        <a href="https://docs.ros.org/en/humble/../Creating-Your-First-ROS2-Package.html" class="btn btn-neutral float-right" title="创建 ROS 2 包" accesskey="n" rel="next">下一个 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+    </div>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>版权所有 2025，开放机器人。</p>
+  </div>
+
+  建立与 <a href="https://www.sphinx-doc.org/">斯芬克斯</a> 使用一个
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">话题</a>
+    所提供的 <a href="https://readthedocs.org">阅读文档</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  
+<div class="rst-versions" data-toggle="rst-versions" role="note" aria-label="versions">
+  <span class="rst-current-version" data-toggle="rst-current-version">
+    <span class="fa fa-book"> 其他版本</span>
+    v:谦虚
+    <span class="fa fa-caret-down"></span>
+  </span>
+  <div class="rst-other-versions">
+    <dl>
+      <dt>释放</dt>
+        <dd><a href="https://docs.ros.org/en/humble/Creating-A-Workspace.html">Humble</a></dd>
+    </dl>
+    <dl>
+      <dt>在开发</dt>
+      <dd><a href="../../../../rolling/Tutorials/Beginner-Client-Libraries/Creating-A-Workspace/Creating-A-Workspace.html">Rolling</a></dd>
+    </dl>
+  </div>
+</div><script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script>
+    <!-- Theme Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-EVD5Z6G6NH"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-EVD5Z6G6NH', {
+          'anonymize_ip': false,
+      });
+    </script> 
+
+</body>
+</html>
