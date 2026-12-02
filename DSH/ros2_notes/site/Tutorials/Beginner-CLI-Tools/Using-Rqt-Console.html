@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>使用 rqt_console 查看日志 &mdash; ROS 2 Documentation: Humble 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tabs.css" />
+    <link rel="shortcut icon" href="../../_static/favicon.ico"/>
+        <script src="../../_static/jquery.js"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="../../_static/documentation_options.js"></script>
+        <script src="../../_static/doctools.js"></script>
+        <script src="../../_static/sphinx_highlight.js"></script>
+        <script src="../../_static/clipboard.min.js"></script>
+        <script src="../../_static/copybutton.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <style>
+      .zh-banner { background: #f3f6f8; border-left: 4px solid #2980b9; padding: .6em .9em;
+                   margin: 0 0 1.2em; font-size: 90%; color: #404040; }
+      .rst-content .highlight pre { font-size: 13px; }
+      /* 让表格单元格换行，避免中文长句被 nowrap 截断 */
+      .rst-content .wy-table-responsive table td,
+      .rst-content .wy-table-responsive table th { white-space: normal; word-break: break-word; }
+      .rst-content table.docutils { width: 100%; }
+      .rst-content table.docutils td p,
+      .rst-content table.docutils th p { margin-bottom: 0; }
+    </style>
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+          <a href="../../index.html" class="icon icon-home">
+            ROS 2 教程（中文）
+              <img src="../../_static/humble-small.png" class="logo" alt="Logo"/>
+          </a>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">教程</a>
+<ul>
+<li class="toctree-l2 current"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools.html">初级: 命令行交互工具</a>
+<ul>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Configuring-ROS2-Environment.html">配置环境</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Introducing-Turtlesim.html">使用 turtlesim, ros2, rqt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Nodes.html">理解节点</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Topics.html">理解 topics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Services.html">理解服务</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Parameters.html">理解参数</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Actions.html">理解 actions</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Using-Rqt-Console.html">使用 rqt_console 查看日志</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Launching-Multiple-Nodes.html">启动多个节点</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Recording-And-Playing-Back-Data.html">记录和回放数据</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries.html">初级: 客户端库</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Colcon-Tutorial.html">&nbsp;&nbsp;&nbsp;使用 colcon 构建包</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Creating-A-Workspace/Creating-A-Workspace.html">&nbsp;&nbsp;&nbsp;创建工作空间</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Creating-Your-First-ROS2-Package.html">&nbsp;&nbsp;&nbsp;创建 ROS 2 包</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Cpp-Publisher-And-Subscriber.html">&nbsp;&nbsp;&nbsp;发布者与订阅者（C++）</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html">&nbsp;&nbsp;&nbsp;发布者与订阅者（Python）</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Cpp-Service-And-Client.html">&nbsp;&nbsp;&nbsp;服务与客户端（C++）</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Service-And-Client.html">&nbsp;&nbsp;&nbsp;服务与客户端（Python）</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Custom-ROS2-Interfaces.html">&nbsp;&nbsp;&nbsp;自定义 msg 和 srv</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Intermediate.html">中级教程</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Advanced.html">高级教程</a></li>
+</ul>
+</li>
+</ul>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">ROS 2 教程（中文）</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item"><a href="../../index.html">教程</a></li>
+      <li class="breadcrumb-item"><a href="../../Tutorials/Beginner-CLI-Tools.html">初级: 命令行交互工具</a></li>
+      <li class="breadcrumb-item active">使用 rqt_console 查看日志</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://docs.ros.org/en/humble/Tutorials.html" class="fa fa-github"> 查看原文</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+<div class="zh-banner">本页为中文整理版，内容基于 ROS 2 Humble 官方文档（Apache-2.0）。原文：<a href="https://docs.ros.org/en/humble/Tutorials.html" target="_blank" rel="noopener">docs.ros.org</a></div>
+<section id="使用-rqt_console-查看日志">
+<h1>使用 rqt_console 查看日志<a class="headerlink" href="#使用-rqt_console-查看日志" title="Link to this heading"></a></h1>
+<p><strong>目标</strong>：学会用 <code class="docutils literal notranslate"><span class="pre">rqt_console</span></code> 收集、过滤、保存日志。</p>
+<p><strong>教程等级</strong>：初级　<strong>预计时长</strong>：5 分钟</p>
+<h2>背景<a class="headerlink" href="#背景" title="Link to this heading"></a></h2>
+<p>日志消息通常只在你启动节点的那个终端里滚动，一闪就过。<code class="docutils literal notranslate"><span class="pre">rqt_console</span></code> 是 GUI 版的"日志收集器"：把随时间产生的消息集中起来，可以<strong>分类、过滤、高亮、保存、重新加载</strong>。</p>
+<p>节点用日志输出各种事件与状态，内容通常包含大量便于定位问题的信息。</p>
+<h2>前提条件<a class="headerlink" href="#前提条件" title="Link to this heading"></a></h2>
+<p>已安装 <code class="docutils literal notranslate"><span class="pre">rqt_console</span></code> 与 <code class="docutils literal notranslate"><span class="pre">turtlesim</span></code>。每次开新终端记得 <code class="docutils literal notranslate"><span class="pre">source</span></code>。</p>
+<h2>任务<a class="headerlink" href="#任务" title="Link to this heading"></a></h2>
+<h3>1. 准备<a class="headerlink" href="#1-准备" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 run rqt_console rqt_console</pre></div></div>
+<div class="figure"><p class="caption"><span class="caption-text">rqt_console 界面</span></p>
+<p><img alt="console" src="../../_images/console.png" /></p></div>
+<p>窗口分三块：</p>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>区域</p></th>
+<th class="head"><p>作用</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p>上半部</p></td>
+<td><p>日志消息列表（时间、级别、节点、消息正文）</p></td>
+</tr>
+<tr>
+<td><p>中部</p></td>
+<td><p><strong>排除过滤器</strong>（按严重级别排除），右侧 <code class="docutils literal notranslate"><span class="pre">+</span></code> 可加更多条件</p></td>
+</tr>
+<tr>
+<td><p>下半部</p></td>
+<td><p><strong>高亮过滤器</strong>（包含指定字符串的消息高亮），同样可加多条</p></td>
+</tr>
+</tbody></table></div>
+<p>再启动 turtlesim：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 run turtlesim turtlesim_node</pre></div></div>
+<h3>2. 制造一条警告<a class="headerlink" href="#2-制造一条警告" title="Link to this heading"></a></h3>
+<p>让乌龟撞墙：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 topic pub -r 1 /turtle1/cmd_vel geometry_msgs/msg/Twist \
+  &quot;{linear: {x: 2.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 0.0}}&quot;</pre></div></div>
+<p><code class="docutils literal notranslate"><span class="pre">-r 1</span></code> 表示以 1 Hz 持续发布，乌龟会一直顶着墙。<code class="docutils literal notranslate"><span class="pre">rqt_console</span></code> 里就会不停出现 <strong>Warn</strong> 级消息（"Oh no! I hit the wall!"）。</p>
+<p>按 <code class="docutils literal notranslate"><span class="pre">Ctrl+C</span></code> 停掉 <code class="docutils literal notranslate"><span class="pre">ros2 topic pub</span></code>。</p>
+<div class="figure"><p class="caption"><span class="caption-text">撞墙产生的 Warn 消息</span></p>
+<p><img alt="warn" src="../../_images/warn.png" /></p></div>
+<div class="admonition hint"><p class="admonition-title">Tip</p><p>这就是 logs 的典型用法：<strong>不是用来打印调试信息，而是用来记录"异常发生的时间线"</strong>。撞墙、丢帧、超时、控制超限，都应该打 Warn/Error。</p></div>
+<h3>3. Logger 等级<a class="headerlink" href="#3-logger-等级" title="Link to this heading"></a></h3>
+<p>ROS 2 的日志级别，按严重性从高到低：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Fatal
+Error
+Warn
+Info
+Debug</pre></div></div>
+<p>含义（业界通行的约定）：</p>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>级别</p></th>
+<th class="head"><p>含义</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><strong>Fatal</strong></p></td>
+<td><p>系统即将终止以自保（硬件故障、内存耗尽）</p></td>
+</tr>
+<tr>
+<td><p><strong>Error</strong></p></td>
+<td><p>重要问题，不一定损坏系统，但会阻止正常运行</p></td>
+</tr>
+<tr>
+<td><p><strong>Warn</strong></p></td>
+<td><p>意外行为或非理想结果，可能暗示更深层问题，但不直接损害功能</p></td>
+</tr>
+<tr>
+<td><p><strong>Info</strong></p></td>
+<td><p>事件与状态更新，用于确认"系统运转正常"</p></td>
+</tr>
+<tr>
+<td><p><strong>Debug</strong></p></td>
+<td><p>详细到每一步的执行细节</p></td>
+</tr>
+</tbody></table></div>
+<p><strong>默认级别是 <code class="docutils literal notranslate"><span class="pre">Info</span></code></strong>，所以默认只显示 <code class="docutils literal notranslate"><span class="pre">Info/Warn/Error/Fatal</span></code>，<code class="docutils literal notranslate"><span class="pre">Debug</span></code> 被隐藏。</p>
+<p>把默认级别设成 <code class="docutils literal notranslate"><span class="pre">Warn</span></code>，就只看到 <code class="docutils literal notranslate"><span class="pre">Warn/Error/Fatal</span></code>。</p>
+<h4>3.1 设置默认日志级别<a class="headerlink" href="#3-1-设置默认日志级别" title="Link to this heading"></a></h4>
+<p>启动节点时用重映射设置：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 run turtlesim turtlesim_node --ros-args --log-level WARN</pre></div></div>
+<p>现在 <code class="docutils literal notranslate"><span class="pre">rqt_console</span></code> 里只剩 <code class="docutils literal notranslate"><span class="pre">Warn/Error/Fatal</span></code> —— <code class="docutils literal notranslate"><span class="pre">Info</span></code> 低于新阈值，被过滤掉了。</p>
+<div class="admonition note"><p class="admonition-title">Note</p><p>也可以在<strong>运行时</strong>改某个节点的日志级别（不用重启）：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 service call /turtlesim/set_logger_level rcl_interfaces/srv/SetLoggerLevel \
+  &quot;{logger: &#x27;turtlesim&#x27;, level: &#x27;debug&#x27;}&quot;</pre></div></div>
+<p>前提是该节点开启了 logger 服务（<code class="docutils literal notranslate"><span class="pre">enable_logger_service</span></code> 参数，默认关闭）。</p></div>
+<h2>总结<a class="headerlink" href="#总结" title="Link to this heading"></a></h2>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">rqt_console</span></code> = 日志的集中查看与过滤面板；</p>
+</li>
+<li><p>级别有严格顺序，<code class="docutils literal notranslate"><span class="pre">--log-level</span></code> 设的是"下限"；</p>
+</li>
+<li><p>排障时把 <code class="docutils literal notranslate"><span class="pre">Warn</span></code> 以上当成"必须处理"，<code class="docutils literal notranslate"><span class="pre">Debug</span></code> 只在需要时打开（它会显著增加 IO）；</p>
+</li>
+<li><p>保存日志（菜单 <strong>File → Save</strong>）后可以离线对比两次运行。</p>
+</li>
+</ul>
+<h2>下一步<a class="headerlink" href="#下一步" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Launching-Multiple-Nodes.html">启动多个节点</a></p>
+</section>
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Actions.html" class="btn btn-neutral float-left" title="理解 actions" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+        <a href="../../Tutorials/Beginner-CLI-Tools/Launching-Multiple-Nodes.html" class="btn btn-neutral float-right" title="启动多个节点" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+
+  </div>
+  <hr/>
+  <div role="contentinfo">
+    <p>© 版权所有 2024, Open Source Robotics Foundation. 中文整理版基于 ROS 2 Humble 官方文档（Apache-2.0），仅供学习使用。</p>
+  </div>
+</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>jQuery(function () { SphinxRtdTheme.Navigation.enable(true); });</script>
+</body>
+</html>

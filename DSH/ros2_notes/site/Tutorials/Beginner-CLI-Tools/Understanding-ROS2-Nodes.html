@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>理解节点 &mdash; ROS 2 Documentation: Humble 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tabs.css" />
+    <link rel="shortcut icon" href="../../_static/favicon.ico"/>
+        <script src="../../_static/jquery.js"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="../../_static/documentation_options.js"></script>
+        <script src="../../_static/doctools.js"></script>
+        <script src="../../_static/sphinx_highlight.js"></script>
+        <script src="../../_static/clipboard.min.js"></script>
+        <script src="../../_static/copybutton.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <style>
+      .zh-banner { background: #f3f6f8; border-left: 4px solid #2980b9; padding: .6em .9em;
+                   margin: 0 0 1.2em; font-size: 90%; color: #404040; }
+      .rst-content .highlight pre { font-size: 13px; }
+      /* 让表格单元格换行，避免中文长句被 nowrap 截断 */
+      .rst-content .wy-table-responsive table td,
+      .rst-content .wy-table-responsive table th { white-space: normal; word-break: break-word; }
+      .rst-content table.docutils { width: 100%; }
+      .rst-content table.docutils td p,
+      .rst-content table.docutils th p { margin-bottom: 0; }
+    </style>
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+          <a href="../../index.html" class="icon icon-home">
+            ROS 2 教程（中文）
+              <img src="../../_static/humble-small.png" class="logo" alt="Logo"/>
+          </a>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">教程</a>
+<ul>
+<li class="toctree-l2 current"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools.html">初级: 命令行交互工具</a>
+<ul>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Configuring-ROS2-Environment.html">配置环境</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Introducing-Turtlesim.html">使用 turtlesim, ros2, rqt</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Nodes.html">理解节点</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Topics.html">理解 topics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Services.html">理解服务</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Parameters.html">理解参数</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Actions.html">理解 actions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Using-Rqt-Console.html">使用 rqt_console 查看日志</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Launching-Multiple-Nodes.html">启动多个节点</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Recording-And-Playing-Back-Data.html">记录和回放数据</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries.html">初级: 客户端库</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Colcon-Tutorial.html">&nbsp;&nbsp;&nbsp;使用 colcon 构建包</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Creating-A-Workspace/Creating-A-Workspace.html">&nbsp;&nbsp;&nbsp;创建工作空间</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Creating-Your-First-ROS2-Package.html">&nbsp;&nbsp;&nbsp;创建 ROS 2 包</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Cpp-Publisher-And-Subscriber.html">&nbsp;&nbsp;&nbsp;发布者与订阅者（C++）</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html">&nbsp;&nbsp;&nbsp;发布者与订阅者（Python）</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Cpp-Service-And-Client.html">&nbsp;&nbsp;&nbsp;服务与客户端（C++）</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Service-And-Client.html">&nbsp;&nbsp;&nbsp;服务与客户端（Python）</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Custom-ROS2-Interfaces.html">&nbsp;&nbsp;&nbsp;自定义 msg 和 srv</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Intermediate.html">中级教程</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Advanced.html">高级教程</a></li>
+</ul>
+</li>
+</ul>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">ROS 2 教程（中文）</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item"><a href="../../index.html">教程</a></li>
+      <li class="breadcrumb-item"><a href="../../Tutorials/Beginner-CLI-Tools.html">初级: 命令行交互工具</a></li>
+      <li class="breadcrumb-item active">理解节点</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://docs.ros.org/en/humble/Tutorials.html" class="fa fa-github"> 查看原文</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+<div class="zh-banner">本页为中文整理版，内容基于 ROS 2 Humble 官方文档（Apache-2.0）。原文：<a href="https://docs.ros.org/en/humble/Tutorials.html" target="_blank" rel="noopener">docs.ros.org</a></div>
+<section id="理解节点">
+<h1>理解节点<a class="headerlink" href="#理解节点" title="Link to this heading"></a></h1>
+<p><strong>目标</strong>：理解节点（node）的作用，以及操作节点的命令行工具。</p>
+<p><strong>教程等级</strong>：初级　<strong>预计时长</strong>：10 分钟</p>
+<div class="figure"><p class="caption"><span class="caption-text">节点与 topic/service 的关系</span></p>
+<p><img alt="Nodes-TopicandService" src="../../_images/Nodes-TopicandService.gif" /></p></div>
+<h2>背景<a class="headerlink" href="#背景" title="Link to this heading"></a></h2>
+<h3>1. ROS 2 图（graph）<a class="headerlink" href="#1-ros-2-图-graph" title="Link to this heading"></a></h3>
+<p>后面的几节教程会依次介绍构成 <strong>ROS 2 图（ROS graph）</strong> 的核心概念。</p>
+<p>ROS 2 图是"一组同时处理数据、彼此连接的 ROS 2 元素"构成的一张网络。它包含所有可执行文件以及它们之间的连接 —— 如果你把它们画出来，就是一张图。</p>
+<h3>2. 节点<a class="headerlink" href="#2-节点" title="Link to this heading"></a></h3>
+<p>每个节点应当只负责<strong>一个单一、独立、模块化</strong>的目的，例如"控制轮子的电机"或"发布激光雷达数据"。</p>
+<p>节点之间通过 <strong>topic、服务（service）、action、参数（parameter）</strong> 交换数据。</p>
+<p>一个完整的机器人系统由许多协同工作的节点组成。在 ROS 2 中，<strong>一个可执行文件（C++ 程序、Python 程序）可以包含一个或多个节点</strong>。</p>
+<h2>前提条件<a class="headerlink" href="#前提条件" title="Link to this heading"></a></h2>
+<p>需要先安装 turtlesim（见 <a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Introducing-Turtlesim.html">使用 turtlesim, ros2, rqt</a>）。每次打开新终端记得 <code class="docutils literal notranslate"><span class="pre">source</span></code>。</p>
+<h2>任务<a class="headerlink" href="#任务" title="Link to this heading"></a></h2>
+<h3>1. ros2 run<a class="headerlink" href="#1-ros2-run" title="Link to this heading"></a></h3>
+<p>从包里启动一个可执行文件：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 run &lt;package_name&gt; &lt;executable_name&gt;</pre></div></div>
+<p>启动 turtlesim：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 run turtlesim turtlesim_node</pre></div></div>
+<p>turtlesim 窗口会打开。这里包名是 <code class="docutils literal notranslate"><span class="pre">turtlesim</span></code>，可执行文件名是 <code class="docutils literal notranslate"><span class="pre">turtlesim_node</span></code>。</p>
+<p>但此时我们还不知道<strong>节点的名字</strong> —— 用 <code class="docutils literal notranslate"><span class="pre">ros2 node list</span></code> 来看。</p>
+<h3>2. ros2 node list<a class="headerlink" href="#2-ros2-node-list" title="Link to this heading"></a></h3>
+<p>列出所有正在运行的节点名。调试多节点系统时非常有用的第一条命令：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 node list</pre></div></div>
+<p>输出：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/turtlesim</pre></div></div>
+<p>再开一个终端，启动键盘遥控节点：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 run turtlesim turtle_teleop_key</pre></div></div>
+<p>回到 <code class="docutils literal notranslate"><span class="pre">ros2 node list</span></code> 的终端再执行一次，会看到两个节点：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/turtlesim
+/teleop_turtle</pre></div></div>
+<h4>2.1 重映射（remapping）<a class="headerlink" href="#2-1-重映射-remapping" title="Link to this heading"></a></h4>
+<p>重映射可以重新指定节点的默认属性：节点名、topic 名、服务名等。上一个教程里，我们用重映射把 <code class="docutils literal notranslate"><span class="pre">cmd_vel</span></code> 改成了 <code class="docutils literal notranslate"><span class="pre">turtle2</span></code> 的 topic。</p>
+<p>现在改节点名：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 run turtlesim turtlesim_node --ros-args --remap __node:=my_turtle</pre></div></div>
+<p>会再开一个 turtlesim 窗口。此时 <code class="docutils literal notranslate"><span class="pre">ros2 node list</span></code> 显示三个节点：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/my_turtle
+/turtlesim
+/teleop_turtle</pre></div></div>
+<div class="admonition note"><p class="admonition-title">Note</p><p><code class="docutils literal notranslate"><span class="pre">__node</span></code> 是<strong>节点名</strong>的保留别名；<code class="docutils literal notranslate"><span class="pre">__ns</span></code> 是命名空间。普通名字（如 <code class="docutils literal notranslate"><span class="pre">cmd_vel:=turtle2/cmd_vel</span></code>）重映射的是 topic / 服务名。</p></div>
+<h3>3. ros2 node info<a class="headerlink" href="#3-ros2-node-info" title="Link to this heading"></a></h3>
+<p>知道名字之后，可以查看该节点在图中所有的连接：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 node info &lt;node_name&gt;</pre></div></div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 node info /my_turtle</pre></div></div>
+<p>输出（订阅者、发布者、服务端/客户端、action 服务端/客户端）：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/my_turtle
+  Subscribers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /turtle1/cmd_vel: geometry_msgs/msg/Twist
+  Publishers:
+    /parameter_events: rcl_interfaces/msg/ParameterEvent
+    /rosout: rcl_interfaces/msg/Log
+    /turtle1/color_sensor: turtlesim/msg/Color
+    /turtle1/pose: turtlesim/msg/Pose
+  Service Servers:
+    /clear: std_srvs/srv/Empty
+    /kill: turtlesim/srv/Kill
+    /my_turtle/describe_parameters: rcl_interfaces/srv/DescribeParameters
+    /my_turtle/get_parameter_types: rcl_interfaces/srv/GetParameterTypes
+    /my_turtle/get_parameters: rcl_interfaces/srv/GetParameters
+    /my_turtle/list_parameters: rcl_interfaces/srv/ListParameters
+    /my_turtle/set_parameters: rcl_interfaces/srv/SetParameters
+    /my_turtle/set_parameters_atomically: rcl_interfaces/srv/SetParametersAtomically
+    /reset: std_srvs/srv/Empty
+    /spawn: turtlesim/srv/Spawn
+    /turtle1/set_pen: turtlesim/srv/SetPen
+    /turtle1/teleport_absolute: turtlesim/srv/TeleportAbsolute
+    /turtle1/teleport_relative: turtlesim/srv/TeleportRelative
+  Service Clients:
+
+  Action Servers:
+    /turtle1/rotate_absolute: turtlesim/action/RotateAbsolute
+  Action Clients:</pre></div></div>
+<p>再对 <code class="docutils literal notranslate"><span class="pre">/teleop_turtle</span></code> 执行一次，对比两者连接的差异。</p>
+<div class="admonition hint"><p class="admonition-title">Tip</p><p>看 <code class="docutils literal notranslate"><span class="pre">ros2 node info</span></code> 的输出，能立刻判断一个节点"吃什么、吐什么"。接手别人的工程时，这比读源码快得多。</p></div>
+<h2>总结<a class="headerlink" href="#总结" title="Link to this heading"></a></h2>
+<ul>
+<li><p>节点 = 单一职责的运算单元；一个可执行文件可以含多个节点；</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">ros2 node list</span></code> 找节点，<code class="docutils literal notranslate"><span class="pre">ros2 node info</span></code> 看它的连接；</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--ros-args --remap</span></code> 可以改名字/话题，<code class="docutils literal notranslate"><span class="pre">__node</span></code>、<code class="docutils literal notranslate"><span class="pre">__ns</span></code> 是保留项。</p>
+</li>
+</ul>
+<h2>下一步<a class="headerlink" href="#下一步" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Topics.html">理解 topics</a></p>
+</section>
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../../Tutorials/Beginner-CLI-Tools/Introducing-Turtlesim.html" class="btn btn-neutral float-left" title="使用 turtlesim, ros2, rqt" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+        <a href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Topics.html" class="btn btn-neutral float-right" title="理解 topics" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+
+  </div>
+  <hr/>
+  <div role="contentinfo">
+    <p>© 版权所有 2024, Open Source Robotics Foundation. 中文整理版基于 ROS 2 Humble 官方文档（Apache-2.0），仅供学习使用。</p>
+  </div>
+</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>jQuery(function () { SphinxRtdTheme.Navigation.enable(true); });</script>
+</body>
+</html>

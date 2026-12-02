@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plugins &mdash; elevation_mapping_cupy 文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/tabs.css" />
+    <link rel="shortcut icon" href="../_static/favicon.ico"/>
+        <script src="../_static/jquery.js"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="../_static/documentation_options.js"></script>
+        <script src="../_static/doctools.js"></script>
+        <script src="../_static/sphinx_highlight.js"></script>
+        <script src="../_static/clipboard.min.js"></script>
+        <script src="../_static/copybutton.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <style>
+      .zh-banner { background: #f3f6f8; border-left: 4px solid #2980b9; padding: .6em .9em;
+                   margin: 0 0 1.2em; font-size: 90%; color: #404040; }
+      .rst-content .highlight pre { font-size: 13px; }
+      /* 让表格单元格换行，避免中文长句被 nowrap 截断 */
+      .rst-content .wy-table-responsive table td,
+      .rst-content .wy-table-responsive table th { white-space: normal; word-break: break-word; }
+      .rst-content table.docutils { width: 100%; }
+      .rst-content table.docutils td p,
+      .rst-content table.docutils th p { margin-bottom: 0; }
+    </style>
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+          <a href="../index.html" class="icon icon-home">
+            elevation_mapping_cupy（中文）
+          </a>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+<ul class="current">
+<p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/introduction.html">Introduction <span style="opacity:.7">/ 简介</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation <span style="opacity:.7">/ 安装</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/tutorial.html">Tutorial <span style="opacity:.7">/ 教程</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Usage</span></p>
+<ul>
+<li class="toctree-l1 current"><a class="reference internal" href="../usage/plugins.html">Plugins <span style="opacity:.7">/ 插件</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/parameters.html">Parameters <span style="opacity:.7">/ 参数</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/semantics.html">Semantics <span style="opacity:.7">/ 语义</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Library</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../python/index.html">Python <span style="opacity:.7">/ Python 接口</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Release Notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../release_notes/jazzy_release.html">Jazzy Release <span style="opacity:.7">/ Jazzy 发布说明</span></a></li>
+</ul>
+</ul>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">elevation_mapping_cupy（中文）</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">插件 (Plugins)</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://leggedrobotics.github.io/elevation_mapping_cupy/usage/plugins.html" class="fa fa-github"> 查看原文</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+<div class="zh-banner">本页为中文整理版，内容基于 <a href="https://leggedrobotics.github.io/elevation_mapping_cupy/" target="_blank" rel="noopener">elevation_mapping_cupy 官方文档</a>。</div>
+<section id="插件">
+<h1>插件<a class="headerlink" href="#插件" title="Link to this heading"></a></h1>
+<p>你可以写自己的插件来处理高程图，并在输出的 <code class="docutils literal notranslate"><span class="pre">grid_map_msgs/msg/GridMap</span></code> 里<strong>多发布一个派生图层</strong>。</p>
+<p>本页分两部分：<strong>怎么写插件</strong>、<strong>已经有哪些插件</strong>。</p>
+<h2>写一个插件<a class="headerlink" href="#写一个插件" title="Link to this heading"></a></h2>
+<h3>1. 建文件<a class="headerlink" href="#1-建文件" title="Link to this heading"></a></h3>
+<p>在 <code class="docutils literal notranslate"><span class="pre">elevation_mapping_cupy/elevation_mapping_cupy/plugins/</span></code> 下新建 <code class="docutils literal notranslate"><span class="pre">example.py</span></code>：</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>import cupy as cp
+from typing import List
+from .plugin_manager import PluginBase
+
+
+class NameOfYourPlugin(PluginBase):
+    def __init__(self, add_value: float = 1.0, **kwargs):
+        super().__init__()
+        self.add_value = float(add_value)
+
+    def __call__(self,
+                 elevation_map: cp.ndarray,
+                 layer_names: List[str],
+                 plugin_layers: cp.ndarray,
+                 plugin_layer_names: List[str],
+                 semantic_layers: cp.ndarray,
+                 semantic_layer_names: List[str],
+                 *args
+                 ) -&gt; cp.ndarray:
+        # 在这里处理地图
+        # 也可以通过 plugin_layers 使用其他插件的输出
+        new_elevation = elevation_map[0] + self.add_value
+        return new_elevation</pre></div></div>
+<p>要点：</p>
+<ul>
+<li><p>必须<strong>继承 <code class="docutils literal notranslate"><span class="pre">PluginBase</span></code></strong>；</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">__call__</span></code> 的签名要保持一致，返回一个 <strong>2D <code class="docutils literal notranslate"><span class="pre">cupy.ndarray</span></code></strong>（就是新图层）；</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">elevation_map[0]</span></code> 是 elevation 图层（第 0 层固定是高程）；</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">plugin_layers</span></code> 让你能用<strong>其他插件</strong>已经算出来的图层（注意配置顺序）；</p>
+</li>
+<li><p>构造函数里的参数会从 YAML 的 <code class="docutils literal notranslate"><span class="pre">extra_params</span></code> 传进来。</p>
+</li>
+</ul>
+<h3>2. 注册到 <code class="docutils literal notranslate"><span class="pre">plugin_config.yaml</span></code><a class="headerlink" href="#2-注册到-plugin_config-yaml" title="Link to this heading"></a></h3>
+<p>在 <code class="docutils literal notranslate"><span class="pre">elevation_mapping_cupy/config/core/plugin_config.yaml</span></code> 里加：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span>example:                                      # 你自己的过滤器名字
+  type: &quot;example&quot;                             # plugins/ 下的模块名
+  enable: True                                # 是否加载
+  fill_nan: True                              # 发布前是否填充无效单元
+  is_height_layer: True                       # True=几何层，False=语义/评分层
+  layer_name: &quot;example_layer&quot;                 # 输出的图层名
+  extra_params:                               # 传给插件构造函数
+    add_value: 2.0
+
+example_large:                                # 同一个插件可以起多个实例
+  type: &quot;example&quot;
+  enable: True
+  fill_nan: True
+  is_height_layer: True
+  layer_name: &quot;example_layer_large&quot;
+  extra_params:
+    add_value: 100.0</pre></div></div>
+<h3>3. 让图层被发布出去<a class="headerlink" href="#3-让图层被发布出去" title="Link to this heading"></a></h3>
+<p>把图层名加到你配置的 <code class="docutils literal notranslate"><span class="pre">publishers</span></code> 里（可以新建 topic，也可以加到已有 topic）：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span>plugin_example:                 # 话题名
+  layers: [&#x27;elevation&#x27;, &#x27;example_layer&#x27;, &#x27;example_layer_large&#x27;]
+  basic_layers: [&#x27;example_layer&#x27;]
+  fps: 1.0                      # 这个 topic 的更新频率</pre></div></div>
+<h3>4. 运行时到底发生了什么<a class="headerlink" href="#4-运行时到底发生了什么" title="Link to this heading"></a></h3>
+<p>插件管理器会 <code class="docutils literal notranslate"><span class="pre">import elevation_mapping_cupy.plugins.&lt;type&gt;</span></code>，然后<strong>实例化第一个继承 <code class="docutils literal notranslate"><span class="pre">PluginBase</span></code> 的类</strong>。</p>
+<p>因此：<strong>模块名（<code class="docutils literal notranslate"><span class="pre">type</span></code>）和文件名必须一致</strong>；模块里只放一个插件类最省事。</p>
+<div class="admonition warning"><p class="admonition-title">Warning</p><p>常见错误：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">type</span></code> 写成了类名（应该是<strong>文件名/模块名</strong>）；</p>
+</li>
+<li><p>图层名在 <code class="docutils literal notranslate"><span class="pre">layers</span></code> 里拼错 → 该层不会出现在消息里（不报错，很隐蔽）；</p>
+</li>
+<li><p>插件依赖的上游图层没在它之前计算 → 拿到旧值或空值。</p>
+</li>
+</ul></div>
+<h2>已有插件<a class="headerlink" href="#已有插件" title="Link to this heading"></a></h2>
+<p>下面是随包安装、可直接使用的插件。</p>
+<h3>1. Min filter（最小值填充）<a class="headerlink" href="#1-min-filter-最小值填充" title="Link to this heading"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>class elevation_mapping_cupy.plugins.min_filter.MinFilter(
+    cell_n: int = 100, dilation_size: int = 5, iteration_n: int = 5, **kwargs)</pre></div></div>
+<p>用<strong>周围的最小值</strong>填充无效单元。适合"已知地面连续、空缺处应该是低处"的场景（例如被机器人自身遮挡的脚下区域）。</p>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>参数</p></th>
+<th class="head"><p>类型</p></th>
+<th class="head"><p>说明</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">cell_n</span></code></p></td>
+<td><p>int</p></td>
+<td><p>高程图宽度（单元数）</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">dilation_size</span></code></p></td>
+<td><p>int</p></td>
+<td><p>每次迭代搜索最小值的patch 大小</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">iteration_n</span></code></p></td>
+<td><p>int</p></td>
+<td><p>重复迭代次数</p></td>
+</tr>
+</tbody></table></div>
+<h3>2. Inpainting（空洞修补）<a class="headerlink" href="#2-inpainting-空洞修补" title="Link to this heading"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>class elevation_mapping_cupy.plugins.inpainting.Inpainting(
+    cell_n: int = 100, method: str = &#x27;telea&#x27;, input_layer_name: str = &#x27;elevation&#x27;,
+    max_hole_area: int = 64, fill_border_holes: bool = False,
+    inpaint_radius: float = 1.0, **kwargs)</pre></div></div>
+<p>用 OpenCV 的 inpainting 重建"丢失或退化"的区域。</p>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>参数</p></th>
+<th class="head"><p>类型</p></th>
+<th class="head"><p>说明</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">cell_n</span></code></p></td>
+<td><p>int</p></td>
+<td><p>单元数，默认 100</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">method</span></code></p></td>
+<td><p>str</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">'telea'</span></code> 或 <code class="docutils literal notranslate"><span class="pre">'ns'</span></code>（Navier-Stokes），默认 <code class="docutils literal notranslate"><span class="pre">telea</span></code></p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">input_layer_name</span></code></p></td>
+<td><p>str</p></td>
+<td><p>输入图层，默认 <code class="docutils literal notranslate"><span class="pre">elevation</span></code></p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">max_hole_area</span></code></p></td>
+<td><p>int</p></td>
+<td><p>只补面积小于该值的洞（单元数）</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">fill_border_holes</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>是否补与边界连通的洞</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">inpaint_radius</span></code></p></td>
+<td><p>float</p></td>
+<td><p>修补半径</p></td>
+</tr>
+</tbody></table></div>
+<div class="admonition note"><p class="admonition-title">Note</p><p><strong>默认只补"内部封闭的洞"</strong>。大面积缺口或与地图边界连通的无效区域仍然是 unknown —— 这是刻意的：边界外没有信息，硬补会造出不存在的地面。</p></div>
+<h3>3. Smooth Filter（平滑）<a class="headerlink" href="#3-smooth-filter-平滑" title="Link to this heading"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>class elevation_mapping_cupy.plugins.smooth_filter.SmoothFilter(
+    cell_n: int = 100, input_layer_name: str = &#x27;elevation&#x27;, **kwargs)</pre></div></div>
+<p>对指定图层做平滑。若 <code class="docutils literal notranslate"><span class="pre">input_layer_name</span></code> 指定的图层不存在，则退回到 <code class="docutils literal notranslate"><span class="pre">elevation</span></code> 图层。</p>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>参数</p></th>
+<th class="head"><p>类型</p></th>
+<th class="head"><p>说明</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">cell_n</span></code></p></td>
+<td><p>int</p></td>
+<td><p>地图宽高（单元数），默认 100</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">input_layer_name</span></code></p></td>
+<td><p>str</p></td>
+<td><p>要平滑的图层，默认 <code class="docutils literal notranslate"><span class="pre">elevation</span></code></p></td>
+</tr>
+</tbody></table></div>
+<h3>4. Robot centric elevation（机器人坐标系高程）<a class="headerlink" href="#4-robot-centric-elevation-机器人坐标系高程" title="Link to this heading"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>class elevation_mapping_cupy.plugins.robot_centric_elevation.RobotCentricElevation(
+    cell_n: int = 100, resolution: float = 0.05, threshold: float = 0.4,
+    use_threshold: int = 0, **kwargs)</pre></div></div>
+<p>生成<strong>以机器人为中心</strong>的高程图（而不是以地图原点为中心）。</p>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>参数</p></th>
+<th class="head"><p>类型</p></th>
+<th class="head"><p>说明</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">cell_n</span></code></p></td>
+<td><p>int</p></td>
+<td><p>单元数</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">resolution</span></code></p></td>
+<td><p>float</p></td>
+<td><p>分辨率（米/单元）</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">threshold</span></code></p></td>
+<td><p>float</p></td>
+<td><p>阈值</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">use_threshold</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>是否启用阈值裁剪</p></td>
+</tr>
+</tbody></table></div>
+<h3>5. Erosion（腐蚀）<a class="headerlink" href="#5-erosion-腐蚀" title="Link to this heading"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>class elevation_mapping_cupy.plugins.erosion.Erosion(
+    input_layer_name=&#x27;traversability&#x27;, kernel_size: int = 3, iterations: int = 1,
+    reverse: bool = False, default_layer_name: str = &#x27;traversability&#x27;, **kwargs)</pre></div></div>
+<p>对高程图（或指定图层）做<strong>形态学腐蚀</strong>。</p>
+<p>用途：把可通行区域"收一圈"。因为机器人有体积，贴着墙边算出来的可通行格子实际走不了 —— 腐蚀掉边缘就相当于把机器人半径"膨胀"进障碍物里。</p>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>参数</p></th>
+<th class="head"><p>类型</p></th>
+<th class="head"><p>说明</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">kernel_size</span></code></p></td>
+<td><p>int</p></td>
+<td><p>腐蚀核大小，默认 3（3×3）</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">iterations</span></code></p></td>
+<td><p>int</p></td>
+<td><p>迭代次数，默认 1</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">reverse</span></code></p></td>
+<td><p>bool</p></td>
+<td><p>反向（相当于膨胀）</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">input_layer_name</span></code></p></td>
+<td><p>str</p></td>
+<td><p>输入图层</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">default_layer_name</span></code></p></td>
+<td><p>str</p></td>
+<td><p>找不到输入图层时的回退</p></td>
+</tr>
+</tbody></table></div>
+<h3>6. Max Filter（最大值填充）<a class="headerlink" href="#6-max-filter-最大值填充" title="Link to this heading"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>class elevation_mapping_cupy.plugins.max_filter.MaxFilter(
+    cell_n: int = 100, dilation_size: int = 5, iteration_n: int = 5, **kwargs)</pre></div></div>
+<p>用<strong>周围的最大值</strong>填充无效单元。适合"空缺处应该是障碍/高处"的保守估计（宁可信其有，不可信其无）。</p>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>参数</p></th>
+<th class="head"><p>类型</p></th>
+<th class="head"><p>说明</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">cell_n</span></code> / <code class="docutils literal notranslate"><span class="pre">width</span></code></p></td>
+<td><p>int</p></td>
+<td><p>地图宽度（单元数）</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">height</span></code></p></td>
+<td><p>int</p></td>
+<td><p>地图高度（单元数）</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">dilation_size</span></code></p></td>
+<td><p>int</p></td>
+<td><p>每次迭代搜索最大值的 patch 大小</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">iteration_n</span></code></p></td>
+<td><p>int</p></td>
+<td><p>迭代次数</p></td>
+</tr>
+</tbody></table></div>
+<h3>7. Max Layer Filter（多层取最大）<a class="headerlink" href="#7-max-layer-filter-多层取最大" title="Link to this heading"></a></h3>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>class elevation_mapping_cupy.plugins.max_layer_filter.MaxLayerFilter(
+    cell_n: int = 100, layers: list = [&#x27;traversability&#x27;], reverse: list = [True],
+    min_or_max: str = &#x27;max&#x27;, thresholds: list = [False], scales: list = [1.0],
+    default_value: float = 0.0, **kwargs)</pre></div></div>
+<p>对多个输入图层做最大（或最小）滤波，并更新可通行性地图。用于把多种"危险来源"合并成一张保守的可通行性图。</p>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>参数</p></th>
+<th class="head"><p>类型</p></th>
+<th class="head"><p>说明</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">cell_n</span></code></p></td>
+<td><p>int</p></td>
+<td><p>地图宽高（单元数）</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">layers</span></code></p></td>
+<td><p>list</p></td>
+<td><p>参与语义可通行性的图层列表，默认 <code class="docutils literal notranslate"><span class="pre">['traversability']</span></code></p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">reverse</span></code></p></td>
+<td><p>list</p></td>
+<td><p>每层是否反向操作，默认 <code class="docutils literal notranslate"><span class="pre">[True]</span></code></p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">min_or_max</span></code></p></td>
+<td><p>str</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">'min'</span></code> 或 <code class="docutils literal notranslate"><span class="pre">'max'</span></code>，默认 <code class="docutils literal notranslate"><span class="pre">'max'</span></code></p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">thresholds</span></code></p></td>
+<td><p>list</p></td>
+<td><p>每层的阈值：值大于阈值 → 1.0，否则 0.0；<code class="docutils literal notranslate"><span class="pre">False</span></code> 表示该层不设阈值</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">scales</span></code></p></td>
+<td><p>list</p></td>
+<td><p>每层的缩放系数，默认 <code class="docutils literal notranslate"><span class="pre">[1.0]</span></code></p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">default_value</span></code></p></td>
+<td><p>float</p></td>
+<td><p>默认填充值</p></td>
+</tr>
+</tbody></table></div>
+<h2>一个典型的插件链<a class="headerlink" href="#一个典型的插件链" title="Link to this heading"></a></h2>
+<p>Menzi 机器人的配置（<code class="docutils literal notranslate"><span class="pre">usage/parameters.html</span></code> 里的例子）是一条完整的"清洗链"：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>elevation
+   └─ min_filter         填小洞
+      └─ smooth_filter   平滑
+         └─ near_base_height_filter   剔除机器人附近凭空出现的悬空点
+            └─ positive_spike_filter  去掉孤立凸起（粗）
+               └─ positive_spike_filter_cleanup  去掉孤立凸起（细）
+                  └─ inpainting   修补
+                     └─ erosion  可通行性收边</pre></div></div>
+<div class="admonition hint"><p class="admonition-title">Tip</p><p><strong>顺序很重要</strong>：先修补会把尖刺一起抹平，后面就再也检测不到；所以"去尖刺"必须排在"修补"之前。这也是为什么配置里会强调 asymmetric（非对称）：只削向上的凸起，保留向下的沟。</p></div>
+</section>
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../getting_started/tutorial.html" class="btn btn-neutral float-left" title="Tutorial" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+        <a href="../usage/parameters.html" class="btn btn-neutral float-right" title="Parameters" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+
+  </div>
+  <hr/>
+  <div role="contentinfo">
+    <p>© Copyright 2022, Takahiro Miki, Gian Erni. 中文整理版基于官方文档，仅供学习使用。</p>
+  </div>
+</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>jQuery(function () { SphinxRtdTheme.Navigation.enable(true); });</script>
+</body>
+</html>

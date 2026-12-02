@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Python software &mdash; elevation_mapping_cupy 文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/tabs.css" />
+    <link rel="shortcut icon" href="../_static/favicon.ico"/>
+        <script src="../_static/jquery.js"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="../_static/documentation_options.js"></script>
+        <script src="../_static/doctools.js"></script>
+        <script src="../_static/sphinx_highlight.js"></script>
+        <script src="../_static/clipboard.min.js"></script>
+        <script src="../_static/copybutton.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <style>
+      .zh-banner { background: #f3f6f8; border-left: 4px solid #2980b9; padding: .6em .9em;
+                   margin: 0 0 1.2em; font-size: 90%; color: #404040; }
+      .rst-content .highlight pre { font-size: 13px; }
+      /* 让表格单元格换行，避免中文长句被 nowrap 截断 */
+      .rst-content .wy-table-responsive table td,
+      .rst-content .wy-table-responsive table th { white-space: normal; word-break: break-word; }
+      .rst-content table.docutils { width: 100%; }
+      .rst-content table.docutils td p,
+      .rst-content table.docutils th p { margin-bottom: 0; }
+    </style>
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+          <a href="../index.html" class="icon icon-home">
+            elevation_mapping_cupy（中文）
+          </a>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+<ul class="current">
+<p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/introduction.html">Introduction <span style="opacity:.7">/ 简介</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation <span style="opacity:.7">/ 安装</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/tutorial.html">Tutorial <span style="opacity:.7">/ 教程</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Usage</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../usage/plugins.html">Plugins <span style="opacity:.7">/ 插件</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/parameters.html">Parameters <span style="opacity:.7">/ 参数</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/semantics.html">Semantics <span style="opacity:.7">/ 语义</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Library</span></p>
+<ul>
+<li class="toctree-l1 current"><a class="reference internal" href="../python/index.html">Python <span style="opacity:.7">/ Python 接口</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Release Notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../release_notes/jazzy_release.html">Jazzy Release <span style="opacity:.7">/ Jazzy 发布说明</span></a></li>
+</ul>
+</ul>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">elevation_mapping_cupy（中文）</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Python 接口 (Python software)</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://leggedrobotics.github.io/elevation_mapping_cupy/python/index.html" class="fa fa-github"> 查看原文</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+<div class="zh-banner">本页为中文整理版，内容基于 <a href="https://leggedrobotics.github.io/elevation_mapping_cupy/" target="_blank" rel="noopener">elevation_mapping_cupy 官方文档</a>。</div>
+<section id="python-接口">
+<h1>Python 接口<a class="headerlink" href="#python-接口" title="Link to this heading"></a></h1>
+<blockquote><div><p>模块：<code class="docutils literal notranslate"><span class="pre">elevation_mapping_cupy.elevation_mapping</span></code>（核心）与 <code class="docutils literal notranslate"><span class="pre">elevation_mapping_cupy.plugins.plugin_manager</span></code>（插件框架）。</p></div></blockquote>
+<p>理解这套 API，最关键的是先分清三个对象：</p>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>对象</p></th>
+<th class="head"><p>职责</p></th>
+<th class="head"><p>一句话</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">GridGeometry</span></code></p></td>
+<td><p><strong>几何元信息</strong></p></td>
+<td><p>地图多大、多细、中心在哪、朝向如何</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">ElevationMap</span></code></p></td>
+<td><p><strong>地图本体 + 全部运算</strong></p></td>
+<td><p>持有 <code class="docutils literal notranslate"><span class="pre">cupy</span></code> 数组，负责融合、移位、清理、取值</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">PluginManager</span></code> / <code class="docutils literal notranslate"><span class="pre">PluginBase</span></code></p></td>
+<td><p><strong>派生图层框架</strong></p></td>
+<td><p>按 YAML 加载插件，按需计算并缓存图层</p></td>
+</tr>
+</tbody></table></div>
+<h2>GridGeometry<a class="headerlink" href="#gridgeometry" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>class GridGeometry(length_x: float, length_y: float, resolution: float,
+                   center: ndarray, orientation: ndarray)</pre></div></div>
+<p>描述 GridMap 几何的轻量容器。</p>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>成员</p></th>
+<th class="head"><p>类型</p></th>
+<th class="head"><p>含义</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">length_x</span></code> / <code class="docutils literal notranslate"><span class="pre">length_y</span></code></p></td>
+<td><p>float</p></td>
+<td><p>地图在 x/y 方向的长度（米）</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">resolution</span></code></p></td>
+<td><p>float</p></td>
+<td><p>米/单元</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">center</span></code></p></td>
+<td><p>ndarray</p></td>
+<td><p>地图中心位置</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">orientation</span></code></p></td>
+<td><p>ndarray</p></td>
+<td><p>地图朝向</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">bounds_x</span></code> / <code class="docutils literal notranslate"><span class="pre">bounds_y</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tuple[float, float]</span></code></p></td>
+<td><p>x/y 方向边界（property）</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">shape</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">Tuple[int, int]</span></code></p></td>
+<td><p>栅格形状 <code class="docutils literal notranslate"><span class="pre">(行, 列)</span></code>（property）</p></td>
+</tr>
+</tbody></table></div>
+<div class="admonition note"><p class="admonition-title">Note</p><p><code class="docutils literal notranslate"><span class="pre">shape</span></code> 是<strong>属性</strong>（property）而不是方法，直接用 <code class="docutils literal notranslate"><span class="pre">geom.shape</span></code>，不要加括号。</p></div>
+<h2>ElevationMap<a class="headerlink" href="#elevationmap" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>class ElevationMap(param: Parameter)</pre></div></div>
+<p>核心高程图类。构造时传入一个 <code class="docutils literal notranslate"><span class="pre">Parameter</span></code>（参数对象，通常由 ROS 参数服务器填充）。</p>
+<h3>生命周期与内存<a class="headerlink" href="#生命周期与内存" title="Link to this heading"></a></h3>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>方法</p></th>
+<th class="head"><p>说明</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">__init__(param)</span></code></p></td>
+<td><p>用参数对象初始化所有图层</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">initialize_map(points, method='cubic')</span></code></p></td>
+<td><p>用一批点初始化地图；<code class="docutils literal notranslate"><span class="pre">method</span></code> 可选 <code class="docutils literal notranslate"><span class="pre">nearest</span></code> / <code class="docutils literal notranslate"><span class="pre">linear</span></code> / <code class="docutils literal notranslate"><span class="pre">cubic</span></code></p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">compile_kernels()</span></code></p></td>
+<td><p>编译所有属于该地图的 CUDA kernel（首次调用较慢，之后复用）</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">clear()</span></code></p></td>
+<td><p>清空高程图与语义图的<strong>所有图层</strong></p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">trim_memory_pool()</span></code></p></td>
+<td><p>释放 CuPy 分配器里当前未使用的缓存块</p></td>
+</tr>
+</tbody></table></div>
+<div class="admonition hint"><p class="admonition-title">Tip</p><p><code class="docutils literal notranslate"><span class="pre">compile_kernels()</span></code> 一般在地图创建后调用一次。<strong>不要每帧调用</strong> —— 编译本身很贵；它的意义是把 kernel 编译开销从"第一帧"挪到"启动时"。</p></div>
+<h3>地图移位（跟随机器人）<a class="headerlink" href="#地图移位-跟随机器人" title="Link to this heading"></a></h3>
+<p>地图是<strong>有限大小</strong>的，机器人走动时必须"搬地图"：</p>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>方法</p></th>
+<th class="head"><p>说明</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_center_position(position)</span></code></p></td>
+<td><p>返回地图中心位置</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">move(delta_position)</span></code></p></td>
+<td><p>按输入在三个轴上整体平移地图</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">move_to(position, R)</span></code></p></td>
+<td><p>直接把地图移到绝对位置，并更新机器人旋转</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">shift_map_xy(delta_pixel)</span></code></p></td>
+<td><p>按<strong>像素（单元）</strong>平移水平面</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">shift_map_z(delta_z)</span></code></p></td>
+<td><p>沿竖直方向平移相关图层</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">pad_value(x, shift_value, idx=None, value=0.0)</span></code></p></td>
+<td><p>按已移动量在 x/y 方向补边</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">shift_translation_to_map_center(t)</span></code></p></td>
+<td><p>扣掉地图中心，得到点相对地图中心的平移</p></td>
+</tr>
+</tbody></table></div>
+<div class="admonition warning"><p class="admonition-title">Warning</p><p>移位会<strong>丢弃移出边界的部分</strong>。所以 <code class="docutils literal notranslate"><span class="pre">map_length</span></code> 要留足余量，且不要在机器人静止时频繁 <code class="docutils literal notranslate"><span class="pre">move_to</span></code>（会不断重采样，累积误差）。</p></div>
+<h3>输入与融合<a class="headerlink" href="#输入与融合" title="Link to this heading"></a></h3>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>方法</p></th>
+<th class="head"><p>说明</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">input_pointcloud(raw_points, channels, R, t, position_noise, orientation_noise, ...)</span></code></p></td>
+<td><p>输入点云，把新观测融合进高程图</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">input_image(image, channels, R, t, K, ...)</span></code></p></td>
+<td><p>用相机标定与位姿，把图像通道投影进地图</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">update_map_with_kernel(points_all, channels, R, t, position_noise, orientation_noise, source_stamp_ns=None)</span></code></p></td>
+<td><p>用新观测更新地图（kernel 实现，内部主入口）</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">update_variance()</span></code></p></td>
+<td><p>给有效单元累加时间方差</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">update_time()</span></code></p></td>
+<td><p>给 time 图层累加时间间隔</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">update_normal(dilated_map)</span></code></p></td>
+<td><p>清空法向量图层，然后用膨胀后的地图做正态计算</p></td>
+</tr>
+</tbody></table></div>
+<p><code class="docutils literal notranslate"><span class="pre">position_noise</span></code> / <code class="docutils literal notranslate"><span class="pre">orientation_noise</span></code> 就是"这次位姿有多不靠谱"，由里程计/状态估计给出，直接决定融合权重。</p>
+<h3>清理与几何<a class="headerlink" href="#清理与几何" title="Link to this heading"></a></h3>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>方法</p></th>
+<th class="head"><p>说明</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">clear_overlap_map(t)</span></code></p></td>
+<td><p>清理地图中心附近的重叠区域（多层楼场景）</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">update_upper_bound_with_valid_elevation()</span></code></p></td>
+<td><p>用有效高程过滤 <code class="docutils literal notranslate"><span class="pre">upper_bound</span></code> 与 <code class="docutils literal notranslate"><span class="pre">is_upper_bound</span></code> 图层</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_additive_mean_error()</span></code></p></td>
+<td><p>返回加性平均误差（用于漂移补偿）</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_polygon_traversability(polygon, result)</span></code></p></td>
+<td><p>判断输入多边形是否可通行</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_untraversable_polygon(untraversable_polygon)</span></code></p></td>
+<td><p>把不可通行多边形拷到输入参数里</p></td>
+</tr>
+</tbody></table></div>
+<h3>读图层<a class="headerlink" href="#读图层" title="Link to this heading"></a></h3>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>方法</p></th>
+<th class="head"><p>返回</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_elevation()</span></code></p></td>
+<td><p>elevation 图层</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_variance()</span></code></p></td>
+<td><p>variance 图层</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_traversability()</span></code></p></td>
+<td><p>traversability 图层</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_time()</span></code></p></td>
+<td><p>time 图层</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_observation_age()</span></code></p></td>
+<td><p>距最近一次接受原始点云观测的秒数（向上取整）</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_upper_bound()</span></code> / <code class="docutils literal notranslate"><span class="pre">get_is_upper_bound()</span></code></p></td>
+<td><p>上界相关图层</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_normal_maps()</span></code></p></td>
+<td><p>每个单元的三个法向分量</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_normal_ref(normal_x_data, normal_y_data, normal_z_data)</span></code></p></td>
+<td><p>以引用方式取法向图</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_layer(name)</span></code></p></td>
+<td><p>按名字取任意图层</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_map_with_name_ref(name, data)</span></code></p></td>
+<td><p>按名字把图层加载到 <code class="docutils literal notranslate"><span class="pre">data</span></code> 里（零拷贝）</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">exists_layer(name)</span></code></p></td>
+<td><p>图层是否存在于高程图或语义图</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">list_layers()</span></code></p></td>
+<td><p>返回所有图层名</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">export_layers(layer_names)</span></code></p></td>
+<td><p>导出为 <code class="docutils literal notranslate"><span class="pre">Dict[str, ndarray]</span></code></p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">set_full_map(fused_layers, raw_layers, geometry)</span></code></p></td>
+<td><p>整体设置地图内容</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">apply_masked_replace(layer_data, mask, geometry)</span></code></p></td>
+<td><p>按掩膜替换图层内容</p></td>
+</tr>
+</tbody></table></div>
+<h3>发布前处理<a class="headerlink" href="#发布前处理" title="Link to this heading"></a></h3>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>方法</p></th>
+<th class="head"><p>说明</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">process_map_for_publish(input_map, fill_nan=False, add_z=False, xp=cupy)</span></code></p></td>
+<td><p>按 <code class="docutils literal notranslate"><span class="pre">fill_nan</span></code> / <code class="docutils literal notranslate"><span class="pre">add_z</span></code> 处理待发布的地图</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">copy_to_cpu(array, data, stream=None)</span></code></p></td>
+<td><p>转 float32，若在 GPU 上则拷回 CPU</p></td>
+</tr>
+</tbody></table></div>
+<div class="admonition hint"><p class="admonition-title">Tip</p><p><code class="docutils literal notranslate"><span class="pre">add_z=True</span></code> 表示把"相对高度"加上地图中心的 z，变成<strong>绝对高度</strong>再发布。规划器通常要绝对高度，可视化则两者皆可。</p></div>
+<h2>PluginParams<a class="headerlink" href="#pluginparams" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>class PluginParams(name: str, layer_name: str, fill_nan: bool = False, is_height_layer: bool = False)</pre></div></div>
+<p>一个插件实例的配置。</p>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>字段</p></th>
+<th class="head"><p>含义</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">name</span></code></p></td>
+<td><p>插件配置里的名字（YAML 的 key）</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">layer_name</span></code></p></td>
+<td><p>输出图层名</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">fill_nan</span></code></p></td>
+<td><p>发布前是否填充无效单元</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">is_height_layer</span></code></p></td>
+<td><p>是否几何层（<code class="docutils literal notranslate"><span class="pre">False</span></code> 表示语义/评分层）</p></td>
+</tr>
+</tbody></table></div>
+<h2>PluginBase<a class="headerlink" href="#pluginbase" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>class PluginBase(*args, **kwargs)     # ABC</pre></div></div>
+<p>所有插件的基类。子类实现 <code class="docutils literal notranslate"><span class="pre">__call__</span></code>，签名见 <a class="reference internal" href="../usage/plugins.html">Plugins</a>。</p>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>方法</p></th>
+<th class="head"><p>说明</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_layer_data(elevation_map, layer_names, plugin_layers, plugin_layer_names, semantic_layers, semantic_layer_names, name)</span></code></p></td>
+<td><p>按名字从高程图/插件层/语义层里<strong>取一份图层数据副本</strong></p></td>
+</tr>
+</tbody></table></div>
+<h2>PluginManager<a class="headerlink" href="#pluginmanager" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>class PluginManager(cell_n: int, resolution: float | None = None, ...)</pre></div></div>
+<p>插件的管理者。</p>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>方法</p></th>
+<th class="head"><p>说明</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">init(plugin_params, extra_params)</span></code></p></td>
+<td><p>按配置实例化插件</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">load_plugin_settings(file_path)</span></code></p></td>
+<td><p>读插件 YAML</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_layer_names()</span></code></p></td>
+<td><p>所有（含派生）图层名</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_plugin_names()</span></code></p></td>
+<td><p>所有插件名</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">reset_layers()</span></code></p></td>
+<td><p>让缓存的插件图层失效，下次按需重算</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_plugin_index_with_name(name)</span></code></p></td>
+<td><p>插件名 → 索引</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_layer_index_with_name(name)</span></code></p></td>
+<td><p>图层名 → 索引</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">update_with_name(name, elevation_map, layer_names, semantic_map=None, ...)</span></code></p></td>
+<td><p>计算指定插件的输出</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_map_with_name(name)</span></code></p></td>
+<td><p>取出指定图层（<code class="docutils literal notranslate"><span class="pre">cupy.ndarray</span></code>）</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">get_param_with_name(name)</span></code></p></td>
+<td><p>取出插件的 <code class="docutils literal notranslate"><span class="pre">PluginParams</span></code></p></td>
+</tr>
+</tbody></table></div>
+<div class="admonition note"><p class="admonition-title">Note</p><p><code class="docutils literal notranslate"><span class="pre">reset_layers()</span></code> 配合"按地图代号缓存"使用：地图一旦更新，缓存作废，下次访问某个图层时才真正计算（<strong>惰性求值</strong>）。这也是为什么"没订阅者就不算"能省下大量时间。</p></div>
+<h2>最小使用示例（不接 ROS）<a class="headerlink" href="#最小使用示例-不接-ros" title="Link to this heading"></a></h2>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span>import cupy as cp
+import numpy as np
+from elevation_mapping_cupy.elevation_mapping import ElevationMap
+from elevation_mapping_cupy.parameter import Parameter
+
+param = Parameter()                 # 用默认参数（也可从 YAML 载入）
+param.resolution = 0.1
+param.map_length = 20.0
+
+emap = ElevationMap(param)
+emap.compile_kernels()
+
+# 假设已有点云（N,3）与位姿
+points = cp.asarray(np.random.rand(10000, 3).astype(np.float32))
+R = cp.asarray(np.eye(3, dtype=np.float32))
+t = cp.asarray(np.zeros(3, dtype=np.float32))
+
+emap.input_pointcloud(points, channels=[], R=R, t=t,
+                      position_noise=1e-3, orientation_noise=1e-3)
+
+elevation = emap.get_elevation()      # cupy 数组
+print(float(cp.nanmean(elevation)))</pre></div></div>
+</section>
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../usage/semantics.html" class="btn btn-neutral float-left" title="Semantics" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+        <a href="../release_notes/jazzy_release.html" class="btn btn-neutral float-right" title="Jazzy Release" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+
+  </div>
+  <hr/>
+  <div role="contentinfo">
+    <p>© Copyright 2022, Takahiro Miki, Gian Erni. 中文整理版基于官方文档，仅供学习使用。</p>
+  </div>
+</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>jQuery(function () { SphinxRtdTheme.Navigation.enable(true); });</script>
+</body>
+</html>

@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>记录和回放数据 &mdash; ROS 2 Documentation: Humble 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tabs.css" />
+    <link rel="shortcut icon" href="../../_static/favicon.ico"/>
+        <script src="../../_static/jquery.js"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="../../_static/documentation_options.js"></script>
+        <script src="../../_static/doctools.js"></script>
+        <script src="../../_static/sphinx_highlight.js"></script>
+        <script src="../../_static/clipboard.min.js"></script>
+        <script src="../../_static/copybutton.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <style>
+      .zh-banner { background: #f3f6f8; border-left: 4px solid #2980b9; padding: .6em .9em;
+                   margin: 0 0 1.2em; font-size: 90%; color: #404040; }
+      .rst-content .highlight pre { font-size: 13px; }
+      /* 让表格单元格换行，避免中文长句被 nowrap 截断 */
+      .rst-content .wy-table-responsive table td,
+      .rst-content .wy-table-responsive table th { white-space: normal; word-break: break-word; }
+      .rst-content table.docutils { width: 100%; }
+      .rst-content table.docutils td p,
+      .rst-content table.docutils th p { margin-bottom: 0; }
+    </style>
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+          <a href="../../index.html" class="icon icon-home">
+            ROS 2 教程（中文）
+              <img src="../../_static/humble-small.png" class="logo" alt="Logo"/>
+          </a>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">教程</a>
+<ul>
+<li class="toctree-l2 current"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools.html">初级: 命令行交互工具</a>
+<ul>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Configuring-ROS2-Environment.html">配置环境</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Introducing-Turtlesim.html">使用 turtlesim, ros2, rqt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Nodes.html">理解节点</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Topics.html">理解 topics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Services.html">理解服务</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Parameters.html">理解参数</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Actions.html">理解 actions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Using-Rqt-Console.html">使用 rqt_console 查看日志</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Launching-Multiple-Nodes.html">启动多个节点</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Recording-And-Playing-Back-Data.html">记录和回放数据</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries.html">初级: 客户端库</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Colcon-Tutorial.html">&nbsp;&nbsp;&nbsp;使用 colcon 构建包</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Creating-A-Workspace/Creating-A-Workspace.html">&nbsp;&nbsp;&nbsp;创建工作空间</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Creating-Your-First-ROS2-Package.html">&nbsp;&nbsp;&nbsp;创建 ROS 2 包</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Cpp-Publisher-And-Subscriber.html">&nbsp;&nbsp;&nbsp;发布者与订阅者（C++）</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html">&nbsp;&nbsp;&nbsp;发布者与订阅者（Python）</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Cpp-Service-And-Client.html">&nbsp;&nbsp;&nbsp;服务与客户端（C++）</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Service-And-Client.html">&nbsp;&nbsp;&nbsp;服务与客户端（Python）</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Custom-ROS2-Interfaces.html">&nbsp;&nbsp;&nbsp;自定义 msg 和 srv</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Intermediate.html">中级教程</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Advanced.html">高级教程</a></li>
+</ul>
+</li>
+</ul>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">ROS 2 教程（中文）</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item"><a href="../../index.html">教程</a></li>
+      <li class="breadcrumb-item"><a href="../../Tutorials/Beginner-CLI-Tools.html">初级: 命令行交互工具</a></li>
+      <li class="breadcrumb-item active">记录和回放数据</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://docs.ros.org/en/humble/Tutorials.html" class="fa fa-github"> 查看原文</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+<div class="zh-banner">本页为中文整理版，内容基于 ROS 2 Humble 官方文档（Apache-2.0）。原文：<a href="https://docs.ros.org/en/humble/Tutorials.html" target="_blank" rel="noopener">docs.ros.org</a></div>
+<section id="记录和回放数据">
+<h1>记录和回放数据<a class="headerlink" href="#记录和回放数据" title="Link to this heading"></a></h1>
+<p><strong>目标</strong>：把 topic 上的数据录下来，之后回放或离线分析。</p>
+<p><strong>教程等级</strong>：初级　<strong>预计时长</strong>：10 分钟</p>
+<h2>背景<a class="headerlink" href="#背景" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">ros2 bag</span></code> 把 topic 上流动的数据写进数据库文件。之后可以：</p>
+<ul>
+<li><p><strong>回放</strong>：重现一次实验，不用重新搭场景；</p>
+</li>
+<li><p><strong>分析</strong>：离线看数据、跑算法；</p>
+</li>
+<li><p><strong>分享</strong>：把"一次真实运行"打包发给别人复现问题。</p>
+</li>
+</ul>
+<p>这是机器人工程里最值钱的习惯之一：<strong>出了问题先录 bag</strong>。</p>
+<h2>前提条件<a class="headerlink" href="#前提条件" title="Link to this heading"></a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">ros2 bag</span></code> 随 ROS 2 一起安装。需要 turtlesim。每次开新终端记得 <code class="docutils literal notranslate"><span class="pre">source</span></code>。</p>
+<h2>任务<a class="headerlink" href="#任务" title="Link to this heading"></a></h2>
+<h3>1. 准备<a class="headerlink" href="#1-准备" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 run turtlesim turtlesim_node     # 终端 A
+ros2 run turtlesim turtle_teleop_key  # 终端 B</pre></div></div>
+<p>建一个目录存 bag（好习惯）：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir -p bag_files
+cd bag_files</pre></div></div>
+<h3>2. 选一个 topic<a class="headerlink" href="#2-选一个-topic" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 topic list</pre></div></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/parameter_events
+/rosout
+/turtle1/cmd_vel
+/turtle1/color_sensor
+/turtle1/pose</pre></div></div>
+<p><code class="docutils literal notranslate"><span class="pre">ros2 bag</span></code> <strong>只能录 topic</strong>（不是 service/action）。</p>
+<p>先确认数据在流：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 topic echo /turtle1/cmd_vel</pre></div></div>
+<p>回到 teleop 终端按方向键，<code class="docutils literal notranslate"><span class="pre">echo</span></code> 里会出现：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span>linear:
+  x: 2.0
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+  ---</pre></div></div>
+<h3>3. ros2 bag record<a class="headerlink" href="#3-ros2-bag-record" title="Link to this heading"></a></h3>
+<h4>3.1 录单个 topic<a class="headerlink" href="#3-1-录单个-topic" title="Link to this heading"></a></h4>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 bag record &lt;topic_name&gt;</pre></div></div>
+<p>在 <code class="docutils literal notranslate"><span class="pre">bag_files</span></code> 目录里执行：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 bag record /turtle1/cmd_vel</pre></div></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[INFO] [rosbag2_storage]: Opened database &#x27;rosbag2_2019_10_11-05_18_45&#x27;.
+[INFO] [rosbag2_transport]: Listening for topics...
+[INFO] [rosbag2_transport]: Subscribed to topic &#x27;/turtle1/cmd_vel&#x27;
+[INFO] [rosbag2_transport]: All requested topics are subscribed. Stopping discovery...</pre></div></div>
+<div class="figure"><p class="caption"><span class="caption-text">ros2 bag record 运行中</span></p>
+<p><img alt="record" src="../../_images/record.png" /></p></div>
+<p>现在开始录。回到 teleop 终端，按一组<strong>有辨识度</strong>的按键（比如画个方框），方便回放时肉眼确认。</p>
+<p><code class="docutils literal notranslate"><span class="pre">Ctrl+C</span></code> 停止。目录名格式 <code class="docutils literal notranslate"><span class="pre">rosbag2_&lt;年&gt;_&lt;月&gt;_&lt;日&gt;-&lt;时&gt;_&lt;分&gt;_&lt;秒&gt;</span></code>，里面是 <code class="docutils literal notranslate"><span class="pre">metadata.yaml</span></code> + 数据文件（Humble 默认 <code class="docutils literal notranslate"><span class="pre">sqlite3</span></code> → <code class="docutils literal notranslate"><span class="pre">.db3</span></code>）。</p>
+<h4>3.2 录多个 topic + 自定义名字<a class="headerlink" href="#3-2-录多个-topic-自定义名字" title="Link to this heading"></a></h4>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 bag record -o subset /turtle1/cmd_vel /turtle1/pose</pre></div></div>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">-o subset</span></code>：输出目录名；</p>
+</li>
+<li><p>多个 topic 用空格分隔；</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-a</span></code>：录<strong>所有</strong> topic。</p>
+</li>
+</ul>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[INFO] [rosbag2_storage]: Opened database &#x27;subset&#x27;.
+[INFO] [rosbag2_transport]: Subscribed to topic &#x27;/turtle1/cmd_vel&#x27;
+[INFO] [rosbag2_transport]: Subscribed to topic &#x27;/turtle1/pose&#x27;</pre></div></div>
+<p>动一动乌龟，然后 <code class="docutils literal notranslate"><span class="pre">Ctrl+C</span></code>。</p>
+<h3>4. ros2 bag info<a class="headerlink" href="#4-ros2-bag-info" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 bag info subset</pre></div></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Files:             subset.db3
+Bag size:          228.5 KiB
+Storage id:        sqlite3
+Duration:          48.47s
+Start:             Oct 11 2019 06:09:09.12 (1570799349.12)
+End                Oct 11 2019 06:09:57.60 (1570799397.60)
+Messages:          3013
+Topic information: Topic: /turtle1/cmd_vel | Type: geometry_msgs/msg/Twist | Count: 9 | Serialization Format: cdr
+                 Topic: /turtle1/pose | Type: turtlesim/msg/Pose | Count: 3004 | Serialization Format: cdr</pre></div></div>
+<p><strong>重点看 <code class="docutils literal notranslate"><span class="pre">Count</span></code></strong>：<code class="docutils literal notranslate"><span class="pre">cmd_vel</span></code> 只有 9 条（按键次数），<code class="docutils literal notranslate"><span class="pre">pose</span></code> 有 3004 条（持续以固定频率发布）。录之前大致知道各 topic 的频率，才能算出 bag 会有多大。</p>
+<h3>5. ros2 bag play<a class="headerlink" href="#5-ros2-bag-play" title="Link to this heading"></a></h3>
+<p>先 <code class="docutils literal notranslate"><span class="pre">Ctrl+C</span></code> 停掉 teleop，保证 turtlesim 窗口可见。</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 bag play subset</pre></div></div>
+<div class="figure"><p class="caption"><span class="caption-text">回放时的 turtlesim</span></p>
+<p><img alt="playback" src="../../_images/playback.png" /></p></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>[INFO] [rosbag2_storage]: Opened database &#x27;subset&#x27;.</pre></div></div>
+<p>乌龟会按录制轨迹重走一遍（不完全精确：turtlesim 对系统时间很敏感）。</p>
+<p><code class="docutils literal notranslate"><span class="pre">ros2 bag play</span></code> 会一直运行到 bag 里的<strong>时间戳</strong>放完为止 —— 因为 <code class="docutils literal notranslate"><span class="pre">pose</span></code> 一直在发，所以看起来"停不下来"。</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 topic hz /turtle1/pose    # 确认发布频率</pre></div></div>
+<h2>常见用法补充<a class="headerlink" href="#常见用法补充" title="Link to this heading"></a></h2>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>需求</p></th>
+<th class="head"><p>命令</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p>只录某几个 topic（正则）</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ros2 bag record -e "/(turtle|camera)/.*"</span></code></p></td>
+</tr>
+<tr>
+<td><p>限定时长</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ros2 bag record -d 30 /scan</span></code></p></td>
+</tr>
+<tr>
+<td><p>限制单个文件大小并分卷</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ros2 bag record -b 100000000 -a</span></code>（约 100 MB 一个文件）</p></td>
+</tr>
+<tr>
+<td><p>限速回放</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ros2 bag play subset -r 0.5</span></code>（半速）</p></td>
+</tr>
+<tr>
+<td><p>循环回放</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ros2 bag play subset -l</span></code></p></td>
+</tr>
+<tr>
+<td><p>从某个时间点开始</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ros2 bag play subset -s 10</span></code>（跳过前 10 s）</p></td>
+</tr>
+<tr>
+<td><p>转成 csv 分析</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">ros2 bag export</span></code>（新版）或 <code class="docutils literal notranslate"><span class="pre">ros2bag-convert</span></code> 工具链</p></td>
+</tr>
+</tbody></table></div>
+<div class="admonition warning"><p class="admonition-title">Warning</p><p>录 <code class="docutils literal notranslate"><span class="pre">-a</span></code> 会连 <code class="docutils literal notranslate"><span class="pre">/parameter_events</span></code>、<code class="docutils literal notranslate"><span class="pre">/rosout</span></code> 一起录，体积涨得很快。<strong>优先显式列出需要的 topic</strong>，并配合 <code class="docutils literal notranslate"><span class="pre">--qos-profile-overrides-path</span></code> 处理 QoS 不兼容（比如传感器用的是 <code class="docutils literal notranslate"><span class="pre">best_effort</span></code>）。</p></div>
+<h2>总结<a class="headerlink" href="#总结" title="Link to this heading"></a></h2>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">record / info / play</span></code> 三个命令覆盖 90% 需求；</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">info</span></code> 里的 <code class="docutils literal notranslate"><span class="pre">Count</span></code> 和 <code class="docutils literal notranslate"><span class="pre">Duration</span></code> 是判断"录到没有、录了多久"的第一手证据；</p>
+</li>
+<li><p>复现 bug 的标准动作：<strong>录 bag → 发给别人 → 对方 <code class="docutils literal notranslate"><span class="pre">play</span></code> 就能重现</strong>。</p>
+</li>
+</ul>
+<h2>下一步<a class="headerlink" href="#下一步" title="Link to this heading"></a></h2>
+<p>CLI 系列到此结束。接下来进入 <strong>初级：客户端库</strong>，从 <a class="reference internal" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Creating-A-Workspace/Creating-A-Workspace.html">创建工作空间</a> 开始写代码。</p>
+</section>
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../../Tutorials/Beginner-CLI-Tools/Launching-Multiple-Nodes.html" class="btn btn-neutral float-left" title="启动多个节点" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+
+  </div>
+  <hr/>
+  <div role="contentinfo">
+    <p>© 版权所有 2024, Open Source Robotics Foundation. 中文整理版基于 ROS 2 Humble 官方文档（Apache-2.0），仅供学习使用。</p>
+  </div>
+</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>jQuery(function () { SphinxRtdTheme.Navigation.enable(true); });</script>
+</body>
+</html>

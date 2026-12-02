@@ -175,6 +175,8 @@ if __name__ == "__main__":
 
 - [apriltag_notes/](../apriltag_notes/) —— AprilTag 生成、检测、位姿（`aruco` 模块的实战进阶），其中相机内参/畸变标定直接复用本手册 07 章的 `calibrateCamera`
 - [yolo_notes/](../yolo_notes/) —— YOLO 目标检测
+- [ros2_notes/](../ros2_notes/) —— ROS 2 Humble 教程（含中文镜像站），把算法接进机器人系统
+- [elevation_mapping_notes/](../elevation_mapping_notes/) —— GPU 高程图建图（地形感知），含中文镜像站
 
 ## 示例怎么跑
 

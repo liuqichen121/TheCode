@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>理解 topics &mdash; ROS 2 Documentation: Humble 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tabs.css" />
+    <link rel="shortcut icon" href="../../_static/favicon.ico"/>
+        <script src="../../_static/jquery.js"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="../../_static/documentation_options.js"></script>
+        <script src="../../_static/doctools.js"></script>
+        <script src="../../_static/sphinx_highlight.js"></script>
+        <script src="../../_static/clipboard.min.js"></script>
+        <script src="../../_static/copybutton.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <style>
+      .zh-banner { background: #f3f6f8; border-left: 4px solid #2980b9; padding: .6em .9em;
+                   margin: 0 0 1.2em; font-size: 90%; color: #404040; }
+      .rst-content .highlight pre { font-size: 13px; }
+      /* 让表格单元格换行，避免中文长句被 nowrap 截断 */
+      .rst-content .wy-table-responsive table td,
+      .rst-content .wy-table-responsive table th { white-space: normal; word-break: break-word; }
+      .rst-content table.docutils { width: 100%; }
+      .rst-content table.docutils td p,
+      .rst-content table.docutils th p { margin-bottom: 0; }
+    </style>
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+          <a href="../../index.html" class="icon icon-home">
+            ROS 2 教程（中文）
+              <img src="../../_static/humble-small.png" class="logo" alt="Logo"/>
+          </a>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">教程</a>
+<ul>
+<li class="toctree-l2 current"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools.html">初级: 命令行交互工具</a>
+<ul>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Configuring-ROS2-Environment.html">配置环境</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Introducing-Turtlesim.html">使用 turtlesim, ros2, rqt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Nodes.html">理解节点</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Topics.html">理解 topics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Services.html">理解服务</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Parameters.html">理解参数</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Actions.html">理解 actions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Using-Rqt-Console.html">使用 rqt_console 查看日志</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Launching-Multiple-Nodes.html">启动多个节点</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Recording-And-Playing-Back-Data.html">记录和回放数据</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries.html">初级: 客户端库</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Colcon-Tutorial.html">&nbsp;&nbsp;&nbsp;使用 colcon 构建包</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Creating-A-Workspace/Creating-A-Workspace.html">&nbsp;&nbsp;&nbsp;创建工作空间</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Creating-Your-First-ROS2-Package.html">&nbsp;&nbsp;&nbsp;创建 ROS 2 包</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Cpp-Publisher-And-Subscriber.html">&nbsp;&nbsp;&nbsp;发布者与订阅者（C++）</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html">&nbsp;&nbsp;&nbsp;发布者与订阅者（Python）</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Cpp-Service-And-Client.html">&nbsp;&nbsp;&nbsp;服务与客户端（C++）</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Service-And-Client.html">&nbsp;&nbsp;&nbsp;服务与客户端（Python）</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Custom-ROS2-Interfaces.html">&nbsp;&nbsp;&nbsp;自定义 msg 和 srv</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Intermediate.html">中级教程</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Advanced.html">高级教程</a></li>
+</ul>
+</li>
+</ul>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">ROS 2 教程（中文）</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item"><a href="../../index.html">教程</a></li>
+      <li class="breadcrumb-item"><a href="../../Tutorials/Beginner-CLI-Tools.html">初级: 命令行交互工具</a></li>
+      <li class="breadcrumb-item active">理解 topics</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://docs.ros.org/en/humble/Tutorials.html" class="fa fa-github"> 查看原文</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+<div class="zh-banner">本页为中文整理版，内容基于 ROS 2 Humble 官方文档（Apache-2.0）。原文：<a href="https://docs.ros.org/en/humble/Tutorials.html" target="_blank" rel="noopener">docs.ros.org</a></div>
+<section id="理解-topics">
+<h1>理解 topics<a class="headerlink" href="#理解-topics" title="Link to this heading"></a></h1>
+<p><strong>目标</strong>：用 <code class="docutils literal notranslate"><span class="pre">rqt_graph</span></code> 和命令行工具与 ROS 2 topics 交互。</p>
+<p><strong>教程等级</strong>：初级　<strong>预计时长</strong>：20 分钟</p>
+<div class="figure"><p class="caption"><span class="caption-text">单发布者-单订阅者</span></p>
+<p><img alt="Topic-Single" src="../../_images/Topic-SinglePublisherandSingleSubscriber.gif" /></p></div>
+<div class="figure"><p class="caption"><span class="caption-text">多发布者-多订阅者</span></p>
+<p><img alt="Topic-Multiple" src="../../_images/Topic-MultiplePublisherandMultipleSubscriber.gif" /></p></div>
+<h2>背景<a class="headerlink" href="#背景" title="Link to this heading"></a></h2>
+<p>ROS 2 把复杂系统拆成许多模块化节点。<strong>Topics 像总线（bus）</strong>，让节点之间交换数据，是 ROS 图里的核心元素。</p>
+<ul>
+<li><p>一个节点可以<strong>发布</strong>到任意多个 topic，也可以同时<strong>订阅</strong>任意多个 topic；</p>
+</li>
+<li><p>topic 是数据在节点之间、系统不同部分之间流动的主要方式；</p>
+</li>
+<li><p>topic 是<strong>单向、异步</strong>的：发布者不知道谁在听，订阅者也不关心谁在发。</p>
+</li>
+</ul>
+<h2>前提条件<a class="headerlink" href="#前提条件" title="Link to this heading"></a></h2>
+<p>需要 <a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Nodes.html">理解节点</a> 的背景知识。每次开新终端记得 <code class="docutils literal notranslate"><span class="pre">source</span></code>。</p>
+<h2>任务<a class="headerlink" href="#任务" title="Link to this heading"></a></h2>
+<h3>1. 准备工作<a class="headerlink" href="#1-准备工作" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span># 终端 A
+ros2 run turtlesim turtlesim_node
+# 终端 B
+ros2 run turtlesim turtle_teleop_key</pre></div></div>
+<p>两个节点的默认名字是 <code class="docutils literal notranslate"><span class="pre">/turtlesim</span></code> 和 <code class="docutils literal notranslate"><span class="pre">/teleop_turtle</span></code>。</p>
+<h3>2. rqt_graph：看拓扑<a class="headerlink" href="#2-rqt_graph-看拓扑" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>rqt_graph</pre></div></div>
+<p>也可以在 <code class="docutils literal notranslate"><span class="pre">rqt</span></code> 里选 <strong>Plugins → Introspection → Node Graph</strong>。</p>
+<div class="figure"><p class="caption"><span class="caption-text">rqt_graph：teleop → cmd_vel → turtlesim</span></p>
+<p><img alt="rqt_graph" src="../../_images/rqt_graph.png" /></p></div>
+<p>图中椭圆是节点，中间的方块是 topic。鼠标悬停会高亮相关连接。</p>
+<p><code class="docutils literal notranslate"><span class="pre">/teleop_turtle</span></code> 把按键消息发布到 <code class="docutils literal notranslate"><span class="pre">/turtle1/cmd_vel</span></code>，<code class="docutils literal notranslate"><span class="pre">/turtlesim</span></code> 订阅它。<strong>这就是最典型的一对一 topic 通信。</strong></p>
+<div class="admonition hint"><p class="admonition-title">Tip</p><p>调试"我的数据为什么不走"时，先开 <code class="docutils literal notranslate"><span class="pre">rqt_graph</span></code>：如果两个节点之间根本没有连线，问题在名字/命名空间/QoS，而不是算法。</p></div>
+<h3>3. ros2 topic list<a class="headerlink" href="#3-ros2-topic-list" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 topic list</pre></div></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/parameter_events
+/rosout
+/turtle1/cmd_vel
+/turtle1/color_sensor
+/turtle1/pose</pre></div></div>
+<p>加 <code class="docutils literal notranslate"><span class="pre">-t</span></code> 同时显示类型：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 topic list -t</pre></div></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/parameter_events [rcl_interfaces/msg/ParameterEvent]
+/rosout [rcl_interfaces/msg/Log]
+/turtle1/cmd_vel [geometry_msgs/msg/Twist]
+/turtle1/color_sensor [turtlesim/msg/Color]
+/turtle1/pose [turtlesim/msg/Pose]</pre></div></div>
+<p><strong>类型必须完全一致才能通信</strong> —— 这就是 <code class="docutils literal notranslate"><span class="pre">-t</span></code> 最有用的地方。</p>
+<h3>4. ros2 topic echo<a class="headerlink" href="#4-ros2-topic-echo" title="Link to this heading"></a></h3>
+<p>查看某个 topic 上流动的数据：</p>
+<div class="figure"><p class="caption"><span class="caption-text">运行时可以用 rqt_graph 的 Debug 看隐藏节点</span></p>
+<p><img alt="debug" src="../../_images/debug.png" /></p></div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 topic echo &lt;topic_name&gt;</pre></div></div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 topic echo /turtle1/cmd_vel</pre></div></div>
+<p>一开始没有输出，因为它在等 <code class="docutils literal notranslate"><span class="pre">/teleop_turtle</span></code> 发布。回到 <code class="docutils literal notranslate"><span class="pre">turtle_teleop_key</span></code> 终端按方向键，<code class="docutils literal notranslate"><span class="pre">echo</span></code> 终端会出现：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span>linear:
+  x: 2.0
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+  ---</pre></div></div>
+<div class="figure"><p class="caption"><span class="caption-text">echo 自己也是一个订阅节点</span></p>
+<p><img alt="rqt_graph2" src="../../_images/rqt_graph2.png" /></p></div>
+<p>回到 <code class="docutils literal notranslate"><span class="pre">rqt_graph</span></code>，取消勾选 <strong>Debug</strong>，会看到 <code class="docutils literal notranslate"><span class="pre">/_ros2cli_xxxxx</span></code> —— 那就是 <code class="docutils literal notranslate"><span class="pre">echo</span></code> 自己创建的订阅节点。</p>
+<h3>5. ros2 topic info<a class="headerlink" href="#5-ros2-topic-info" title="Link to this heading"></a></h3>
+<p>topic 不必一对一，可以一对多、多对一、多对多：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 topic info /turtle1/cmd_vel</pre></div></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Type: geometry_msgs/msg/Twist
+Publisher count: 1
+Subscription count: 2</pre></div></div>
+<h3>6. ros2 interface show<a class="headerlink" href="#6-ros2-interface-show" title="Link to this heading"></a></h3>
+<p>知道了类型，就能查消息的<strong>字段结构</strong>：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 interface show geometry_msgs/msg/Twist</pre></div></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span># This expresses velocity in free space broken into its linear and angular parts.
+
+    Vector3  linear
+            float64 x
+            float64 y
+            float64 z
+    Vector3  angular
+            float64 x
+            float64 y
+            float64 z</pre></div></div>
+<p>即：一条 <code class="docutils literal notranslate"><span class="pre">Twist</span></code> = 两个 <code class="docutils literal notranslate"><span class="pre">Vector3</span></code>（线速度 + 角速度），每个 <code class="docutils literal notranslate"><span class="pre">Vector3</span></code> 三个 <code class="docutils literal notranslate"><span class="pre">float64</span></code>。和上面 <code class="docutils literal notranslate"><span class="pre">echo</span></code> 看到的结构完全对应。</p>
+<h3>7. ros2 topic pub：从命令行发数据<a class="headerlink" href="#7-ros2-topic-pub-从命令行发数据" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 topic pub &lt;topic_name&gt; &lt;msg_type&gt; &#x27;&lt;args&gt;&#x27;</pre></div></div>
+<p><code class="docutils literal notranslate"><span class="pre">'&lt;args&gt;'</span></code> 用 <strong>YAML 语法</strong>写。让乌龟一边前进一边转：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 topic pub /turtle1/cmd_vel geometry_msgs/msg/Twist \
+  &quot;{linear: {x: 2.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 1.8}}&quot;</pre></div></div>
+<p>不加参数时默认 <strong>1 Hz 持续发布</strong>（按 <code class="docutils literal notranslate"><span class="pre">Ctrl+C</span></code> 停止）。</p>
+<p>只发一次：</p>
+<div class="figure"><p class="caption"><span class="caption-text">持续发布（1 Hz）</span></p>
+<p><img alt="pub_stream" src="../../_images/pub_stream.png" /></p></div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 topic pub --once -w 2 /turtle1/cmd_vel geometry_msgs/msg/Twist \
+  &quot;{linear: {x: 2.0, y: 0.0, z: 0.0}, angular: {x: 0.0, y: 0.0, z: 1.8}}&quot;</pre></div></div>
+<div class="figure"><p class="caption"><span class="caption-text">只发一次</span></p>
+<p><img alt="pub_once" src="../../_images/pub_once.png" /></p></div>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">--once</span></code>：发一条就退出；</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">-w 2</span></code>：等到<strong>至少 2 个</strong>订阅者连上再发（这里 <code class="docutils literal notranslate"><span class="pre">turtlesim</span></code> 和 <code class="docutils literal notranslate"><span class="pre">echo</span></code> 各一个）。</p>
+</li>
+</ul>
+<p>输出：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Waiting for at least 2 matching subscription(s)...
+publisher: beginning loop
+publishing #1: geometry_msgs.msg.Twist(linear=geometry_msgs.msg.Vector3(x=2.0, y=0.0, z=0.0), angular=geometry_msgs.msg.Vector3(x=0.0, y=0.0, z=1.8))</pre></div></div>
+<p><strong>自动填时间戳</strong>：</p>
+<ul>
+<li><p>消息里有 <code class="docutils literal notranslate"><span class="pre">std_msgs/msg/Header</span></code> → <code class="docutils literal notranslate"><span class="pre">header: auto</span></code></p>
+</li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 topic pub /pose geometry_msgs/msg/PoseStamped \
+  &#x27;{header: &quot;auto&quot;, pose: {position: {x: 1.0, y: 2.0, z: 3.0}}}&#x27;</pre></div></div>
+<ul>
+<li><p>只有 <code class="docutils literal notranslate"><span class="pre">builtin_interfaces/msg/Time</span></code> 字段 → <code class="docutils literal notranslate"><span class="pre">now</span></code></p>
+</li>
+</ul>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 topic pub /reference sensor_msgs/msg/TimeReference \
+  &#x27;{header: &quot;auto&quot;, time_ref: &quot;now&quot;, source: &quot;dummy&quot;}&#x27;</pre></div></div>
+<h3>8. ros2 topic hz<a class="headerlink" href="#8-ros2-topic-hz" title="Link to this heading"></a></h3>
+<p>看发布频率：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 topic hz /turtle1/pose</pre></div></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>average rate: 59.354
+  min: 0.005s max: 0.027s std dev: 0.00284s window: 58</pre></div></div>
+<div class="admonition note"><p class="admonition-title">Note</p><p><code class="docutils literal notranslate"><span class="pre">hz</span></code> 测的是 <code class="docutils literal notranslate"><span class="pre">ros2 topic hz</span></code> <strong>自己这条订阅</strong>的接收速率，受平台负载与 QoS 配置影响，不一定等于发布端的真实频率。用 <code class="docutils literal notranslate"><span class="pre">ros2 topic pub ... --rate 1</span></code> 时它会显示接近 1 Hz。</p></div>
+<h3>9. ros2 topic bw<a class="headerlink" href="#9-ros2-topic-bw" title="Link to this heading"></a></h3>
+<p>看带宽：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 topic bw /turtle1/pose</pre></div></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Subscribed to [/turtle1/pose]
+1.51 KB/s from 62 messages
+    Message size mean: 0.02 KB min: 0.02 KB max: 0.02 KB</pre></div></div>
+<p>同样受订阅端 QoS 与资源影响。</p>
+<h3>10. ros2 topic find<a class="headerlink" href="#10-ros2-topic-find" title="Link to this heading"></a></h3>
+<p>已知类型，反查有哪些 topic 在用：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 topic find geometry_msgs/msg/Twist</pre></div></div>
+<div class="figure"><p class="caption"><span class="caption-text">topic 排查时可以临时取消隐藏</span></p>
+<p><img alt="unhide" src="../../_images/unhide.png" /></p></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/turtle1/cmd_vel</pre></div></div>
+<h3>11. 收尾<a class="headerlink" href="#11-收尾" title="Link to this heading"></a></h3>
+<p>每个终端 <code class="docutils literal notranslate"><span class="pre">Ctrl+C</span></code> 停掉。</p>
+<h2>总结<a class="headerlink" href="#总结" title="Link to this heading"></a></h2>
+<ul>
+<li><p>topic = 异步的发布/订阅总线，类型必须匹配；</p>
+</li>
+<li><p>一图（<code class="docutils literal notranslate"><span class="pre">rqt_graph</span></code>）+ 六命令（<code class="docutils literal notranslate"><span class="pre">list</span></code> / <code class="docutils literal notranslate"><span class="pre">echo</span></code> / <code class="docutils literal notranslate"><span class="pre">info</span></code> / <code class="docutils literal notranslate"><span class="pre">interface show</span></code> / <code class="docutils literal notranslate"><span class="pre">pub</span></code> / <code class="docutils literal notranslate"><span class="pre">hz</span></code>）几乎覆盖所有调试场景；</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">pub --once -w N</span></code> 是"等订阅者就绪再发"的标准写法。</p>
+</li>
+</ul>
+<h2>下一步<a class="headerlink" href="#下一步" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Services.html">理解服务</a></p>
+</section>
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Nodes.html" class="btn btn-neutral float-left" title="理解节点" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+        <a href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Services.html" class="btn btn-neutral float-right" title="理解服务" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+
+  </div>
+  <hr/>
+  <div role="contentinfo">
+    <p>© 版权所有 2024, Open Source Robotics Foundation. 中文整理版基于 ROS 2 Humble 官方文档（Apache-2.0），仅供学习使用。</p>
+  </div>
+</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>jQuery(function () { SphinxRtdTheme.Navigation.enable(true); });</script>
+</body>
+</html>

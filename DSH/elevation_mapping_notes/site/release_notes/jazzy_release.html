@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jazzy Release &mdash; elevation_mapping_cupy 文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/tabs.css" />
+    <link rel="shortcut icon" href="../_static/favicon.ico"/>
+        <script src="../_static/jquery.js"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="../_static/documentation_options.js"></script>
+        <script src="../_static/doctools.js"></script>
+        <script src="../_static/sphinx_highlight.js"></script>
+        <script src="../_static/clipboard.min.js"></script>
+        <script src="../_static/copybutton.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <style>
+      .zh-banner { background: #f3f6f8; border-left: 4px solid #2980b9; padding: .6em .9em;
+                   margin: 0 0 1.2em; font-size: 90%; color: #404040; }
+      .rst-content .highlight pre { font-size: 13px; }
+      /* 让表格单元格换行，避免中文长句被 nowrap 截断 */
+      .rst-content .wy-table-responsive table td,
+      .rst-content .wy-table-responsive table th { white-space: normal; word-break: break-word; }
+      .rst-content table.docutils { width: 100%; }
+      .rst-content table.docutils td p,
+      .rst-content table.docutils th p { margin-bottom: 0; }
+    </style>
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+          <a href="../index.html" class="icon icon-home">
+            elevation_mapping_cupy（中文）
+          </a>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+<ul class="current">
+<p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/introduction.html">Introduction <span style="opacity:.7">/ 简介</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation <span style="opacity:.7">/ 安装</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/tutorial.html">Tutorial <span style="opacity:.7">/ 教程</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Usage</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../usage/plugins.html">Plugins <span style="opacity:.7">/ 插件</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/parameters.html">Parameters <span style="opacity:.7">/ 参数</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/semantics.html">Semantics <span style="opacity:.7">/ 语义</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Library</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../python/index.html">Python <span style="opacity:.7">/ Python 接口</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Release Notes</span></p>
+<ul>
+<li class="toctree-l1 current"><a class="reference internal" href="../release_notes/jazzy_release.html">Jazzy Release <span style="opacity:.7">/ Jazzy 发布说明</span></a></li>
+</ul>
+</ul>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">elevation_mapping_cupy（中文）</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Jazzy 发布说明 (Jazzy Release)</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://leggedrobotics.github.io/elevation_mapping_cupy/release_notes/jazzy_release.html" class="fa fa-github"> 查看原文</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+<div class="zh-banner">本页为中文整理版，内容基于 <a href="https://leggedrobotics.github.io/elevation_mapping_cupy/" target="_blank" rel="noopener">elevation_mapping_cupy 官方文档</a>。</div>
+<section id="ros-2-jazzy-v2-2-0-发布说明">
+<h1>ROS 2 Jazzy v2.2.0 发布说明<a class="headerlink" href="#ros-2-jazzy-v2-2-0-发布说明" title="Link to this heading"></a></h1>
+<h2>发布目标<a class="headerlink" href="#发布目标" title="Link to this heading"></a></h2>
+<p>本页描述 <code class="docutils literal notranslate"><span class="pre">ros2</span></code> 分支的 <strong>v2.2.0</strong> 版本。</p>
+<ul>
+<li><p>ROS 发行版：<strong>Jazzy</strong></p>
+</li>
+<li><p>涉及包：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">elevation_map_msgs</span></code> 2.2.0</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">elevation_mapping_cupy</span></code> 2.2.0</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">semantic_sensor</span></code> 2.2.0</p>
+</li>
+</ul>
+</li>
+</ul>
+<h2>亮点<a class="headerlink" href="#亮点" title="Link to this heading"></a></h2>
+<h3>正确性<a class="headerlink" href="#正确性" title="Link to this heading"></a></h3>
+<ul>
+<li><p>用<strong>精确的欧氏距离</strong>实现替换了原先错误的膨胀距离与跨行环绕（row-wrapping）行为；</p>
+</li>
+<li><p>恢复 <strong>float32</strong> 点几何，并加入 NaN/Inf 的早期剔除；</p>
+</li>
+<li><p>用<strong>不可变快照 + 提案缓冲 + 逐单元确定性收尾</strong>，消除了"融合结果依赖点顺序"和可见性竞争（race）；</p>
+</li>
+<li><p>用<strong>精确的 2D 栅格 DDA 遍历</strong>替换固定步长的可见性采样；</p>
+</li>
+<li><p>修复了 min-filter 的缓冲区别名（aliasing）问题，以及 <code class="docutils literal notranslate"><span class="pre">PointCloud2</span></code> 的行填充（row padding）处理。</p>
+</li>
+</ul>
+<h3>吞吐<a class="headerlink" href="#吞吐" title="Link to this heading"></a></h3>
+<ul>
+<li><p>复用建图缓冲，去掉多余的归约、地图读取和主机同步；</p>
+</li>
+<li><p>按"地图代号（generation）"缓存插件结果，min-filter 使用 ping-pong 缓冲；</p>
+</li>
+<li><p>直接编码连续的 float32 字节，降低 GridMap 消息构造开销；</p>
+</li>
+<li><p><strong>没有订阅者的发布者跳过地图构造</strong>；</p>
+</li>
+<li><p>切换到 CuPy 的设备内存池，并把周期性裁剪改成按需（opt-in）；</p>
+</li>
+<li><p>把 GridMap 2.2.2 固定为 CI 源码依赖，使 GPU 测试镜像针对其自身的 ROS 2 中间件 ABI 构建消息支持。</p>
+</li>
+</ul>
+<h2>实测结果<a class="headerlink" href="#实测结果" title="Link to this heading"></a></h2>
+<p>测量条件：<strong>NVIDIA RTX 4090</strong>，30 次预热，200 次测量迭代，3 个独立进程。表中数值是<strong>每次运行 p95 的中位数</strong>。</p>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>项目</p></th>
+<th class="head"><p>改进</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p>核心建图回调 p95（确定性 10k–100k 点的点云）</p></td>
+<td><p><strong>提升 55.3%–64.2%</strong></p></td>
+</tr>
+<tr>
+<td><p>进程内 ROS 回调 + 六层 filtered GridMap 准备</p></td>
+<td><p><strong>提升 26.3%–65.8%</strong></p></td>
+</tr>
+<tr>
+<td><p>大半径 602×602 膨胀</p></td>
+<td><p>8.704 ms → <strong>0.590 ms</strong>（p95）</p></td>
+</tr>
+<tr>
+<td><p>600×600 单层 GridMap 消息</p></td>
+<td><p>10.80 ms → <strong>0.90 ms</strong>（p95）</p></td>
+</tr>
+</tbody></table></div>
+<div class="admonition note"><p class="admonition-title">Note</p><p>等价的确定性收尾器也在 <strong>CuPy RawKernel</strong> 与 <strong>NVIDIA Warp</strong> 上做了基准。Warp 没有带来可复现的 p95 收益，所以本次发布<strong>没有</strong>把 Warp 加为依赖。</p>
+<p>完整方法与机器可读结果见 <code class="docutils literal notranslate"><span class="pre">docs/development/elevation_mapping_gpu_optimization.md</span></code> 和 <code class="docutils literal notranslate"><span class="pre">benchmarks/results/rtx4090_20260720_summary.json</span></code>。</p></div>
+<h2>验证<a class="headerlink" href="#验证" title="Link to this heading"></a></h2>
+<p>在隔离的 ROS 2 Jazzy GPU 工作空间中完成验证：</p>
+<ul>
+<li><p><strong>126</strong> 个 GPU 单元测试通过；</p>
+</li>
+<li><p><strong>77</strong> 个 colcon 测试通过，无 error / failure / skip；</p>
+</li>
+<li><p>TF/GridMap 集成、save/load 服务、合成数据 demo launch 全部通过。</p>
+</li>
+</ul>
+<h2>读这份发布说明能学到什么<a class="headerlink" href="#读这份发布说明能学到什么" title="Link to this heading"></a></h2>
+<p>这份 changelog 其实是很好的"<strong>GPU 建图性能优化案例</strong>"，四个手法值得记住：</p>
+<ol>
+<li><p><strong>确定性优先</strong>：靠"不可变快照 + 固定收尾顺序"消灭并行竞争，比加锁更可扩展；</p>
+</li>
+<li><p><strong>少一次主机↔设备同步 = 少几十微秒</strong>：把能留在 GPU 上的计算都留在 GPU 上；</p>
+</li>
+<li><p><strong>消息构造是真开销</strong>：600×600 单层消息从 10.8 ms 降到 0.9 ms —— 序列化往往比算法本身更贵；</p>
+</li>
+<li><p><strong>没有订阅者就别干活</strong>：跳过无人订阅的发布者，白拿的优化。</p>
+</li>
+</ol>
+</section>
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../python/index.html" class="btn btn-neutral float-left" title="Python software" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+
+  </div>
+  <hr/>
+  <div role="contentinfo">
+    <p>© Copyright 2022, Takahiro Miki, Gian Erni. 中文整理版基于官方文档，仅供学习使用。</p>
+  </div>
+</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>jQuery(function () { SphinxRtdTheme.Navigation.enable(true); });</script>
+</body>
+</html>

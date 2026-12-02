@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Elevation Mapping CuPy &mdash; elevation_mapping_cupy 文档</title>
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="_static/copybutton.css" />
+      <link rel="stylesheet" type="text/css" href="_static/tabs.css" />
+    <link rel="shortcut icon" href="_static/favicon.ico"/>
+        <script src="_static/jquery.js"></script>
+        <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="_static/documentation_options.js"></script>
+        <script src="_static/doctools.js"></script>
+        <script src="_static/sphinx_highlight.js"></script>
+        <script src="_static/clipboard.min.js"></script>
+        <script src="_static/copybutton.js"></script>
+    <script src="_static/js/theme.js"></script>
+    <style>
+      .zh-banner { background: #f3f6f8; border-left: 4px solid #2980b9; padding: .6em .9em;
+                   margin: 0 0 1.2em; font-size: 90%; color: #404040; }
+      .rst-content .highlight pre { font-size: 13px; }
+      /* 让表格单元格换行，避免中文长句被 nowrap 截断 */
+      .rst-content .wy-table-responsive table td,
+      .rst-content .wy-table-responsive table th { white-space: normal; word-break: break-word; }
+      .rst-content table.docutils { width: 100%; }
+      .rst-content table.docutils td p,
+      .rst-content table.docutils th p { margin-bottom: 0; }
+    </style>
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+          <a href="index.html" class="icon icon-home">
+            elevation_mapping_cupy（中文）
+          </a>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+<ul class="current">
+<p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="getting_started/introduction.html">Introduction <span style="opacity:.7">/ 简介</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started/installation.html">Installation <span style="opacity:.7">/ 安装</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="getting_started/tutorial.html">Tutorial <span style="opacity:.7">/ 教程</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Usage</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="usage/plugins.html">Plugins <span style="opacity:.7">/ 插件</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="usage/parameters.html">Parameters <span style="opacity:.7">/ 参数</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="usage/semantics.html">Semantics <span style="opacity:.7">/ 语义</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Library</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="python/index.html">Python <span style="opacity:.7">/ Python 接口</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Release Notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="release_notes/jazzy_release.html">Jazzy Release <span style="opacity:.7">/ Jazzy 发布说明</span></a></li>
+</ul>
+</ul>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="index.html">elevation_mapping_cupy（中文）</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">Elevation Mapping CuPy</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://leggedrobotics.github.io/elevation_mapping_cupy/index.html" class="fa fa-github"> 查看原文</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+<div class="zh-banner">本页为中文整理版，内容基于 <a href="https://leggedrobotics.github.io/elevation_mapping_cupy/" target="_blank" rel="noopener">elevation_mapping_cupy 官方文档</a>。</div>
+<section id="elevation-mapping-cupy">
+<h1>Elevation Mapping CuPy<a class="headerlink" href="#elevation-mapping-cupy" title="Link to this heading"></a></h1>
+<p>面向 <strong>ROS 2 Jazzy</strong> 的实时、GPU 加速高程图（elevation mapping）建图栈。</p>
+<p>本文档对应持续维护的 <code class="docutils literal notranslate"><span class="pre">ros2</span></code> 分支；传统的 ROS 1 版本留在 <code class="docutils literal notranslate"><span class="pre">main</span></code> 分支。</p>
+<h2>特性亮点<a class="headerlink" href="#特性亮点" title="Link to this heading"></a></h2>
+<ul>
+<li><p>基于 <strong>CuPy</strong> 的 GPU 加速高程图更新；</p>
+</li>
+<li><p>支持<strong>几何、RGB、语义图像、语义点云</strong>四类融合；</p>
+</li>
+<li><p>提供 ROS 2 launch 文件、GridMap 服务、GPU 集成测试；</p>
+</li>
+<li><p>融合过程<strong>确定性</strong>（同样输入 → 同样输出），并有可复现的性能基准。</p>
+</li>
+</ul>
+<h2>从这里开始<a class="headerlink" href="#从这里开始" title="Link to this heading"></a></h2>
+<ul>
+<li><p><a class="reference internal" href="getting_started/introduction.html">Introduction</a> —— 分支范围、地图输入、支持的功能</p>
+</li>
+<li><p><a class="reference internal" href="getting_started/installation.html">Installation</a> —— ROS 2 Jazzy 下的安装与编译</p>
+</li>
+<li><p><a class="reference internal" href="getting_started/tutorial.html">Tutorial</a> —— 启动节点、TurtleBot3 示例、语义示例</p>
+</li>
+<li><p><a class="reference internal" href="release_notes/jazzy_release.html">ROS 2 Jazzy v2.2.0 Release</a> —— 发布状态与验证摘要</p>
+</li>
+</ul>
+<div class="admonition note"><p class="admonition-title">Note</p><p>旧的<strong>平面分割（plane-segmentation）</strong>栈不属于当前 ROS 2 工作空间。本分支支持的范围是 <strong>Python/CuPy 高程图管线 + 恢复的 <code class="docutils literal notranslate"><span class="pre">semantic_sensor</span></code> 包</strong>。</p></div>
+<h2>引用<a class="headerlink" href="#引用" title="Link to this heading"></a></h2>
+<p>如果你在论文/项目里用到 <code class="docutils literal notranslate"><span class="pre">elevation_mapping_cupy</span></code>，请引用：</p>
+<div class="admonition hint"><p class="admonition-title">Tip</p><p><strong>Elevation Mapping for Locomotion and Navigation using GPU</strong>（IROS 2022）</p>
+<p>Takahiro Miki, Lorenz Wellhausen, Ruben Grandia, Fabian Jenelten, Timon Homberger, Marco Hutter</p></div>
+<div class="highlight-bibtex notranslate"><div class="highlight"><pre><span></span>@misc{mikielevation2022,
+    doi = {10.48550/ARXIV.2204.12876},
+    author = {Miki, Takahiro and Wellhausen, Lorenz and Grandia, Ruben and Jenelten, Fabian and Homberger, Timon and Hutter, Marco},
+    keywords = {Robotics (cs.RO), FOS: Computer and information sciences},
+    title = {Elevation Mapping for Locomotion and Navigation using GPU},
+    publisher = {International Conference on Intelligent Robots and Systems (IROS)},
+    year = {2022},
+}</pre></div></div>
+<p>如果用到<strong>颜色层或语义层</strong>（多模态高程图），请额外引用：</p>
+<div class="admonition hint"><p class="admonition-title">Tip</p><p><strong>MEM: Multi-Modal Elevation Mapping for Robotics and Learning</strong>（IROS 2023）</p>
+<p>Gian Erni, Jonas Frey, Takahiro Miki, Matias Mattamala, Marco Hutter</p></div>
+<div class="highlight-bibtex notranslate"><div class="highlight"><pre><span></span>@misc{Erni2023-bs,
+    title = &quot;{MEM}: {Multi-Modal} Elevation Mapping for Robotics and Learning&quot;,
+    author = &quot;Erni, Gian and Frey, Jonas and Miki, Takahiro and Mattamala, Matias and Hutter, Marco&quot;,
+    publisher = {International Conference on Intelligent Robots and Systems (IROS)},
+    year = {2023},
+}</pre></div></div>
+</section>
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="getting_started/introduction.html" class="btn btn-neutral float-right" title="Introduction" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+
+  </div>
+  <hr/>
+  <div role="contentinfo">
+    <p>© Copyright 2022, Takahiro Miki, Gian Erni. 中文整理版基于官方文档，仅供学习使用。</p>
+  </div>
+</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>jQuery(function () { SphinxRtdTheme.Navigation.enable(true); });</script>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Semantics &mdash; elevation_mapping_cupy 文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/tabs.css" />
+    <link rel="shortcut icon" href="../_static/favicon.ico"/>
+        <script src="../_static/jquery.js"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="../_static/documentation_options.js"></script>
+        <script src="../_static/doctools.js"></script>
+        <script src="../_static/sphinx_highlight.js"></script>
+        <script src="../_static/clipboard.min.js"></script>
+        <script src="../_static/copybutton.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <style>
+      .zh-banner { background: #f3f6f8; border-left: 4px solid #2980b9; padding: .6em .9em;
+                   margin: 0 0 1.2em; font-size: 90%; color: #404040; }
+      .rst-content .highlight pre { font-size: 13px; }
+      /* 让表格单元格换行，避免中文长句被 nowrap 截断 */
+      .rst-content .wy-table-responsive table td,
+      .rst-content .wy-table-responsive table th { white-space: normal; word-break: break-word; }
+      .rst-content table.docutils { width: 100%; }
+      .rst-content table.docutils td p,
+      .rst-content table.docutils th p { margin-bottom: 0; }
+    </style>
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+          <a href="../index.html" class="icon icon-home">
+            elevation_mapping_cupy（中文）
+          </a>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+<ul class="current">
+<p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/introduction.html">Introduction <span style="opacity:.7">/ 简介</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation <span style="opacity:.7">/ 安装</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/tutorial.html">Tutorial <span style="opacity:.7">/ 教程</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Usage</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../usage/plugins.html">Plugins <span style="opacity:.7">/ 插件</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/parameters.html">Parameters <span style="opacity:.7">/ 参数</span></a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../usage/semantics.html">Semantics <span style="opacity:.7">/ 语义</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Library</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../python/index.html">Python <span style="opacity:.7">/ Python 接口</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Release Notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../release_notes/jazzy_release.html">Jazzy Release <span style="opacity:.7">/ Jazzy 发布说明</span></a></li>
+</ul>
+</ul>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">elevation_mapping_cupy（中文）</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">语义 (Semantics)</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://leggedrobotics.github.io/elevation_mapping_cupy/usage/semantics.html" class="fa fa-github"> 查看原文</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+<div class="zh-banner">本页为中文整理版，内容基于 <a href="https://leggedrobotics.github.io/elevation_mapping_cupy/" target="_blank" rel="noopener">elevation_mapping_cupy 官方文档</a>。</div>
+<section id="语义">
+<h1>语义<a class="headerlink" href="#语义" title="Link to this heading"></a></h1>
+<p>高程图里也可以带<strong>语义信息</strong>。在 ROS2 分支上，这个工作流由两部分组成：</p>
+<ol>
+<li><p><code class="docutils literal notranslate"><span class="pre">elevation_mapping_cupy</span></code> 内部的<strong>语义融合</strong>；</p>
+</li>
+<li><p><strong>语义输入的生产者</strong> —— 仓库内的 <code class="docutils literal notranslate"><span class="pre">semantic_sensor</span></code> 包，或外部视觉模型。</p>
+</li>
+</ol>
+<h2>高程图里的语义融合<a class="headerlink" href="#高程图里的语义融合" title="Link to this heading"></a></h2>
+<p>语义输入在机器人传感器 YAML 的 <code class="docutils literal notranslate"><span class="pre">subscribers</span></code> 段配置。每个订阅者可以定义<strong>通道名</strong>和<strong>每通道的融合模式</strong>。</p>
+<ul>
+<li><p><strong>通道列表（channel list）</strong> 把进来的语义通道映射到地图图层；</p>
+</li>
+<li><p><strong>融合列表（fusion list）</strong> 定义每个通道如何融合进持久地图。</p>
+</li>
+</ul>
+<h3>支持的融合模式<a class="headerlink" href="#支持的融合模式" title="Link to this heading"></a></h3>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>模式</p></th>
+<th class="head"><p>做什么</p></th>
+<th class="head"><p>适用</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">average</span></code></p></td>
+<td><p>当前单元值与新观测值做加权平均</p></td>
+<td><p>稠密语义特征</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">bayesian_inference</span></code></p></td>
+<td><p>高斯贝叶斯融合，把上一次的后验当作这一次的先验</p></td>
+<td><p>连续语义特征</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">class_average</span></code></p></td>
+<td><p>逐单元平均类别得分，忽略未初始化单元</p></td>
+<td><p>类别概率</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">class_bayesian</span></code></p></td>
+<td><p>在类别分布上做贝叶斯融合（Dirichlet 先验）</p></td>
+<td><p>类别概率</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">color</span></code></p></td>
+<td><p>融合打包的 RGB 通道</p></td>
+<td><p>RGB 外观图层</p></td>
+</tr>
+</tbody></table></div>
+<div class="admonition hint"><p class="admonition-title">Tip</p><p>怎么选？</p>
+<ul>
+<li><p>值域是<strong>连续实数</strong>（如粗糙度、摩擦系数）→ <code class="docutils literal notranslate"><span class="pre">average</span></code> 或 <code class="docutils literal notranslate"><span class="pre">bayesian_inference</span></code>；</p>
+</li>
+<li><p>值域是<strong>类别概率</strong>（softmax 输出，和为 1）→ <code class="docutils literal notranslate"><span class="pre">class_average</span></code> 或 <code class="docutils literal notranslate"><span class="pre">class_bayesian</span></code>；</p>
+</li>
+<li><p>只是想在地图上"看到颜色" → <code class="docutils literal notranslate"><span class="pre">color</span></code>。</p>
+</li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">bayesian_*</span></code> 比 <code class="docutils literal notranslate"><span class="pre">*_average</span></code> 更适合<strong>多次观测累积</strong>：平均会被单次离群值永久拖偏，贝叶斯会随着观测增多逐渐收敛。</p></div>
+<h2>语义输入的生产者<a class="headerlink" href="#语义输入的生产者" title="Link to this heading"></a></h2>
+<p>传感器并不总是直接输出语义通道。仓库内的 <code class="docutils literal notranslate"><span class="pre">semantic_sensor</span></code> 包提供两个可 launch 的生产者：</p>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>launch</p></th>
+<th class="head"><p>产物</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">semantic_pointcloud.launch.py</span></code></p></td>
+<td><p>多通道点云</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">semantic_image.launch.py</span></code></p></td>
+<td><p>语义图像通道 + <code class="docutils literal notranslate"><span class="pre">ChannelInfo</span></code> 元数据</p></td>
+</tr>
+</tbody></table></div>
+<p>支持的端到端 ROS 2 示例：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 launch elevation_mapping_cupy turtlesim_semantic_pointcloud_example.launch.py</pre></div></div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 launch elevation_mapping_cupy turtlesim_semantic_image_example.launch.py</pre></div></div>
+<h2>数据流全貌<a class="headerlink" href="#数据流全貌" title="Link to this heading"></a></h2>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>  图像 ──► 视觉模型 ──► 语义图像 + ChannelInfo ─┐
+                                                ├─► 按 fusion 模式融合 ──► 地图图层
+  点云 ──► semantic_sensor ──► 多通道点云 ──────┘
+                                                │
+                                                └─► 插件派生层（可通行性、可视化）</pre></div></div>
+<div class="admonition note"><p class="admonition-title">Note</p><p>融合模式是<strong>逐通道</strong>配置的，所以同一张地图里可以同时有：<code class="docutils literal notranslate"><span class="pre">elevation</span></code>（几何）、<code class="docutils literal notranslate"><span class="pre">rgb</span></code>（颜色）、<code class="docutils literal notranslate"><span class="pre">grass_prob</span></code>（类概率，<code class="docutils literal notranslate"><span class="pre">class_bayesian</span></code>）、<code class="docutils literal notranslate"><span class="pre">roughness</span></code>（连续值，<code class="docutils literal notranslate"><span class="pre">bayesian_inference</span></code>）。这也是它叫"多模态高程图（MEM）"的原因。</p></div>
+</section>
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../usage/parameters.html" class="btn btn-neutral float-left" title="Parameters" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+        <a href="../python/index.html" class="btn btn-neutral float-right" title="Python software" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+
+  </div>
+  <hr/>
+  <div role="contentinfo">
+    <p>© Copyright 2022, Takahiro Miki, Gian Erni. 中文整理版基于官方文档，仅供学习使用。</p>
+  </div>
+</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>jQuery(function () { SphinxRtdTheme.Navigation.enable(true); });</script>
+</body>
+</html>

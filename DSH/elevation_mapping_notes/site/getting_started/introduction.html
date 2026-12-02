@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Introduction &mdash; elevation_mapping_cupy 文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/tabs.css" />
+    <link rel="shortcut icon" href="../_static/favicon.ico"/>
+        <script src="../_static/jquery.js"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="../_static/documentation_options.js"></script>
+        <script src="../_static/doctools.js"></script>
+        <script src="../_static/sphinx_highlight.js"></script>
+        <script src="../_static/clipboard.min.js"></script>
+        <script src="../_static/copybutton.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <style>
+      .zh-banner { background: #f3f6f8; border-left: 4px solid #2980b9; padding: .6em .9em;
+                   margin: 0 0 1.2em; font-size: 90%; color: #404040; }
+      .rst-content .highlight pre { font-size: 13px; }
+      /* 让表格单元格换行，避免中文长句被 nowrap 截断 */
+      .rst-content .wy-table-responsive table td,
+      .rst-content .wy-table-responsive table th { white-space: normal; word-break: break-word; }
+      .rst-content table.docutils { width: 100%; }
+      .rst-content table.docutils td p,
+      .rst-content table.docutils th p { margin-bottom: 0; }
+    </style>
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+          <a href="../index.html" class="icon icon-home">
+            elevation_mapping_cupy（中文）
+          </a>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+<ul class="current">
+<p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1 current"><a class="reference internal" href="../getting_started/introduction.html">Introduction <span style="opacity:.7">/ 简介</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation <span style="opacity:.7">/ 安装</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/tutorial.html">Tutorial <span style="opacity:.7">/ 教程</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Usage</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../usage/plugins.html">Plugins <span style="opacity:.7">/ 插件</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/parameters.html">Parameters <span style="opacity:.7">/ 参数</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/semantics.html">Semantics <span style="opacity:.7">/ 语义</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Library</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../python/index.html">Python <span style="opacity:.7">/ Python 接口</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Release Notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../release_notes/jazzy_release.html">Jazzy Release <span style="opacity:.7">/ Jazzy 发布说明</span></a></li>
+</ul>
+</ul>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">elevation_mapping_cupy（中文）</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">简介 (Introduction)</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://leggedrobotics.github.io/elevation_mapping_cupy/getting_started/introduction.html" class="fa fa-github"> 查看原文</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+<div class="zh-banner">本页为中文整理版，内容基于 <a href="https://leggedrobotics.github.io/elevation_mapping_cupy/" target="_blank" rel="noopener">elevation_mapping_cupy 官方文档</a>。</div>
+<section id="简介">
+<h1>简介<a class="headerlink" href="#简介" title="Link to this heading"></a></h1>
+<p><code class="docutils literal notranslate"><span class="pre">elevation_mapping_cupy</span></code> 是一个面向 ROS 2 的 <strong>GPU 加速高程图建图栈</strong>。它把几何输入（以及可选的语义输入）融合成一张栅格地图（grid map），再发布给规划器、可视化工具和下游感知模块。</p>
+<p>本文档描述面向 <strong>ROS 2 Jazzy</strong> 的官方 <code class="docutils literal notranslate"><span class="pre">ros2</span></code> 分支；<code class="docutils literal notranslate"><span class="pre">main</span></code> 分支仍是传统 ROS 1 线。</p>
+<h2>本分支覆盖什么<a class="headerlink" href="#本分支覆盖什么" title="Link to this heading"></a></h2>
+<ul>
+<li><p>用 Python 实现的核心高程图，地图更新由 <strong>CuPy</strong> 在 GPU 上完成；</p>
+</li>
+<li><p><strong>点云融合</strong>、<strong>图像融合</strong>、<strong>基于插件的后处理</strong>；</p>
+</li>
+<li><p>通过仓库内的 <code class="docutils literal notranslate"><span class="pre">semantic_sensor</span></code> 包做<strong>语义融合</strong>；</p>
+</li>
+<li><p><strong>TurtleBot3 示例 launch</strong> 与集成测试（已在 ROS 2 Jazzy 上验证）。</p>
+</li>
+</ul>
+<p><strong>不在</strong>本 ROS 2 发行版支持范围内的：</p>
+<ul>
+<li><p>历史上的 ROS 1 / catkin 工作流；</p>
+</li>
+<li><p>旧的平面分割栈；</p>
+</li>
+<li><p>实验性的 <code class="docutils literal notranslate"><span class="pre">ros2_cpp</span></code> 分支。</p>
+</li>
+</ul>
+<h2>真实应用<a class="headerlink" href="#真实应用" title="Link to this heading"></a></h2>
+<p>这个包被用在多种高难度运动与探索场景中，从地下环境导航到多模态地形感知：</p>
+<ul>
+<li><p><strong>DARPA Subterranean Challenge</strong>：Team CERBERUS 使用了本包；</p>
+</li>
+<li><p><strong>ESA / ESRIC Space Resources Challenge</strong>：用于行星模拟环境下的科学探索（多足机器人团队）。</p>
+</li>
+</ul>
+<h2>核心特性<a class="headerlink" href="#核心特性" title="Link to this heading"></a></h2>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>特性</p></th>
+<th class="head"><p>解决什么问题</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><strong>高度漂移补偿</strong>（Height Drift Compensation）</p></td>
+<td><p>状态估计的漂移会让地图产生"重影/错层"，补偿后地形表达更准</p></td>
+</tr>
+<tr>
+<td><p><strong>可见性清理与伪影剔除</strong>（Visibility Cleanup / Artifact Removal）</p></td>
+<td><p>用射线投射 + 排除区，去掉"虚影"并正确处理悬空障碍</p></td>
+</tr>
+<tr>
+<td><p><strong>基于学习的可通行性滤波</strong></p></td>
+<td><p>用局部几何评估地形可通行性，服务路径规划与导航</p></td>
+</tr>
+<tr>
+<td><p><strong>多模态高程图（MEM）框架</strong></p></td>
+<td><p>几何、语义、RGB 等信息可以无缝接入同一张地图的不同图层</p></td>
+</tr>
+<tr>
+<td><p><strong>GPU 加速</strong></p></td>
+<td><p>大数据结构的实时处理（这是能上机器人的前提）</p></td>
+</tr>
+</tbody></table></div>
+<h2>总览<a class="headerlink" href="#总览" title="Link to this heading"></a></h2>
+<p>多模态高程图的结构可以概括为一条流水线：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>多模态图像 / 点云
+        │  按传感器位姿（TF）投影
+        ▼
+   与栅格单元关联（cell association）
+        │
+        ▼
+   每个通道 → 融合进对应的地图图层（layer）
+        │
+        ▼
+   插件处理（可选）→ 派生图层（可通行性、语义可视化……）
+        │
+        ▼
+   GridMap 消息发布</pre></div></div>
+<h2>订阅的话题<a class="headerlink" href="#订阅的话题" title="Link to this heading"></a></h2>
+<p>订阅者在 <strong>robot setup YAML 的 <code class="docutils literal notranslate"><span class="pre">subscribers</span></code> 段</strong>里配置。参考配置见 <code class="docutils literal notranslate"><span class="pre">elevation_mapping_cupy/config/core/example_setup.yaml</span></code>。</p>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>话题</p></th>
+<th class="head"><p>类型</p></th>
+<th class="head"><p>说明</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">/&lt;point_cloud_topic&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sensor_msgs/msg/PointCloud2</span></code></p></td>
+<td><p>点云。可以带 RGB、intensity、语义等额外通道</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">/&lt;image_topic&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sensor_msgs/msg/Image</span></code></p></td>
+<td><p>图像。可以是 RGB、语义概率图或特征图</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">/&lt;camera_info&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sensor_msgs/msg/CameraInfo</span></code></p></td>
+<td><p>相机内参，用于把图像空间的更新投影到地图上</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">/&lt;channel_info&gt;</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">elevation_map_msgs/msg/ChannelInfo</span></code></p></td>
+<td><p><strong>可选</strong>的通道元数据，用于把图像通道与地图图层对应起来</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">/tf</span></code>、<code class="docutils literal notranslate"><span class="pre">/tf_static</span></code></p></td>
+<td><p>ROS 2 TF</p></td>
+<td><p>变换树，用来把传感器观测放到地图坐标系</p></td>
+</tr>
+</tbody></table></div>
+<h2>发布的话题<a class="headerlink" href="#发布的话题" title="Link to this heading"></a></h2>
+<p>发布者在 <strong>robot setup YAML 的 <code class="docutils literal notranslate"><span class="pre">publishers</span></code> 段</strong>里配置。每个发布者要指定：话题名、图层列表（<code class="docutils literal notranslate"><span class="pre">layers</span></code>）、用于有效单元处理的 <code class="docutils literal notranslate"><span class="pre">basic_layers</span></code> 子集、输出频率 <code class="docutils literal notranslate"><span class="pre">fps</span></code>。</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span>publishers:
+  your_topic_name:
+    layers: [&#x27;list_of_layer_names&#x27;, &#x27;layer1&#x27;, &#x27;layer2&#x27;]
+    basic_layers: [&#x27;list of basic layers&#x27;, &#x27;layer1&#x27;]
+    fps: 5.0</pre></div></div>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>话题</p></th>
+<th class="head"><p>类型</p></th>
+<th class="head"><p>说明</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">elevation_map_raw</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">grid_map_msgs/msg/GridMap</span></code></p></td>
+<td><p>完整高程图</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">elevation_map_recordable</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">grid_map_msgs/msg/GridMap</span></code></p></td>
+<td><p>完整高程图，更新频率更低，用于可视化与记录</p></td>
+</tr>
+<tr>
+<td><p><code class="docutils literal notranslate"><span class="pre">elevation_map_filter</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">grid_map_msgs/msg/GridMap</span></code></p></td>
+<td><p>经过插件过滤后的地图</p></td>
+</tr>
+</tbody></table></div>
+<div class="admonition note"><p class="admonition-title">Note</p><p><code class="docutils literal notranslate"><span class="pre">layers</span></code> 决定"这个 topic 里装哪些图层"，<code class="docutils literal notranslate"><span class="pre">basic_layers</span></code> 决定"哪些图层参与有效单元（valid cell）的判定"。分开发布可以显著降低带宽：可视化只要低帧率的 <code class="docutils literal notranslate"><span class="pre">recordable</span></code>，规划器只要它关心的几层。</p></div>
+<h2>语义支持<a class="headerlink" href="#语义支持" title="Link to this heading"></a></h2>
+<p>语义工作流分两步：</p>
+<ol>
+<li><p>视觉模型或语义传感器节点产出<strong>语义通道 / 特征通道</strong>；</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">elevation_mapping_cupy</span></code> 按配置的<strong>融合模式</strong>把这些通道融合进地图图层。</p>
+</li>
+</ol>
+<p>本分支支持两个语义入口：</p>
+<ul>
+<li><p><strong>语义图像融合</strong>：图像 topic + <code class="docutils literal notranslate"><span class="pre">ChannelInfo</span></code> 元数据；</p>
+</li>
+<li><p><strong>语义点云融合</strong>：由 <code class="docutils literal notranslate"><span class="pre">semantic_sensor</span></code> 生成的多通道点云。</p>
+</li>
+</ul>
+<p>详见 <a class="reference internal" href="../usage/semantics.html">Semantics</a>。</p>
+</section>
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../index.html" class="btn btn-neutral float-left" title="Elevation Mapping CuPy" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+        <a href="../getting_started/installation.html" class="btn btn-neutral float-right" title="Installation" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+
+  </div>
+  <hr/>
+  <div role="contentinfo">
+    <p>© Copyright 2022, Takahiro Miki, Gian Erni. 中文整理版基于官方文档，仅供学习使用。</p>
+  </div>
+</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>jQuery(function () { SphinxRtdTheme.Navigation.enable(true); });</script>
+</body>
+</html>

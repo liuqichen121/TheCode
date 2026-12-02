@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tutorial &mdash; elevation_mapping_cupy 文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/tabs.css" />
+    <link rel="shortcut icon" href="../_static/favicon.ico"/>
+        <script src="../_static/jquery.js"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="../_static/documentation_options.js"></script>
+        <script src="../_static/doctools.js"></script>
+        <script src="../_static/sphinx_highlight.js"></script>
+        <script src="../_static/clipboard.min.js"></script>
+        <script src="../_static/copybutton.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <style>
+      .zh-banner { background: #f3f6f8; border-left: 4px solid #2980b9; padding: .6em .9em;
+                   margin: 0 0 1.2em; font-size: 90%; color: #404040; }
+      .rst-content .highlight pre { font-size: 13px; }
+      /* 让表格单元格换行，避免中文长句被 nowrap 截断 */
+      .rst-content .wy-table-responsive table td,
+      .rst-content .wy-table-responsive table th { white-space: normal; word-break: break-word; }
+      .rst-content table.docutils { width: 100%; }
+      .rst-content table.docutils td p,
+      .rst-content table.docutils th p { margin-bottom: 0; }
+    </style>
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+          <a href="../index.html" class="icon icon-home">
+            elevation_mapping_cupy（中文）
+          </a>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+<ul class="current">
+<p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/introduction.html">Introduction <span style="opacity:.7">/ 简介</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/installation.html">Installation <span style="opacity:.7">/ 安装</span></a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../getting_started/tutorial.html">Tutorial <span style="opacity:.7">/ 教程</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Usage</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../usage/plugins.html">Plugins <span style="opacity:.7">/ 插件</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/parameters.html">Parameters <span style="opacity:.7">/ 参数</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/semantics.html">Semantics <span style="opacity:.7">/ 语义</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Library</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../python/index.html">Python <span style="opacity:.7">/ Python 接口</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Release Notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../release_notes/jazzy_release.html">Jazzy Release <span style="opacity:.7">/ Jazzy 发布说明</span></a></li>
+</ul>
+</ul>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">elevation_mapping_cupy（中文）</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">教程 (Tutorial)</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://leggedrobotics.github.io/elevation_mapping_cupy/getting_started/tutorial.html" class="fa fa-github"> 查看原文</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+<div class="zh-banner">本页为中文整理版，内容基于 <a href="https://leggedrobotics.github.io/elevation_mapping_cupy/" target="_blank" rel="noopener">elevation_mapping_cupy 官方文档</a>。</div>
+<section id="教程">
+<h1>教程<a class="headerlink" href="#教程" title="Link to this heading"></a></h1>
+<p>本教程覆盖 <code class="docutils literal notranslate"><span class="pre">ros2</span></code> 分支在 ROS2/Jazzy 上<strong>受支持</strong>的 launch 文件。</p>
+<p>想自己写后处理图层，请看 <a class="reference internal" href="../usage/plugins.html">Plugins</a>。</p>
+<h2>启动核心节点<a class="headerlink" href="#启动核心节点" title="Link to this heading"></a></h2>
+<p>通用 launch 文件接受 <code class="docutils literal notranslate"><span class="pre">config/setups/</span></code> 下的<strong>机器人专属配置</strong>：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>source /opt/ros/jazzy/setup.bash
+source ~/ros2_ws/install/setup.bash
+
+ros2 launch elevation_mapping_cupy elevation_mapping.launch.py \
+  robot_config:=menzi/base.yaml \
+  launch_rviz:=false</pre></div></div>
+<p>换一台机器人就换 YAML：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 launch elevation_mapping_cupy elevation_mapping.launch.py \
+  robot_config:=turtle_bot/turtle_bot_simple.yaml \
+  launch_rviz:=true</pre></div></div>
+<div class="admonition note"><p class="admonition-title">Note</p><p><code class="docutils literal notranslate"><span class="pre">robot_config</span></code> 是<strong>相对 <code class="docutils literal notranslate"><span class="pre">config/setups/</span></code> 的路径</strong>，不是绝对路径；<code class="docutils literal notranslate"><span class="pre">launch_rviz</span></code> 决定是否顺手拉起 RViz（服务器上跑时关掉）。</p></div>
+<h2>跑 TurtleBot3 示例<a class="headerlink" href="#跑-turtlebot3-示例" title="Link to this heading"></a></h2>
+<p>先装仿真包：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>sudo apt install ros-jazzy-turtlebot3-gazebo ros-jazzy-turtlebot3-teleop</pre></div></div>
+<p>再启动示例：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>export TURTLEBOT3_MODEL=waffle
+ros2 launch elevation_mapping_cupy elevation_mapping_turtle.launch.py</pre></div></div>
+<p>第二个终端里遥控机器人：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>source /opt/ros/jazzy/setup.bash
+source ~/ros2_ws/install/setup.bash
+export TURTLEBOT3_MODEL=waffle
+ros2 run turtlebot3_teleop teleop_keyboard</pre></div></div>
+<p>按键：<code class="docutils literal notranslate"><span class="pre">w</span></code> 前进、<code class="docutils literal notranslate"><span class="pre">a</span></code> 左转、<code class="docutils literal notranslate"><span class="pre">s</span></code> 后退、<code class="docutils literal notranslate"><span class="pre">d</span></code> 右转、<code class="docutils literal notranslate"><span class="pre">x</span></code> 停止。</p>
+<h2>跑语义示例<a class="headerlink" href="#跑语义示例" title="Link to this heading"></a></h2>
+<p>语义工作流分两段：</p>
+<ol>
+<li><p><code class="docutils literal notranslate"><span class="pre">semantic_sensor</span></code> 从图像或点云生成语义通道；</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">elevation_mapping_cupy</span></code> 把这些通道融合进地图图层。</p>
+</li>
+</ol>
+<p>点云语义示例：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 launch elevation_mapping_cupy turtlesim_semantic_pointcloud_example.launch.py</pre></div></div>
+<p>图像语义示例：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 launch elevation_mapping_cupy turtlesim_semantic_image_example.launch.py</pre></div></div>
+<p>两个 launch 都在 ROS2 分支上恢复并重新验证过。前置条件：<code class="docutils literal notranslate"><span class="pre">semantic_sensor</span></code> 已编译并 source；图像示例可能还需要本地安装与 PyTorch/CUDA 匹配的 <code class="docutils literal notranslate"><span class="pre">torchvision</span></code>。</p>
+<h2>测试 launch 面<a class="headerlink" href="#测试-launch-面" title="Link to this heading"></a></h2>
+<p>发布流程会对所有随包发布的 launch 做显式检查。你可以在本地跑同样的覆盖：</p>
+<p><strong>检查 launch 描述能否生成：</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 launch elevation_mapping_cupy turtlesim_semantic_image_example.launch.py --print-description
+ros2 launch elevation_mapping_cupy turtlesim_semantic_pointcloud_example.launch.py --print-description</pre></div></div>
+<p><strong>语义 launch 测试：</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>colcon test --packages-select elevation_mapping_cupy \
+  --ctest-args -R test_semantic_launch_descriptions</pre></div></div>
+<div class="admonition hint"><p class="admonition-title">Tip</p><p><code class="docutils literal notranslate"><span class="pre">--print-description</span></code> 不启动任何节点，只是把 launch 展开后的节点列表打印出来。<strong>改完 launch 先用它验证语法和参数替换</strong>，比直接跑起来看报错快得多。</p></div>
+<h2>常见问题<a class="headerlink" href="#常见问题" title="Link to this heading"></a></h2>
+<p><strong>找不到 GPU / <code class="docutils literal notranslate"><span class="pre">libcuda.so.1</span></code>：</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>nvidia-smi
+python3 -c &quot;import cupy as cp; print(cp.cuda.runtime.getDeviceCount())&quot;</pre></div></div>
+<p><strong>语义示例缺 torchvision：</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3 -m pip install torchvision</pre></div></div>
+<p><strong>集成测试里 DDS 发现异常：</strong></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 daemon stop
+FASTDDS_BUILTIN_TRANSPORTS=UDPv4 python3 -m launch_testing.launch_test \
+  src/elevation_mapping_cupy/elevation_mapping_cupy/test/test_tf_gridmap_integration.py</pre></div></div>
+</section>
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../getting_started/installation.html" class="btn btn-neutral float-left" title="Installation" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+        <a href="../usage/plugins.html" class="btn btn-neutral float-right" title="Plugins" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+
+  </div>
+  <hr/>
+  <div role="contentinfo">
+    <p>© Copyright 2022, Takahiro Miki, Gian Erni. 中文整理版基于官方文档，仅供学习使用。</p>
+  </div>
+</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>jQuery(function () { SphinxRtdTheme.Navigation.enable(true); });</script>
+</body>
+</html>

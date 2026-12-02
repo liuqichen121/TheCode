@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>理解参数 &mdash; ROS 2 Documentation: Humble 文档</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css" />
+      <link rel="stylesheet" type="text/css" href="../../_static/tabs.css" />
+    <link rel="shortcut icon" href="../../_static/favicon.ico"/>
+        <script src="../../_static/jquery.js"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="../../_static/documentation_options.js"></script>
+        <script src="../../_static/doctools.js"></script>
+        <script src="../../_static/sphinx_highlight.js"></script>
+        <script src="../../_static/clipboard.min.js"></script>
+        <script src="../../_static/copybutton.js"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <style>
+      .zh-banner { background: #f3f6f8; border-left: 4px solid #2980b9; padding: .6em .9em;
+                   margin: 0 0 1.2em; font-size: 90%; color: #404040; }
+      .rst-content .highlight pre { font-size: 13px; }
+      /* 让表格单元格换行，避免中文长句被 nowrap 截断 */
+      .rst-content .wy-table-responsive table td,
+      .rst-content .wy-table-responsive table th { white-space: normal; word-break: break-word; }
+      .rst-content table.docutils { width: 100%; }
+      .rst-content table.docutils td p,
+      .rst-content table.docutils th p { margin-bottom: 0; }
+    </style>
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+          <a href="../../index.html" class="icon icon-home">
+            ROS 2 教程（中文）
+              <img src="../../_static/humble-small.png" class="logo" alt="Logo"/>
+          </a>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+<ul class="current">
+<li class="toctree-l1 current"><a class="reference internal" href="../../index.html">教程</a>
+<ul>
+<li class="toctree-l2 current"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools.html">初级: 命令行交互工具</a>
+<ul>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Configuring-ROS2-Environment.html">配置环境</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Introducing-Turtlesim.html">使用 turtlesim, ros2, rqt</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Nodes.html">理解节点</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Topics.html">理解 topics</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Services.html">理解服务</a></li>
+<li class="toctree-l3 current"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Parameters.html">理解参数</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Actions.html">理解 actions</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Using-Rqt-Console.html">使用 rqt_console 查看日志</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Launching-Multiple-Nodes.html">启动多个节点</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Recording-And-Playing-Back-Data.html">记录和回放数据</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries.html">初级: 客户端库</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Colcon-Tutorial.html">&nbsp;&nbsp;&nbsp;使用 colcon 构建包</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Creating-A-Workspace/Creating-A-Workspace.html">&nbsp;&nbsp;&nbsp;创建工作空间</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Creating-Your-First-ROS2-Package.html">&nbsp;&nbsp;&nbsp;创建 ROS 2 包</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Cpp-Publisher-And-Subscriber.html">&nbsp;&nbsp;&nbsp;发布者与订阅者（C++）</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Publisher-And-Subscriber.html">&nbsp;&nbsp;&nbsp;发布者与订阅者（Python）</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Cpp-Service-And-Client.html">&nbsp;&nbsp;&nbsp;服务与客户端（C++）</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Writing-A-Simple-Py-Service-And-Client.html">&nbsp;&nbsp;&nbsp;服务与客户端（Python）</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Beginner-Client-Libraries/Custom-ROS2-Interfaces.html">&nbsp;&nbsp;&nbsp;自定义 msg 和 srv</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Intermediate.html">中级教程</a></li>
+<li class="toctree-l2"><a class="reference external" href="https://docs.ros.org/en/humble/Tutorials/Advanced.html">高级教程</a></li>
+</ul>
+</li>
+</ul>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">ROS 2 教程（中文）</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item"><a href="../../index.html">教程</a></li>
+      <li class="breadcrumb-item"><a href="../../Tutorials/Beginner-CLI-Tools.html">初级: 命令行交互工具</a></li>
+      <li class="breadcrumb-item active">理解参数</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://docs.ros.org/en/humble/Tutorials.html" class="fa fa-github"> 查看原文</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+<div class="zh-banner">本页为中文整理版，内容基于 ROS 2 Humble 官方文档（Apache-2.0）。原文：<a href="https://docs.ros.org/en/humble/Tutorials.html" target="_blank" rel="noopener">docs.ros.org</a></div>
+<section id="理解参数">
+<h1>理解参数<a class="headerlink" href="#理解参数" title="Link to this heading"></a></h1>
+<p><strong>目标</strong>：在 ROS 2 中获取、修改、导出、重新加载参数。</p>
+<p><strong>教程等级</strong>：初级　<strong>预计时长</strong>：5 分钟</p>
+<h2>背景<a class="headerlink" href="#背景" title="Link to this heading"></a></h2>
+<p><strong>参数 = 节点的配置项</strong>。可以理解为"节点的设置"。</p>
+<ul>
+<li><p>类型：整数、浮点、布尔、字符串、列表（以及字节数组）；</p>
+</li>
+<li><p>每个节点<strong>自己维护自己的参数</strong>；</p>
+</li>
+<li><p>参数不是通信通道，它是"启动时可配置、运行时也可改"的节点属性；</p>
+</li>
+<li><p>每个节点都自带 <code class="docutils literal notranslate"><span class="pre">use_sim_time</span></code> 等标准参数，以及一组 <code class="docutils literal notranslate"><span class="pre">qos_overrides.*</span></code>（<strong>只读</strong>）。</p>
+</li>
+</ul>
+<h2>前提条件<a class="headerlink" href="#前提条件" title="Link to this heading"></a></h2>
+<p>已安装 turtlesim。每次开新终端记得 <code class="docutils literal notranslate"><span class="pre">source</span></code>。</p>
+<h2>任务<a class="headerlink" href="#任务" title="Link to this heading"></a></h2>
+<h3>1. 准备<a class="headerlink" href="#1-准备" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 run turtlesim turtlesim_node    # 终端 A
+ros2 run turtlesim turtle_teleop_key # 终端 B</pre></div></div>
+<h3>2. ros2 param list<a class="headerlink" href="#2-ros2-param-list" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 param list</pre></div></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>/teleop_turtle:
+  qos_overrides./parameter_events.publisher.depth
+  qos_overrides./parameter_events.publisher.durability
+  qos_overrides./parameter_events.publisher.history
+  qos_overrides./parameter_events.publisher.reliability
+  scale_angular
+  scale_linear
+  use_sim_time
+/turtlesim:
+  background_b
+  background_g
+  background_r
+  qos_overrides./parameter_events.publisher.depth
+  qos_overrides./parameter_events.publisher.durability
+  qos_overrides./parameter_events.publisher.history
+  qos_overrides./parameter_events.publisher.reliability
+  use_sim_time</pre></div></div>
+<p><code class="docutils literal notranslate"><span class="pre">/turtlesim</span></code> 的 <code class="docutils literal notranslate"><span class="pre">background_r/g/b</span></code> 显然就是窗口背景色的 RGB 分量。</p>
+<h3>3. ros2 param get<a class="headerlink" href="#3-ros2-param-get" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 param get &lt;node_name&gt; &lt;parameter_name&gt;</pre></div></div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 param get /turtlesim background_g</pre></div></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Integer value is: 86</pre></div></div>
+<p>同理 <code class="docutils literal notranslate"><span class="pre">background_r</span></code> = 69、<code class="docutils literal notranslate"><span class="pre">background_b</span></code> = 255。<strong><code class="docutils literal notranslate"><span class="pre">get</span></code> 同时告诉你类型和当前值</strong> —— 改参数前先 <code class="docutils literal notranslate"><span class="pre">get</span></code>，避免类型不匹配。</p>
+<h3>4. ros2 param set<a class="headerlink" href="#4-ros2-param-set" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 param set &lt;node_name&gt; &lt;parameter_name&gt; &lt;value&gt;</pre></div></div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 param set /turtlesim background_r 150</pre></div></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Set parameter successful</pre></div></div>
+<div class="figure"><p class="caption"><span class="caption-text">修改 background_r 后背景变红</span></p>
+<p><img alt="set" src="../../_images/set.png" /></p></div>
+<p>窗口背景会立刻变色。</p>
+<div class="admonition warning"><p class="admonition-title">Warning</p><p><code class="docutils literal notranslate"><span class="pre">set</span></code> <strong>只对当前会话有效</strong>，节点重启就恢复默认值。要持久化必须 dump/写 YAML。</p></div>
+<h3>5. ros2 param dump<a class="headerlink" href="#5-ros2-param-dump" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 param dump &lt;node_name&gt;</pre></div></div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 param dump /turtlesim &gt; turtlesim.yaml</pre></div></div>
+<p><code class="docutils literal notranslate"><span class="pre">turtlesim.yaml</span></code> 内容：</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span>/turtlesim:
+  ros__parameters:
+    background_b: 255
+    background_g: 86
+    background_r: 150
+    qos_overrides:
+      /parameter_events:
+        publisher:
+          depth: 1000
+          durability: volatile
+          history: keep_last
+          reliability: reliable
+    use_sim_time: false</pre></div></div>
+<p>注意结构：<strong>顶层是节点名，第二层固定叫 <code class="docutils literal notranslate"><span class="pre">ros__parameters</span></code></strong>（两个下划线）。这是 ROS 2 参数文件的固定格式。</p>
+<h3>6. ros2 param load<a class="headerlink" href="#6-ros2-param-load" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 param load &lt;node_name&gt; &lt;parameter_file&gt;</pre></div></div>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 param load /turtlesim turtlesim.yaml</pre></div></div>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Set parameter background_b successful
+Set parameter background_g successful
+Set parameter background_r successful
+Set parameter qos_overrides./parameter_events.publisher.depth failed: parameter &#x27;...&#x27; cannot be set because it is read-only
+...
+Set parameter use_sim_time successful</pre></div></div>
+<div class="admonition note"><p class="admonition-title">Note</p><p><code class="docutils literal notranslate"><span class="pre">qos_overrides.*</span></code> 是<strong>只读参数</strong>，运行时不能改 —— 所以出现那几条 failed 是正常的，不影响其他参数生效。</p></div>
+<h3>7. 启动时加载参数文件<a class="headerlink" href="#7-启动时加载参数文件" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 run &lt;package_name&gt; &lt;executable_name&gt; --ros-args --params-file &lt;file_name&gt;</pre></div></div>
+<p>先停掉 turtlesim，再用保存的参数重启：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 run turtlesim turtlesim_node --ros-args --params-file turtlesim.yaml</pre></div></div>
+<p>窗口背景变成你之前设的紫色。</p>
+<div class="admonition note"><p class="admonition-title">Note</p><p>启动时加载参数文件会<strong>连只读参数一起设置</strong>（因为此时它们还没被锁定），这正是 <code class="docutils literal notranslate"><span class="pre">param load</span></code> 做不到的事。</p></div>
+<h2>总结<a class="headerlink" href="#总结" title="Link to this heading"></a></h2>
+<ul>
+<li><p>参数是节点的配置项，<code class="docutils literal notranslate"><span class="pre">get/set/list/dump/load</span></code> 五件套够用；</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">dump</span></code> 出来的 YAML 就是标准的参数文件格式：<code class="docutils literal notranslate"><span class="pre">/节点名: ros__parameters: ...</span></code>；</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">--ros-args --params-file xxx.yaml</span></code> 是工程里最常见的写法（launch 文件里也一样）；</p>
+</li>
+<li><p>只读参数（<code class="docutils literal notranslate"><span class="pre">qos_overrides.*</span></code>、<code class="docutils literal notranslate"><span class="pre">use_sim_time</span></code> 之外的部分标准参数）运行时改不了。</p>
+</li>
+</ul>
+<h2>下一步<a class="headerlink" href="#下一步" title="Link to this heading"></a></h2>
+<p><a class="reference internal" href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Actions.html">理解 actions</a></p>
+</section>
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Services.html" class="btn btn-neutral float-left" title="理解服务" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+        <a href="../../Tutorials/Beginner-CLI-Tools/Understanding-ROS2-Actions.html" class="btn btn-neutral float-right" title="理解 actions" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+
+  </div>
+  <hr/>
+  <div role="contentinfo">
+    <p>© 版权所有 2024, Open Source Robotics Foundation. 中文整理版基于 ROS 2 Humble 官方文档（Apache-2.0），仅供学习使用。</p>
+  </div>
+</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>jQuery(function () { SphinxRtdTheme.Navigation.enable(true); });</script>
+</body>
+</html>

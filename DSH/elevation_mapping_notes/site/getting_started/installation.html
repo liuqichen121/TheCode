@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="zh-CN" data-content_root="../">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Installation &mdash; elevation_mapping_cupy 文档</title>
+      <link rel="stylesheet" type="text/css" href="../_static/pygments.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/css/theme.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/copybutton.css" />
+      <link rel="stylesheet" type="text/css" href="../_static/tabs.css" />
+    <link rel="shortcut icon" href="../_static/favicon.ico"/>
+        <script src="../_static/jquery.js"></script>
+        <script src="../_static/_sphinx_javascript_frameworks_compat.js"></script>
+        <script src="../_static/documentation_options.js"></script>
+        <script src="../_static/doctools.js"></script>
+        <script src="../_static/sphinx_highlight.js"></script>
+        <script src="../_static/clipboard.min.js"></script>
+        <script src="../_static/copybutton.js"></script>
+    <script src="../_static/js/theme.js"></script>
+    <style>
+      .zh-banner { background: #f3f6f8; border-left: 4px solid #2980b9; padding: .6em .9em;
+                   margin: 0 0 1.2em; font-size: 90%; color: #404040; }
+      .rst-content .highlight pre { font-size: 13px; }
+      /* 让表格单元格换行，避免中文长句被 nowrap 截断 */
+      .rst-content .wy-table-responsive table td,
+      .rst-content .wy-table-responsive table th { white-space: normal; word-break: break-word; }
+      .rst-content table.docutils { width: 100%; }
+      .rst-content table.docutils td p,
+      .rst-content table.docutils th p { margin-bottom: 0; }
+    </style>
+</head>
+
+<body class="wy-body-for-nav">
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+          <a href="../index.html" class="icon icon-home">
+            elevation_mapping_cupy（中文）
+          </a>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+<ul class="current">
+<p class="caption" role="heading"><span class="caption-text">Getting Started</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/introduction.html">Introduction <span style="opacity:.7">/ 简介</span></a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="../getting_started/installation.html">Installation <span style="opacity:.7">/ 安装</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../getting_started/tutorial.html">Tutorial <span style="opacity:.7">/ 教程</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Usage</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../usage/plugins.html">Plugins <span style="opacity:.7">/ 插件</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/parameters.html">Parameters <span style="opacity:.7">/ 参数</span></a></li>
+<li class="toctree-l1"><a class="reference internal" href="../usage/semantics.html">Semantics <span style="opacity:.7">/ 语义</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Library</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../python/index.html">Python <span style="opacity:.7">/ Python 接口</span></a></li>
+</ul>
+<p class="caption" role="heading"><span class="caption-text">Release Notes</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../release_notes/jazzy_release.html">Jazzy Release <span style="opacity:.7">/ Jazzy 发布说明</span></a></li>
+</ul>
+</ul>
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../index.html">elevation_mapping_cupy（中文）</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../index.html" class="icon icon-home" aria-label="Home"></a></li>
+      <li class="breadcrumb-item active">安装 (Installation)</li>
+      <li class="wy-breadcrumbs-aside">
+              <a href="https://leggedrobotics.github.io/elevation_mapping_cupy/getting_started/installation.html" class="fa fa-github"> 查看原文</a>
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+<div class="zh-banner">本页为中文整理版，内容基于 <a href="https://leggedrobotics.github.io/elevation_mapping_cupy/" target="_blank" rel="noopener">elevation_mapping_cupy 官方文档</a>。</div>
+<section id="安装">
+<h1>安装<a class="headerlink" href="#安装" title="Link to this heading"></a></h1>
+<p>本页说明官方 <code class="docutils literal notranslate"><span class="pre">ros2</span></code> 分支<strong>受支持</strong>的安装路径。</p>
+<h2>支持的平台<a class="headerlink" href="#支持的平台" title="Link to this heading"></a></h2>
+<div class="wy-table-responsive"><table class="docutils align-default"><thead><tr>
+<th class="head"><p>项</p></th>
+<th class="head"><p>要求</p></th>
+</tr></thead><tbody>
+<tr>
+<td><p>操作系统</p></td>
+<td><p><strong>Ubuntu 24.04</strong></p></td>
+</tr>
+<tr>
+<td><p>ROS</p></td>
+<td><p><strong>ROS 2 Jazzy</strong></p></td>
+</tr>
+<tr>
+<td><p>GPU</p></td>
+<td><p>NVIDIA 显卡，且宿主机驱动正常</p></td>
+</tr>
+<tr>
+<td><p>CUDA</p></td>
+<td><p><strong>CUDA 12.x</strong> 用户态（供 CuPy 使用）</p></td>
+</tr>
+</tbody></table></div>
+<div class="admonition warning"><p class="admonition-title">Warning</p><p><code class="docutils literal notranslate"><span class="pre">main</span></code> 分支对应传统 ROS 1 线，<strong>不要把那里的安装步骤用到本分支</strong>。</p></div>
+<h2>工作空间准备<a class="headerlink" href="#工作空间准备" title="Link to this heading"></a></h2>
+<p>创建 ROS 2 工作空间，并<strong>显式 clone <code class="docutils literal notranslate"><span class="pre">ros2</span></code> 分支</strong>：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir -p ~/ros2_ws/src
+cd ~/ros2_ws/src
+git clone -b ros2 https://github.com/leggedrobotics/elevation_mapping_cupy.git</pre></div></div>
+<p>编译前先 source ROS 2 Jazzy：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>source /opt/ros/jazzy/setup.bash</pre></div></div>
+<h2>系统依赖<a class="headerlink" href="#系统依赖" title="Link to this heading"></a></h2>
+<p>用 <code class="docutils literal notranslate"><span class="pre">rosdep</span></code> 安装 ROS 相关依赖：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cd ~/ros2_ws
+rosdep install --from-paths src --ignore-src --rosdistro jazzy -r -y \
+  --skip-keys &quot;cupy-cuda12x numpy_lessthan_2 simple-parsing&quot;</pre></div></div>
+<p>包清单有意依赖 <strong>CUDA 专用的 CuPy wheel</strong> 与 <strong>numpy&lt;2</strong> 约束。如果你本地的 rosdep 数据库里没有这几个 key，直接用 pip 装：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3 -m pip install --upgrade pip
+python3 -m pip install &quot;numpy&lt;2.0.0&quot; simple-parsing cupy-cuda12x</pre></div></div>
+<p>想跑恢复出来的<strong>语义示例</strong>，还需要装一个与本地 PyTorch/CUDA 匹配的 <code class="docutils literal notranslate"><span class="pre">torchvision</span></code>：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3 -m pip install torchvision</pre></div></div>
+<div class="admonition note"><p class="admonition-title">Note</p><p><code class="docutils literal notranslate"><span class="pre">--skip-keys</span></code> 里的三个包必须手动处理，原因是：</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">cupy-cuda12x</span></code> 与 CUDA 版本强绑定，rosdep 给的版本不一定匹配；</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">numpy_lessthan_2</span></code> 是"约束"而不是包名；</p>
+</li>
+<li><p><code class="docutils literal notranslate"><span class="pre">simple-parsing</span></code> 在部分发行版里没有 rosdep key。</p>
+</li>
+</ul>
+<p><code class="docutils literal notranslate"><span class="pre">numpy&lt;2</span></code> 的限制来自 CuPy 与部分 ROS 二进制包的 ABI 兼容性 —— <strong>不要随便升到 numpy 2</strong>。</p></div>
+<h2>编译<a class="headerlink" href="#编译" title="Link to this heading"></a></h2>
+<p>同时编译核心建图包与仓库内的语义传感器包：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cd ~/ros2_ws
+colcon build \
+  --symlink-install \
+  --packages-up-to semantic_sensor elevation_mapping_cupy \
+  --cmake-args -DBUILD_TESTING=ON</pre></div></div>
+<p>叠加（overlay）工作空间：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>source ~/ros2_ws/install/setup.bash</pre></div></div>
+<h2>快速验证<a class="headerlink" href="#快速验证" title="Link to this heading"></a></h2>
+<h3>1. 确认 CuPy 能看到 GPU<a class="headerlink" href="#1-确认-cupy-能看到-gpu" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3 -c &quot;import cupy as cp; print(cp.cuda.runtime.getDeviceCount())&quot;</pre></div></div>
+<p>应当输出 <strong>1 或更大的整数</strong>。如果是 0 或抛异常，先修驱动/CUDA 用户态。</p>
+<h3>2. 跑包测试<a class="headerlink" href="#2-跑包测试" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cd ~/ros2_ws
+colcon test --packages-select elevation_mapping_cupy --event-handlers console_direct+</pre></div></div>
+<h3>3. 语义包单元测试<a class="headerlink" href="#3-语义包单元测试" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest \
+  src/elevation_mapping_cupy/sensor_processing/semantic_sensor/test -q</pre></div></div>
+<h3>4. ROS 2 集成测试（含 CI 里的 DDS workaround）<a class="headerlink" href="#4-ros-2-集成测试-含-ci-里的-dds-workaround" title="Link to this heading"></a></h3>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ros2 daemon stop
+FASTDDS_BUILTIN_TRANSPORTS=UDPv4 python3 -m launch_testing.launch_test \
+  src/elevation_mapping_cupy/elevation_mapping_cupy/test/test_tf_gridmap_integration.py</pre></div></div>
+<div class="admonition hint"><p class="admonition-title">Tip</p><p><code class="docutils literal notranslate"><span class="pre">ros2 daemon stop</span></code> + <code class="docutils literal notranslate"><span class="pre">FASTDDS_BUILTIN_TRANSPORTS=UDPv4</span></code> 是容器/CI 环境里最常见的两个 DDS 发现问题的解法。测试卡住先试这两条。</p></div>
+<h2>容器工作流<a class="headerlink" href="#容器工作流" title="Link to this heading"></a></h2>
+<p>仓库在 <code class="docutils literal notranslate"><span class="pre">docker/</span></code> 下仍提供 Docker 方案。想要<strong>固定的 ROS2/CUDA 用户态</strong>时用它，但<strong>容器仍然需要访问宿主机的 GPU 驱动</strong>：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>cd ~/ros2_ws/src/elevation_mapping_cupy/docker
+./run.sh</pre></div></div>
+<h2>发布验证状态<a class="headerlink" href="#发布验证状态" title="Link to this heading"></a></h2>
+<p>v2.2.0（ROS 2 / Jazzy）的发布验证使用固定的 GPU CI 容器，在 <strong>NVIDIA RTX 4090</strong> 上完成。具体的测试范围与部署说明见 <a class="reference internal" href="../release_notes/jazzy_release.html">ROS 2 Jazzy v2.2.0 Release</a>。</p>
+</section>
+           </div>
+          </div>
+          <footer><div class="rst-footer-buttons" role="navigation" aria-label="Footer">
+        <a href="../getting_started/introduction.html" class="btn btn-neutral float-left" title="Introduction" rel="prev"><span class="fa fa-arrow-circle-left" aria-hidden="true"></span> 上一页</a>
+        <a href="../getting_started/tutorial.html" class="btn btn-neutral float-right" title="Tutorial" rel="next">下一页 <span class="fa fa-arrow-circle-right" aria-hidden="true"></span></a>
+
+  </div>
+  <hr/>
+  <div role="contentinfo">
+    <p>© Copyright 2022, Takahiro Miki, Gian Erni. 中文整理版基于官方文档，仅供学习使用。</p>
+  </div>
+</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>jQuery(function () { SphinxRtdTheme.Navigation.enable(true); });</script>
+</body>
+</html>
