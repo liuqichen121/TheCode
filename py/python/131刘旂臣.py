@@ -43,7 +43,8 @@ PRINTF = AI_Spe.synthesis(ans)
 
 #保存至文件
 open("身份证转语音.mp3","wb").write(PRINTF)
-print("以保存至：身份证转语音.mp3")
+print("已保存至：身份证转语音.mp3")
 
 #显示自己的班级学号姓名
+print()
 print(Class, Number, Name)
