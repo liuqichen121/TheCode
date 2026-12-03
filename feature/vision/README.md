@@ -311,3 +311,30 @@ vision_node --config config/vision.json [--source 0|video.mp4|synthetic]
 | 里程计/IMU/视觉融合 | [卡尔曼滤波精读讲义](../../DSH/docs/kalman/卡尔曼滤波精读讲义-全一册.md) |
 
 笔记中的桌面 GPU/CPU 测速和通用预训练类别仅供学习参考，不代表 i.MX95 性能或比赛玩偶识别效果。
+
+### 10.1 DSH 资料核验记录（2026-12-03）
+
+本次针对上表引用的 **9 份文档**进行了文件存在性、相关章节的技术核对及适用性检查；不是整个 DSH 目录的全面认证。9 份文档均可读取，其中 14 个 Markdown 本地链接（含示例及图片）均存在。关键结论对照官方文档/源码，修正直接写回原笔记，避免继续引用旧结论。
+
+| 资料 | 核验结论与本次修正 | 本项目使用范围 |
+| --- | --- | --- |
+| OpenCV 特征匹配与视频分析 | SIFT/FLANN、匹配距离与 LK 主流程可参考；修正 FAST 归属及亚像素精度保证的表述 | 已知平面地图的匹配与跟踪；不代表重复纹理下已可靠定位 |
+| OpenCV 标定 | 补齐投影公式尺度；撤回未经证明的 cornerSubPix“官方文档 bug”结论；补充裁剪后主点偏移与避免重复去畸变 | 主要使用第 1 节；不据此引入无关机器学习/计算摄影模块 |
+| AprilTag 位姿估计 | 区分相机系与自定义 tag 系、深度与距离；纠正角点起点、object-space pose_err、未知布局直接平均位姿及“同帧=连续帧”的错误 | 实验标定与坐标验证；IPPE 历史异常需按版本复现，不能宣称普遍失效 |
+| AprilTag 工程实践 | 修正标签间距的绝对要求、margin 低必为光照不足、tvec.z 必为离地高度等结论 | 实验检查建议；帧率、门限和性能数字需重新测量 |
+| YOLO 数据集制作 | 标注格式基本一致；修正相对 path 解析、任意目录命名及 fraction 可平衡类别的表述 | 使用标准 images/labels，按场次分组，记录实际数据根路径 |
+| YOLO 训练与调参 | 修正检测混淆矩阵轴方向、F1 阈值建议与由单张推理时间推算 batch 训练时长的错误 | 可作训练流程参考；coco8、历史损失和速度不构成玩偶模型验收 |
+| YOLO 验证指标 | 修正 FP/FN 所在行列与归一化方向、max_det 含义、逗号拼接多模型/格式的命令及 P/R 与 AP 的解释 | 以固定版本、明确工作点和独立测试集验收 |
+| YOLO 导出与部署 | 区分密集头、内置 NMS 与端到端 NMS-free；不按文件名硬编码 shape；标记现有 ORT 示例解码/NMS 的适用限制 | 桌面原型可参考；NPU 路线需另做目标板验证 |
+| 卡尔曼滤波精读讲义 | 抽查 KF/Joseph、缺失测量、离群值与相关融合；纠正第 17.2 节遗漏交叉协方差的公式，并作标量数值核验 | 作为后续融合建模参考，不是已实现的车载融合器；未逐式证明全书 |
+
+关键依据：[OpenCV 匹配](https://docs.opencv.org/4.x/dc/dc3/tutorial_py_matcher.html)、[标定](https://docs.opencv.org/4.x/dc/dbb/tutorial_py_calibration.html)、[PnP](https://docs.opencv.org/4.x/d5/d1f/calib3d_solvePnP.html)、[pupil-apriltags 接口源码](https://github.com/pupil-labs/apriltags/blob/master/src/pupil_apriltags/bindings.py)、[Ultralytics 数据加载](https://github.com/ultralytics/ultralytics/blob/main/ultralytics/data/utils.py)、[指标源码](https://github.com/ultralytics/ultralytics/blob/main/ultralytics/utils/metrics.py)、[导出文档](https://docs.ultralytics.com/modes/export/)、[KF 作者公式页](https://kalmanfilter.net/multiSummary.html)。官方在线文档/main 分支也会更新，工程集成时仍需锁定依赖版本。
+
+### 10.2 对实施计划的影响
+
+1. **几何先行**：先修正并验证第 8 节的相机/车体朝向、去畸变与外参；AprilTag 的 pose_err 不能用于替代像素残差，多个标签必须先统一参考点和坐标系再融合。
+2. **检测部署先明确模型契约**：现有 [ORT 示例](../../DSH/yolo_notes/examples/05_export_and_onnx_infer.py) 只解码密集预测，且使用类别无关 NMS；不能直接作为正式多类别/端到端模型后端。未来接入时明确输出定义，按任务需要实现按类别 NMS，逐图对照框、分数及类别。
+3. **增加目标板候选路线**：已查到 [Ultralytics NXP i.MX95 集成文档](https://docs.ultralytics.com/integrations/nxp/)，可评估 `format=nxp`、INT8 与 eIQ Neutron 工具链。该路线尚未在本项目执行，不替代对 BSP/delegate/算子支持和精度/延迟的验证；TensorRT 不直接服务 i.MX95 NPU。
+4. **融合避免重复信息**：独立融合公式要求相应误差独立，不能因传感器不同就忽略共享先验/过程噪声。第 17.2 节标量核验 `P1=P2=1, P12=P21=0.8` 时，正确融合方差 0.9，误用独立公式为 0.5。
+
+**尚未验证**：本次未运行 DSH Python 示例、重新训练/导出权重、复测笔记中的精度/速度，亦未在 i.MX95 上执行推理；标记为历史实测的数值保留来源性质，不提升为当前验收结果。正式使用前按第 9 节补充可复现实验与环境记录。
