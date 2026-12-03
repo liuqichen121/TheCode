@@ -6,7 +6,7 @@
 
 namespace vision {
 
-/// 场地平面坐标系：原点在场地左上角，x 向右，y 向"上方"（远离原点），单位米。
+/// 场地平面坐标系：原点在地图左下角，x 向右，y 向地图上方，z 向上，单位米。
 /// yaw 为相机光轴在场地平面上的投影方向，逆时针为正，范围 (-pi, pi]。
 struct Pose2D {
     double x = 0.0;
@@ -53,7 +53,7 @@ double rad2deg(double rad);
 double deg2rad(double deg);
 
 /// 由单应（地图像素 -> 图像像素）解析出相机在地面坐标系中的位姿。
-/// 平面单应 + 解析分解，唯一解，避免 solvePnP 在共面点上的镜像/退化解。
+/// 输入必须是去畸变像素对应的单应；平面姿态还需上层验证残差和正深度。
 /// 失败（非物理解、在相机后方等）返回 false。
 bool poseFromPlaneHomography(const cv::Matx33d& H_mapPxToImage,
                              const CameraIntrinsics& cam,

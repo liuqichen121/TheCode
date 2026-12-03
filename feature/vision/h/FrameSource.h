@@ -32,7 +32,7 @@ public:
 /// 摄像头或视频文件。
 class VideoFrameSource final : public FrameSource {
 public:
-    explicit VideoFrameSource(const std::string& target);
+    VideoFrameSource(const std::string& target, const CameraConfig& camera);
     bool read(Frame& frame) override;
     cv::Size size() const override { return size_; }
     std::string describe() const override { return "video:" + target_; }

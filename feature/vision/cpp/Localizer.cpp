@@ -57,6 +57,10 @@ cv::Matx33d matx33(const cv::Mat& m) {
     return out;
 }
 
+int64_t processingTimeNs() {
+    return static_cast<int64_t>(cv::getTickCount() * (1e9 / cv::getTickFrequency()));
+}
+
 }  // namespace
 
 // ---------------------------------------------------------------------------
@@ -68,6 +72,8 @@ bool FloorPatternLocalizer::configure(const VisionConfig& cfg,
                                       std::string& err) {
     cfg_ = cfg.localizer;
     cam_ = cam;
+    reset();
+    keypointMapPx_.clear();
     if (cfg_.mapImage.empty()) {
         err = "localizer.mapImage 未配置：地面定位需要一张场地图案图";
         return false;
@@ -80,6 +86,11 @@ bool FloorPatternLocalizer::configure(const VisionConfig& cfg,
 
     mapper_.metersPerPixel = cfg_.fieldWidthM / static_cast<double>(mapGray_.cols);
     mapper_.fieldHeightM = cfg_.fieldHeightM;
+    const double expectedHeight = cfg_.fieldHeightM / mapper_.metersPerPixel;
+    if (std::abs(expectedHeight - mapGray_.rows) > std::max(1.0, 0.01 * expectedHeight)) {
+        err = "地图宽高比与场地不一致；请提供等比例的正射地图";
+        return false;
+    }
 
     sift_ = cv::SIFT::create(cfg_.siftFeatures);
     matcher_ = cv::makePtr<cv::FlannBasedMatcher>(
@@ -105,6 +116,9 @@ void FloorPatternLocalizer::reset() {
     prevGray_.release();
     trackMapPx_.clear();
     trackImgPx_.clear();
+    lastGlobalAttemptNs_ = lastGlobalSuccessNs_ = -1;
+    forceGlobal_ = true;
+    hasLastPose_ = false;
 }
 
 bool FloorPatternLocalizer::acceptPose(const CameraPose& pose, double* heightErrorOut) const {
@@ -120,12 +134,13 @@ bool FloorPatternLocalizer::acceptPose(const CameraPose& pose, double* heightErr
     return true;
 }
 
-bool FloorPatternLocalizer::refineWithInliers(const std::vector<cv::Point2f>& mapPts,
+bool FloorPatternLocalizer::refineWithInliers(const cv::Mat& hypothesis,
+                                              const std::vector<cv::Point2f>& mapPts,
                                               const std::vector<cv::Point2f>& imgPts,
-                                              LocalizationResult& out) {
-    cv::Mat mask;
-    cv::Mat H = cv::findHomography(mapPts, imgPts, cv::RANSAC, cfg_.ransacPx, mask,
-                                   3000, 0.999);
+                                              LocalizationResult& out,
+                                              std::vector<cv::Point2f>& seedMap,
+                                              std::vector<cv::Point2f>& seedImage) {
+    const cv::Mat& H = hypothesis;
     if (H.empty()) return false;
 
     std::vector<size_t> all(mapPts.size());
@@ -148,6 +163,11 @@ bool FloorPatternLocalizer::refineWithInliers(const std::vector<cv::Point2f>& ma
     double heightErr = 0.0;
     if (!poseFromPlaneHomography(Hm, cam_, mapper_, camPose)) return false;
     if (!acceptPose(camPose, &heightErr)) return false;
+    for (const auto& point : src) {
+        const auto ground = mapper_.mapPxToGround(point.x, point.y);
+        const cv::Vec3d cameraPoint = camPose.R * cv::Vec3d(ground.x, ground.y, 0.0) + camPose.t;
+        if (cameraPoint[2] <= 0.0) return false;
+    }
 
     // 重投影残差（像素），用于确定率
     std::vector<cv::Point2f> proj;
@@ -161,6 +181,7 @@ bool FloorPatternLocalizer::refineWithInliers(const std::vector<cv::Point2f>& ma
 
     out.camera = camPose;
     out.pose = pose2DFromCamera(camPose);
+    if (!out.pose.valid) return false;
     out.inliers = static_cast<int>(inliers.size());
     out.reprojRmsPx = rms;
     out.backend = name();
@@ -170,10 +191,9 @@ bool FloorPatternLocalizer::refineWithInliers(const std::vector<cv::Point2f>& ma
     const double qHeight = clamp01(1.0 - heightErr / std::max(1e-6, cfg_.heightToleranceM));
     out.confidence = clamp01(0.5 * qInliers + 0.3 * qRms + 0.2 * qHeight);
 
-    // 跟踪种子：内点作为下一帧的光流初始点
-    trackMapPx_ = std::move(src);
-    trackImgPx_ = std::move(dst);
-    seeded_ = true;
+    // 候选只返回自己的种子，不修改跟踪状态；最终仅提交最优候选。
+    seedMap = std::move(src);
+    seedImage = std::move(dst);
     return true;
 }
 
@@ -191,23 +211,33 @@ bool FloorPatternLocalizer::recoverGlobal(const cv::Mat& gray,
     }
 
     std::vector<std::vector<cv::DMatch>> knn;
-    matcher_->knnMatch(descriptors_, desc, knn, 2);
+    // 从当前画面查询地图；反方向在低分辨率画面中容易把很多地图点挤到同一像素。
+    matcher_->knnMatch(desc, descriptors_, knn, 2);
 
     std::vector<cv::Point2f> mapPts, imgPts;
     mapPts.reserve(knn.size());
     imgPts.reserve(knn.size());
+    std::vector<cv::DMatch> matches;
     for (const auto& pair : knn) {
         if (pair.size() < 2) continue;
         const cv::DMatch& m = pair[0];
         const cv::DMatch& n = pair[1];
         if (m.distance >= cfg_.ratio * n.distance) continue;
-        const cv::Point2f mp = keypointMapPx_[m.queryIdx];
+        matches.push_back(m);
+    }
+    std::sort(matches.begin(), matches.end(),
+               [](const cv::DMatch& a, const cv::DMatch& b) { return a.distance < b.distance; });
+    std::vector<bool> usedMap(keypointMapPx_.size(), false);
+    for (const auto& m : matches) {
+        if (usedMap[m.trainIdx]) continue;
+        const cv::Point2f mp = keypointMapPx_[m.trainIdx];
         if (cfg_.searchRadiusM > 0.0 && prior != nullptr && prior->valid) {
             const cv::Point2d g = mapper_.mapPxToGround(mp.x, mp.y);
             if (std::hypot(g.x - prior->x, g.y - prior->y) > cfg_.searchRadiusM) continue;
         }
+        usedMap[m.trainIdx] = true;
         mapPts.push_back(mp);
-        imgPts.push_back(kp[m.trainIdx].pt);
+        imgPts.push_back(kp[m.queryIdx].pt);
     }
     out.goodMatches = static_cast<int>(mapPts.size());
     if (out.goodMatches < cfg_.minInliers) {
@@ -226,6 +256,7 @@ bool FloorPatternLocalizer::recoverGlobal(const cv::Mat& gray,
     for (size_t i = 0; i < all.size(); ++i) all[i] = i;
 
     LocalizationResult best;
+    std::vector<cv::Point2f> bestMap, bestImage;
     bool hasBest = false;
     const int tries = std::max(1, cfg_.maxHypotheses);
     for (int t = 0; t < tries; ++t) {
@@ -254,14 +285,17 @@ bool FloorPatternLocalizer::recoverGlobal(const cv::Mat& gray,
 
         // 在全集上验证并重估
         LocalizationResult cand;
+        std::vector<cv::Point2f> candidateMap, candidateImage;
         cand.goodMatches = out.goodMatches;
-        if (!refineWithInliers(mapPts, imgPts, cand)) continue;
+        if (!refineWithInliers(H, mapPts, imgPts, cand, candidateMap, candidateImage)) continue;
         if (prior != nullptr && prior->valid) {
             const double dYaw = std::abs(wrapPi(cand.pose.yaw - prior->yaw));
             if (dYaw > deg2rad(60.0)) cand.confidence *= 0.35;  // 镜像解降权而非直接丢弃
         }
         if (!hasBest || cand.confidence > best.confidence) {
             best = cand;
+            bestMap = std::move(candidateMap);
+            bestImage = std::move(candidateImage);
             hasBest = true;
         }
         if (best.confidence > 0.8) break;
@@ -274,7 +308,6 @@ bool FloorPatternLocalizer::recoverGlobal(const cv::Mat& gray,
                       "与地图不符时会出现）。检查 cameraHeightM 与 mm/px。",
                       out.goodMatches);
         }
-        seeded_ = false;
         return false;
     }
     out = best;
@@ -282,11 +315,15 @@ bool FloorPatternLocalizer::recoverGlobal(const cv::Mat& gray,
     out.backend = name();
     lastPose_ = out.pose;
     hasLastPose_ = true;
+    trackMapPx_ = std::move(bestMap);
+    trackImgPx_ = std::move(bestImage);
+    seeded_ = true;
     return true;
 }
 
 bool FloorPatternLocalizer::trackFrame(const cv::Mat& gray, LocalizationResult& out) {
-    if (!seeded_ || prevGray_.empty() || trackImgPx_.size() < 10) return false;
+    if (!seeded_ || prevGray_.empty() ||
+        trackImgPx_.size() < static_cast<size_t>(cfg_.minTrackPoints)) return false;
 
     const auto crit = cv::TermCriteria(cv::TermCriteria::COUNT + cv::TermCriteria::EPS, 30, 0.01);
     std::vector<cv::Point2f> next, back;
@@ -346,6 +383,7 @@ bool FloorPatternLocalizer::trackFrame(const cv::Mat& gray, LocalizationResult& 
     trackImgPx_ = keepDst;
 
     const Pose2D pose = pose2DFromCamera(camPose);
+    if (!pose.valid) { seeded_ = false; return false; }
     // 跟踪是相对的：单帧跳变过大说明点跟丢了，宁可丢弃交给全局重定位
     if (hasLastPose_) {
         const double jump = std::hypot(pose.x - lastPose_.x, pose.y - lastPose_.y);
@@ -360,7 +398,14 @@ bool FloorPatternLocalizer::trackFrame(const cv::Mat& gray, LocalizationResult& 
     out.pose = pose;
     out.inliers = static_cast<int>(inliers.size());
     out.goodMatches = static_cast<int>(src.size());
-    out.reprojRmsPx = 0.0;
+    std::vector<cv::Point2f> projections;
+    cv::perspectiveTransform(keepSrc, projections, H);
+    double squaredError = 0.0;
+    for (size_t i = 0; i < projections.size(); ++i) {
+        const double error = cv::norm(projections[i] - keepDst[i]);
+        squaredError += error * error;
+    }
+    out.reprojRmsPx = std::sqrt(squaredError / projections.size());
     out.tracked = true;
     out.backend = name();
     const double qPts = clamp01(static_cast<double>(out.inliers) / 40.0);
@@ -373,42 +418,45 @@ bool FloorPatternLocalizer::trackFrame(const cv::Mat& gray, LocalizationResult& 
 }
 
 bool FloorPatternLocalizer::process(const cv::Mat& gray, const Pose2D* prior,
-                                    LocalizationResult& out) {
+                                    LocalizationResult& out, int64_t stampNs) {
+    out = {};
     const cv::Mat g = toGray(gray);
     if (g.empty()) return false;
-
-    const int64_t now = cv::getTickCount();
-    const int64_t periodTicks =
-        static_cast<int64_t>(cfg_.periodMs * 0.001 * cv::getTickFrequency());
-    const bool globalDue =
-        forceGlobal_ || lastGlobalTick_ == 0 || periodTicks <= 0 ||
-        (now - lastGlobalTick_) >= periodTicks;
-
-    if (cfg_.tracking && seeded_) {
-        // 到点就先用全局重定位校准（消除跟踪漂移），失败再退回跟踪
-        if (globalDue && recoverGlobal(g, prior, out)) {
-            lastGlobalTick_ = now;
-            forceGlobal_ = false;
-            prevGray_ = g;
-            return true;
-        }
-        if (trackFrame(g, out)) {
-            prevGray_ = g;
-            return true;
-        }
-        forceGlobal_ = true;  // 跟踪断了：立刻做全局重定位
+    const int64_t now = stampNs >= 0 ? stampNs : processingTimeNs();
+    if (lastGlobalAttemptNs_ > now) reset();
+    if (!prevGray_.empty() && prevGray_.size() != g.size()) reset();
+    const bool globalDue = forceGlobal_ || lastGlobalAttemptNs_ < 0 || cfg_.periodMs == 0 ||
+        now - lastGlobalAttemptNs_ >= static_cast<int64_t>(cfg_.periodMs) * 1000000LL;
+    bool attempted = false;
+    const auto recover = [&]() {
+        attempted = true;
+        lastGlobalAttemptNs_ = now;
+        // 先验局部搜索失败必须退回全图，不能被过期先验永久困住。
+        const bool ok = recoverGlobal(g, prior, out) ||
+            (cfg_.searchRadiusM > 0.0 && prior && recoverGlobal(g, nullptr, out));
+        forceGlobal_ = false;
+        if (ok) lastGlobalSuccessNs_ = now;
+        return ok;
+    };
+    if (globalDue && recover()) {
+        prevGray_ = g.clone();
+        return true;
     }
-
-    if (!globalDue) {
-        prevGray_ = g;
-        return false;  // 节流中且没有可用跟踪
+    const bool trackFresh = lastGlobalSuccessNs_ >= 0 &&
+        now - lastGlobalSuccessNs_ <= static_cast<int64_t>(cfg_.maxTrackAgeMs) * 1000000LL;
+    if (cfg_.tracking && seeded_ && trackFresh && trackFrame(g, out)) {
+        prevGray_ = g.clone();
+        return true;
     }
-
-    const bool ok = recoverGlobal(g, prior, out);
-    forceGlobal_ = false;
-    if (ok) lastGlobalTick_ = now;
-    prevGray_ = g;
-    return ok;
+    seeded_ = false;
+    forceGlobal_ = true;
+    // 跟踪失效当帧就尝试重定位，不再因旧的 globalDue 值推迟到下一帧。
+    if (!attempted && recover()) {
+        prevGray_ = g.clone();
+        return true;
+    }
+    prevGray_ = g.clone();
+    return false;
 }
 
 // ---------------------------------------------------------------------------
@@ -449,18 +497,20 @@ bool ArucoLocalizer::configure(const VisionConfig& cfg, const CameraIntrinsics& 
     const auto dict = cv::aruco::getPredefinedDictionary(dictionaryFromName(cfg_.dictionary));
     detector_ = cv::makePtr<cv::aruco::ArucoDetector>(dict, cv::aruco::DetectorParameters());
     configured_ = true;
+    reset();
     VLOG_INFO(kTag, "aruco backend ready, %zu tags", tags_.size());
     return true;
 }
 
-bool ArucoLocalizer::process(const cv::Mat& gray, const Pose2D*, LocalizationResult& out) {
+bool ArucoLocalizer::process(const cv::Mat& gray, const Pose2D*, LocalizationResult& out,
+                             int64_t stampNs) {
+    out = {};
     if (!configured_ || tags_.empty()) return false;
 
-    const int64_t now = cv::getTickCount();
-    const int64_t periodTicks =
-        static_cast<int64_t>(periodMs_ * 0.001 * cv::getTickFrequency());
-    if (lastRunTick_ != 0 && periodTicks > 0 && (now - lastRunTick_) < periodTicks) return false;
-    lastRunTick_ = now;
+    const int64_t now = stampNs >= 0 ? stampNs : processingTimeNs();
+    if (lastRunNs_ >= 0 && now >= lastRunNs_ && periodMs_ > 0 &&
+        now - lastRunNs_ < static_cast<int64_t>(periodMs_) * 1000000LL) return false;
+    lastRunNs_ = now;
 
     const cv::Mat g = toGray(gray);
 
@@ -527,6 +577,7 @@ bool ArucoLocalizer::process(const cv::Mat& gray, const Pose2D*, LocalizationRes
 
     out.camera = camPose;
     out.pose = pose2DFromCamera(camPose);
+    if (!out.pose.valid) return false;
     out.inliers = static_cast<int>(objPts.size() / 4);
     out.goodMatches = out.inliers;
     out.reprojRmsPx = rms;

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <cstdio>
 #include <string>
 #include <vector>
 
@@ -27,6 +28,7 @@ public:
 class FileSink final : public IResultSink {
 public:
     explicit FileSink(std::string path) : path_(std::move(path)) {}
+    ~FileSink() override;
     bool open(std::string& err) override;
     void publish(const std::string& jsonLine) override;
     std::string describe() const override { return "file:" + path_; }

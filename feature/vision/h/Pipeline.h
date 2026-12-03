@@ -22,7 +22,7 @@ struct TrackedObject {
     double confidence = 0.0;
     int hits = 0;
     int misses = 0;
-    double lastSeenNs = 0.0;
+    int64_t lastSeenNs = 0;
 };
 
 class ObjectLedger {
@@ -44,6 +44,7 @@ private:
 };
 
 struct PipelineOutput {
+    cv::Mat image;  ///< 实际处理的去畸变图像，标注框使用此像素坐标系
     bool hasPose = false;
     LocalizationResult pose;
     std::vector<TargetDetection> detections;
@@ -72,10 +73,15 @@ private:
     std::string localizerName_;
     std::string detectorName_;
 
-    int64_t lastDetectNs_ = 0;
+    int64_t lastDetectNs_ = -1;
+    int64_t lastFrameNs_ = -1;
     Pose2D lastPose_;
+    CameraIntrinsics processingIntrinsics_;
+    bool rectify_ = false;
+    cv::Mat undistortMap1_, undistortMap2_;
 
     void publishPose(const Frame& frame, const LocalizationResult& res, double latencyMs);
+    void publishInvalidPose(const Frame& frame);
     void publishDetection(const Frame& frame, const TargetDetection& det, const Pose2D* pose);
     void publishObject(const Frame& frame, const TrackedObject& obj);
 };

@@ -30,7 +30,8 @@ public:
     virtual ~ILocalizer() = default;
     virtual bool configure(const VisionConfig& cfg, const CameraIntrinsics& cam, std::string& err) = 0;
     /// prior 为里程计/上一帧给出的粗略位姿，可为 nullptr。
-    virtual bool process(const cv::Mat& gray, const Pose2D* prior, LocalizationResult& out) = 0;
+    virtual bool process(const cv::Mat& gray, const Pose2D* prior, LocalizationResult& out,
+                         int64_t stampNs = -1) = 0;
     virtual std::string name() const = 0;
     virtual void reset() {}
 };
@@ -40,16 +41,18 @@ public:
 class FloorPatternLocalizer final : public ILocalizer {
 public:
     bool configure(const VisionConfig& cfg, const CameraIntrinsics& cam, std::string& err) override;
-    bool process(const cv::Mat& gray, const Pose2D* prior, LocalizationResult& out) override;
+    bool process(const cv::Mat& gray, const Pose2D* prior, LocalizationResult& out,
+                 int64_t stampNs = -1) override;
     std::string name() const override { return "floor_pattern"; }
     void reset() override;
 
 private:
     bool recoverGlobal(const cv::Mat& gray, const Pose2D* prior, LocalizationResult& out);
     bool trackFrame(const cv::Mat& gray, LocalizationResult& out);
-    bool refineWithInliers(const std::vector<cv::Point2f>& mapPts,
+    bool refineWithInliers(const cv::Mat& hypothesis, const std::vector<cv::Point2f>& mapPts,
                            const std::vector<cv::Point2f>& imgPts,
-                           LocalizationResult& out);
+                           LocalizationResult& out, std::vector<cv::Point2f>& seedMap,
+                           std::vector<cv::Point2f>& seedImage);
     bool acceptPose(const CameraPose& pose, double* heightErrorOut) const;
 
     LocalizerConfig cfg_;
@@ -63,7 +66,8 @@ private:
     cv::Ptr<cv::FlannBasedMatcher> matcher_;
 
     int diagCounter_ = 0;
-    int64_t lastGlobalTick_ = 0;
+    int64_t lastGlobalAttemptNs_ = -1;
+    int64_t lastGlobalSuccessNs_ = -1;
     bool forceGlobal_ = false;
     Pose2D lastPose_;
     bool hasLastPose_ = false;
@@ -77,8 +81,10 @@ private:
 class ArucoLocalizer final : public ILocalizer {
 public:
     bool configure(const VisionConfig& cfg, const CameraIntrinsics& cam, std::string& err) override;
-    bool process(const cv::Mat& gray, const Pose2D* prior, LocalizationResult& out) override;
+    bool process(const cv::Mat& gray, const Pose2D* prior, LocalizationResult& out,
+                 int64_t stampNs = -1) override;
     std::string name() const override { return "aruco"; }
+    void reset() override { lastRunNs_ = -1; }
 
 private:
     struct TagPose {
@@ -90,7 +96,7 @@ private:
     CameraIntrinsics cam_;
     std::vector<TagPose> tags_;
     cv::Ptr<cv::aruco::ArucoDetector> detector_;
-    int64_t lastRunTick_ = 0;
+    int64_t lastRunNs_ = -1;
     int periodMs_ = 0;
     bool configured_ = false;
 };

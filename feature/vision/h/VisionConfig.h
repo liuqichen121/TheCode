@@ -26,7 +26,7 @@ struct CameraConfig {
     CameraIntrinsics intrinsics;
     bool useFile = false;
     std::string file;
-    double hfovDeg = 100.0;  ///< 仅当 fx<=0 时用于估算内参
+    double hfovDeg = 100.0;  ///< 未提供标定内参时估算焦距
 };
 
 /// 定位模块配置。
@@ -47,6 +47,7 @@ struct LocalizerConfig {
     int minTrackPoints = 12;
     int reseedPoints = 40;
     int periodMs = 200;                     ///< 全局重定位节流（光流跟踪不受限）
+    int maxTrackAgeMs = 1000;               ///< 超过此时长未全局校准则停止跟踪输出
 };
 
 /// ArUco 备用后端配置：场地平面标签。
@@ -92,6 +93,25 @@ struct RuntimeConfig {
     int verbose = 1;    ///< 0 静默, 1 常规, 2 调试
     std::string dumpDir;
     std::string source;  ///< 覆盖相机配置：索引/路径/synthetic
+    int dumpEveryN = 10;  ///< 标注图片保存间隔
+};
+
+/// 简易图像仿真参数；地图与场地尺寸仍由 localizer 配置管理。
+struct SyntheticConfig {
+    int seed = 7;
+    int mapWidthPx = 1600;  ///< 高度按场地宽高比推导
+    int occluders = 1;
+    double blurSigma = 1.0;
+    double noiseSigma = 2.0;
+    double lightGradient = 0.3;
+    double pitchDeg = 35.0;  ///< 相机向下俯视角；(0,90)，不支持垂直向下定义航向
+    double speedMps = 0.2;
+    double routeMarginM = 0.4;  ///< 闭合矩形路线距场地边界的距离
+    bool targetEnabled = true;
+    cv::Point2d targetGround{1.2, 1.4};
+    double targetRadiusM = 0.04;
+    double targetCenterHeightM = 0.06;
+    cv::Scalar targetBgr{40, 60, 200};
 };
 
 struct VisionConfig {
@@ -102,13 +122,17 @@ struct VisionConfig {
     LedgerConfig ledger;
     PublisherConfig publisher;
     RuntimeConfig runtime;
+    SyntheticConfig synthetic;
 };
 
-/// 读取 JSON 配置；文件不存在时返回默认配置并设置 warning。
+/// 读取 JSON；缺失标定参数时设置 warning，文件或字段类型错误时抛出异常。
 VisionConfig loadVisionConfig(const std::string& path, std::string& warning);
 VisionConfig defaultVisionConfig();
 
 /// 由分辨率和水平视场角估算内参（标定值缺失时的兜底）。
 CameraIntrinsics estimateIntrinsics(int width, int height, double hfovDeg);
+
+/// 检查数值范围与后端名称。错误配置不得静默进入实时流水线。
+bool validateVisionConfig(const VisionConfig& cfg, std::string& err);
 
 }  // namespace vision

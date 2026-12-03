@@ -43,27 +43,22 @@ public:
                           map.cols, map.rows);
             }
         }
+        if (!built_) size_ = {};
     }
 
     bool read(Frame& frame) override {
-        if (!built_ && !scene_.build(7, cv::Size(1600, 1200))) return false;
-        built_ = true;
-        const Pose2D pose = scriptedPose(index_, 0.05, 1.0);
-        SyntheticOptions opt;
-        opt.seed = index_;
-        opt.occluders = 1;
-        opt.targetGround = {1.2, 1.4};
-        opt.cameraHeightM = cfg_.localizer.cameraHeightM;
-        opt.fieldWidthM = cfg_.localizer.fieldWidthM;
-        opt.fieldHeightM = cfg_.localizer.fieldHeightM;
+        if (!built_) return false;
+        const double elapsed = static_cast<double>(index_) / cfg_.camera.fps;
+        const Pose2D pose = scriptedPose(elapsed, cfg_.synthetic,
+                                         cfg_.localizer.fieldWidthM, cfg_.localizer.fieldHeightM);
+        const SyntheticOptions opt = syntheticOptions(cfg_, index_);
         cv::Mat bgr, gray;
         if (!scene_.render(pose, cfg_.camera.intrinsics, size_, opt, bgr, gray)) return false;
         frame.bgr = bgr;
         frame.index = index_++;
         // 合成源不与真实时间赛跑：按标称帧率给时间戳，行为与真实相机一致
         const double fps = cfg_.camera.fps > 0 ? cfg_.camera.fps : 30.0;
-        frame.stampNs = static_cast<int64_t>(index_ - 1) *
-                        static_cast<int64_t>(1e9 / fps);
+        frame.stampNs = static_cast<int64_t>((index_ - 1) * 1e9 / fps);
         frame.groundTruth = pose;
         return true;
     }
@@ -81,7 +76,8 @@ private:
 
 }  // namespace
 
-VideoFrameSource::VideoFrameSource(const std::string& target) : target_(target) {
+VideoFrameSource::VideoFrameSource(const std::string& target, const CameraConfig& camera)
+    : target_(target) {
     const bool numeric = isIntegerString(target);
     live_ = numeric;
     if (numeric) {
@@ -90,6 +86,11 @@ VideoFrameSource::VideoFrameSource(const std::string& target) : target_(target) 
         cap_.open(target);
     }
     if (cap_.isOpened()) {
+        if (live_) {
+            cap_.set(cv::CAP_PROP_FRAME_WIDTH, camera.width);
+            cap_.set(cv::CAP_PROP_FRAME_HEIGHT, camera.height);
+            cap_.set(cv::CAP_PROP_FPS, camera.fps);
+        }
         fps_ = cap_.get(cv::CAP_PROP_FPS);
         if (fps_ <= 1.0) fps_ = 30.0;
         size_ = cv::Size(static_cast<int>(cap_.get(cv::CAP_PROP_FRAME_WIDTH)),
@@ -125,9 +126,18 @@ std::unique_ptr<FrameSource> FrameSource::create(const VisionConfig& cfg, std::s
         }
     }
     if (source == "synthetic") {
-        return std::make_unique<SyntheticFrameSource>(cfg);
+        if (cv::norm(cfg.camera.intrinsics.dist) > 0.0) {
+            err = "合成源仅支持理想针孔模型；请将 camera.dist 设为 0，真实畸变使用实拍数据验证";
+            return nullptr;
+        }
+        auto synthetic = std::make_unique<SyntheticFrameSource>(cfg);
+        if (synthetic->size().empty()) {
+            err = "合成源地图无法读取；请检查 --map 或 localizer.mapImage";
+            return nullptr;
+        }
+        return synthetic;
     }
-    auto video = std::make_unique<VideoFrameSource>(source);
+    auto video = std::make_unique<VideoFrameSource>(source, cfg.camera);
     if (video->size().width <= 0) {
         err = "视频源不可用: " + source;
         return nullptr;

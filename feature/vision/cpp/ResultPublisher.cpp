@@ -22,7 +22,12 @@ void StdoutSink::publish(const std::string& jsonLine) {
     std::fflush(stdout);
 }
 
+FileSink::~FileSink() {
+    if (fp_) std::fclose(fp_);
+}
+
 bool FileSink::open(std::string& err) {
+    if (fp_) return true;
     fp_ = std::fopen(path_.c_str(), "a");
     if (fp_ == nullptr) {
         err = "无法写入结果文件: " + path_;

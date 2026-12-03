@@ -10,6 +10,8 @@
 #include <cstring>
 #include <string>
 #include <vector>
+#include <stdexcept>
+#include <charconv>
 
 #include "FrameSource.h"
 #include "Log.h"
@@ -36,6 +38,26 @@ struct Options {
     int selftestFrames = 40;
     bool help = false;
 };
+
+// 临时地图属于一次进程，避免并行自测相互覆盖，退出时自动清理。
+struct TemporaryMap {
+    std::string path;
+    ~TemporaryMap() {
+        if (!path.empty()) {
+            std::error_code ignored;
+            std::filesystem::remove(path, ignored);
+        }
+    }
+};
+
+int integerArgument(const char* text) {
+    const std::string value(text);
+    int result = 0;
+    const auto parsed = std::from_chars(value.data(), value.data() + value.size(), result);
+    if (parsed.ec != std::errc{} || parsed.ptr != value.data() + value.size() || result < 0)
+        throw std::invalid_argument("需要非负整数参数，实际为：" + value);
+    return result;
+}
 
 void printUsage() {
     std::printf(
@@ -78,16 +100,17 @@ bool parseArgs(int argc, char** argv, Options& opt) {
         } else if (a == "--detector") {
             if (auto v = need("--detector")) opt.detector = v; else return false;
         } else if (a == "--max-frames") {
-            if (auto v = need("--max-frames")) opt.maxFrames = std::atoi(v); else return false;
+            if (auto v = need("--max-frames")) opt.maxFrames = integerArgument(v); else return false;
         } else if (a == "--dump") {
             if (auto v = need("--dump")) opt.dumpDir = v; else return false;
         } else if (a == "--record") {
             if (auto v = need("--record")) opt.recordFile = v; else return false;
         } else if (a == "--verbose") {
-            if (auto v = need("--verbose")) opt.verbose = std::atoi(v); else return false;
+            if (auto v = need("--verbose")) opt.verbose = integerArgument(v); else return false;
         } else if (a == "--selftest") {
             opt.selftest = true;
-            if (i + 1 < argc && argv[i + 1][0] != '-') opt.selftestFrames = std::atoi(argv[++i]);
+            if (i + 1 < argc && argv[i + 1][0] != '-')
+                opt.selftestFrames = integerArgument(argv[++i]);
         } else {
             VLOG_ERROR(kTag, "未知参数: %s", a.c_str());
             return false;
@@ -114,6 +137,7 @@ int runSelftest(const vision::VisionConfig& baseCfg, int frames) {
     cfg.localizer.maxHypotheses = 6;
     cfg.publisher.toStdout = false;  // 自测不刷屏
     cfg.ledger.enabled = true;
+    cfg.synthetic = SyntheticConfig{};  // 自测使用固定基线，不受演示参数影响。
 
     // 合成地图
     SyntheticScene scene;
@@ -122,7 +146,8 @@ int runSelftest(const vision::VisionConfig& baseCfg, int frames) {
         VLOG_ERROR(kTag, "合成地图失败");
         return 1;
     }
-    const std::string mapPath = "/tmp/vision_selftest_map.png";
+    TemporaryMap temporary{cv::tempfile(".png")};
+    const std::string& mapPath = temporary.path;
     if (!cv::imwrite(mapPath, scene.texture())) {
         VLOG_ERROR(kTag, "写临时地图失败: %s", mapPath.c_str());
         return 1;
@@ -147,15 +172,12 @@ int runSelftest(const vision::VisionConfig& baseCfg, int frames) {
     double worstPos = 0.0;
 
     for (int i = 0; i < frames; ++i) {
-        const Pose2D gt = scriptedPose(i, 0.02, 1.0);
-        SyntheticOptions opt;
-        opt.seed = i;
-        opt.occluders = 1;
+        // 自测固定可见目标的一小段路径；增加采样帧数不会把目标移出视野。
+        // 完整路线与失效恢复由独立回归测试及 --source synthetic 演示检查。
+        const double progress = static_cast<double>(i) / std::max(1, frames - 1);
+        const Pose2D gt{0.4, 0.4 + 0.2 * progress, deg2rad(90.0), true};
+        SyntheticOptions opt = syntheticOptions(cfg, i);
         opt.targetGround = targetPos;
-        opt.cameraHeightM = cfg.localizer.cameraHeightM;
-        opt.fieldWidthM = cfg.localizer.fieldWidthM;
-        opt.fieldHeightM = cfg.localizer.fieldHeightM;
-        opt.targetBgr = cv::Scalar(40, 60, 200);
 
         Frame frame;
         cv::Mat sceneImg, grayImg;
@@ -194,14 +216,15 @@ int runSelftest(const vision::VisionConfig& baseCfg, int frames) {
                 locOk, n, 100.0 * locOk / n, median(posErr), median(yawErr), worstPos);
     std::printf("识别命中  : %d/%d (%.0f%%)\n", detOk, n, 100.0 * detOk / static_cast<double>(detTotal));
 
-    const bool pass = locOk >= static_cast<int>(0.8 * n) && detOk >= static_cast<int>(0.8 * n);
+    const int required = static_cast<int>(std::ceil(0.8 * n));
+    const bool pass = locOk >= required && detOk >= required;
     std::printf("%s\n", pass ? "SELFTEST PASS" : "SELFTEST FAIL");
     return pass ? 0 : 1;
 }
 
 }  // namespace
 
-int main(int argc, char** argv) {
+int runMain(int argc, char** argv) {
     using namespace vision;
 
     Options opt;
@@ -228,6 +251,12 @@ int main(int argc, char** argv) {
     if (opt.verbose >= 0) cfg.runtime.verbose = opt.verbose;
     Log::setLevel(cfg.runtime.verbose);
 
+    std::string validationError;
+    if (!validateVisionConfig(cfg, validationError)) {
+        VLOG_ERROR(kTag, "配置错误：%s", validationError.c_str());
+        return 2;
+    }
+
     if (opt.selftest) return runSelftest(cfg, std::max(1, opt.selftestFrames));
 
     // 结果发放（端口未定，默认 stdout）
@@ -244,14 +273,35 @@ int main(int argc, char** argv) {
     }
     VLOG_INFO(kTag, "结果接收端: %s", sink->describe().c_str());
 
-    // 合成源没有实拍地图：自动生成一张，保证链路可跑
+    TemporaryMap temporary;
+    if (!opt.map.empty() && !std::filesystem::exists(opt.map)) {
+        VLOG_ERROR(kTag, "指定的地图不存在：%s", opt.map.c_str());
+        return 2;
+    }
+    // 所有帧共用一张地图；地图的宽高比与配置的场地一致。
     if (cfg.runtime.source == "synthetic" &&
         (cfg.localizer.mapImage.empty() ||
          !std::filesystem::exists(cfg.localizer.mapImage))) {
-        const std::string autoMap = "/tmp/vision_synthetic_map.png";
-        if (writeSyntheticMap(autoMap)) {
+        const std::string autoMap = cv::tempfile(".png");
+        temporary.path = autoMap;
+        const cv::Size mapSize(cfg.synthetic.mapWidthPx,
+            static_cast<int>(std::lround(cfg.synthetic.mapWidthPx *
+                cfg.localizer.fieldHeightM / cfg.localizer.fieldWidthM)));
+        if (writeSyntheticMap(autoMap, cfg.synthetic.seed, mapSize)) {
             cfg.localizer.mapImage = autoMap;
             VLOG_INFO(kTag, "合成源：已生成临时地图 %s", autoMap.c_str());
+        } else {
+            VLOG_ERROR(kTag, "合成地图生成失败");
+            return 1;
+        }
+    }
+
+    if (cfg.runtime.source == "synthetic" && !cfg.runtime.dumpDir.empty()) {
+        std::filesystem::create_directories(cfg.runtime.dumpDir);
+        const auto map = cv::imread(cfg.localizer.mapImage);
+        if (map.empty() || !cv::imwrite(cfg.runtime.dumpDir + "/map.png", map)) {
+            VLOG_ERROR(kTag, "保存合成地图预览失败");
+            return 1;
         }
     }
 
@@ -280,8 +330,8 @@ int main(int argc, char** argv) {
         pipeline.processFrame(frame, out);
         if (out.hasPose) ++posed;
 
-        if (!cfg.runtime.dumpDir.empty() && frame.index % 10 == 0) {
-            cv::Mat vis = frame.bgr.clone();
+        if (!cfg.runtime.dumpDir.empty() && frame.index % cfg.runtime.dumpEveryN == 0) {
+            cv::Mat vis = out.image.empty() ? frame.bgr.clone() : out.image.clone();
             for (const auto& d : out.detections) {
                 cv::rectangle(vis, d.box, cv::Scalar(0, 255, 0), 2);
                 char buf[96];
@@ -316,4 +366,13 @@ int main(int argc, char** argv) {
     VLOG_INFO(kTag, "结束：处理 %d 帧，定位成功 %d 帧 (%.0f%%)", processed, posed,
               processed > 0 ? 100.0 * posed / processed : 0.0);
     return 0;
+}
+
+int main(int argc, char** argv) {
+    try {
+        return runMain(argc, argv);
+    } catch (const std::exception& error) {
+        VLOG_ERROR("main", "%s", error.what());
+        return 1;
+    }
 }

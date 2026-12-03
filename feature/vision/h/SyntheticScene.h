@@ -17,7 +17,7 @@ struct SyntheticOptions {
     double noiseSigma = 2.0;
     double lightGradient = 0.3;
     double cameraHeightM = 0.5;
-    double pitchDeg = -1.0;  ///< <=0 表示按相机高度自适应（光轴落在前方 1.2 m）
+    double pitchDeg = 35.0;
     double fieldWidthM = 3.2;
     double fieldHeightM = 2.4;
     /// 目标（玩偶）在场地中的位置；x<0 表示不画
@@ -52,7 +52,11 @@ private:
 bool writeSyntheticMap(const std::string& path, int seed = 7,
                        cv::Size mapSize = cv::Size(1600, 1200));
 
-/// 一段脚本化的运动（弓字形巡视），供演示/自测使用。
-Pose2D scriptedPose(int frame, double stepM, double speedFrame);
+/// 将 JSON 场景配置转换成逐帧渲染参数，供演示和测试共用。
+SyntheticOptions syntheticOptions(const VisionConfig& cfg, int frame);
+
+/// 按秒推进、始终位于场内的闭合矩形路线；不模拟车辆转弯动力学。
+Pose2D scriptedPose(double elapsedSeconds, const SyntheticConfig& cfg,
+                    double fieldWidthM, double fieldHeightM);
 
 }  // namespace vision

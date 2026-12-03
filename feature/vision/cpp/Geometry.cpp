@@ -48,7 +48,9 @@ cv::Matx33d orthonormalize(const cv::Matx33d& R) {
             Vt(r, c) = svd.vt.at<double>(r, c);
         }
     }
-    return U * Vt;
+    cv::Matx33d correction = cv::Matx33d::eye();
+    correction(2, 2) = cv::determinant(U * Vt) < 0.0 ? -1.0 : 1.0;
+    return U * correction * Vt;
 }
 
 cv::Matx33d invert33(const cv::Matx33d& m) {
@@ -62,6 +64,7 @@ bool poseFromPlaneHomography(const cv::Matx33d& H_mapPxToImage,
                              const GroundMapper& mapper,
                              CameraPose& poseOut) {
     poseOut.valid = false;
+    if (!(cam.fx > 0.0 && cam.fy > 0.0 && mapper.metersPerPixel > 0.0)) return false;
 
     // A = K^-1 * H * T_map^-1 ；列为 [r1 r2 t] 的尺度化版本
     const cv::Matx33d A = invert33(cam.K()) * H_mapPxToImage * invert33(mapper.planeMatrix());
@@ -89,15 +92,8 @@ bool poseFromPlaneHomography(const cv::Matx33d& H_mapPxToImage,
     }
     R = orthonormalize(R);
 
-    if (cv::determinant(R) < 0.0) {
-        for (int i = 0; i < 3; ++i) {
-            R(i, 0) = -R(i, 0);
-            R(i, 1) = -R(i, 1);
-        }
-        t = -t;
-    }
-
-    // 地面必须位于相机前方（相机高 z>0）
+    // H 与 -H 表示同一个投影；先按相机位于地面上方消除符号。
+    // 可见点的正深度由定位器检查，不能由相机高度单独保证。
     cv::Vec3d C = -(R.t() * t);
     if (C[2] <= 0.0) {
         for (int i = 0; i < 3; ++i) {
@@ -119,10 +115,13 @@ Pose2D pose2DFromCamera(const CameraPose& cam) {
     Pose2D out;
     if (!cam.valid) return out;
     const cv::Vec3d C = cameraCenter(cam);
-    // 光轴 (0,0,1) 在世界系的方向 = R^T * e_z = R 的第 3 列
+    // R 是世界到相机变换；世界系光轴是 R^T * e_z，即 R 的第三行。
+    const cv::Vec3d forward(cam.R(2, 0), cam.R(2, 1), cam.R(2, 2));
+    if (!cv::checkRange(cv::Mat(C)) || std::hypot(forward[0], forward[1]) < 1e-8)
+        return out;
     out.x = C[0];
     out.y = C[1];
-    out.yaw = wrapPi(std::atan2(cam.R(1, 2), cam.R(0, 2)));
+    out.yaw = wrapPi(std::atan2(forward[1], forward[0]));
     out.valid = true;
     return out;
 }
@@ -134,10 +133,16 @@ bool backProjectToPlane(const cv::Point2d& uv,
                         const CameraIntrinsics& camIntr,
                         double planeZ,
                         cv::Point2d& groundOut) {
-    if (!cam.valid) return false;
+    if (!cam.valid || !(camIntr.fx > 0.0 && camIntr.fy > 0.0) ||
+        !std::isfinite(uv.x) || !std::isfinite(uv.y) || !std::isfinite(planeZ)) return false;
 
-    cv::Matx33d Kinv = camIntr.K().inv();
-    cv::Vec3d dCam = Kinv * cv::Vec3d(uv.x, uv.y, 1.0);
+    cv::Vec3d dCam((uv.x - camIntr.cx) / camIntr.fx, (uv.y - camIntr.cy) / camIntr.fy, 1.0);
+    if (cv::norm(camIntr.dist) > 0.0) {
+        std::vector<cv::Point2d> normalized;
+        cv::undistortPoints(std::vector<cv::Point2d>{uv}, normalized, camIntr.K(),
+                            camIntr.distCoeffs());
+        dCam = {normalized[0].x, normalized[0].y, 1.0};
+    }
     cv::Vec3d dWorld = cam.R.t() * dCam;  // 世界系方向（未归一化）
 
     const cv::Vec3d C = cameraCenter(cam);
@@ -146,6 +151,7 @@ bool backProjectToPlane(const cv::Point2d& uv,
     if (lambda <= 0.0) return false;
 
     const cv::Vec3d P = C + dWorld * lambda;
+    if (!cv::checkRange(cv::Mat(P))) return false;
     groundOut = {P[0], P[1]};
     return true;
 }

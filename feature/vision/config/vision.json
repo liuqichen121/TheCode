@@ -27,7 +27,8 @@
     "tracking": true,
     "minTrackPoints": 12,
     "reseedPoints": 40,
-    "periodMs": 200
+    "periodMs": 200,
+    "maxTrackAgeMs": 1000
   },
 
   "aruco": {
@@ -66,6 +67,25 @@
     "maxFrames": 0,
     "verbose": 1,
     "dumpDir": "",
-    "source": ""
+    "source": "",
+    "dumpEveryN": 10
+  },
+
+  "synthetic": {
+    "seed": 7,
+    "mapWidthPx": 1600,
+    "occluders": 1,
+    "blurSigma": 1.0,
+    "noiseSigma": 2.0,
+    "lightGradient": 0.3,
+    "pitchDeg": 35.0,
+    "speedMps": 0.2,
+    "routeMarginM": 0.4,
+    "targetEnabled": true,
+    "targetX": 1.2,
+    "targetY": 1.4,
+    "targetRadiusM": 0.04,
+    "targetCenterHeightM": 0.06,
+    "targetBgr": [40, 60, 200]
   }
 }
