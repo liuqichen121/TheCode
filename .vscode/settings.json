@@ -9,9 +9,11 @@
         "set": "cpp",
         "iostream": "cpp"
     },
-    "cmake.sourceDirectory": "/home/liuqichen121/code/HelloWorld",
+    "cmake.sourceDirectory": "${workspaceFolder}/feature/vision",
+    "cmake.buildDirectory": "${workspaceFolder}/feature/vision/build",
+    "clangd.path": "/usr/bin/clangd",
+    "clangd.arguments": ["--background-index", "--completion-style=detailed", "--header-insertion=never"],
     "cmake.ignoreCMakeListsMissing": true,
-    "C_Cpp.autocompleteAddParentheses": true,
 
     // Python: 使用 py/.venv 虚拟环境，cv2 的类型提示(.pyi)才能被 Pylance 识别
     "python.defaultInterpreterPath": "${workspaceFolder}/py/.venv/bin/python",

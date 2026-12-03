@@ -6,6 +6,42 @@
 
     "tasks": [
         {
+            "label": "vision: configure",
+            "type": "process",
+            "command": "cmake",
+            "args": ["-S", "${workspaceFolder}/feature/vision", "-B", "${workspaceFolder}/feature/vision/build", "-DCMAKE_BUILD_TYPE=RelWithDebInfo", "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"],
+            "options": {"cwd": "${workspaceFolder}"},
+            "problemMatcher": []
+        },
+        {
+            "label": "vision: build",
+            "type": "process",
+            "command": "cmake",
+            "args": ["--build", "${workspaceFolder}/feature/vision/build", "--parallel", "4"],
+            "options": {"cwd": "${workspaceFolder}"},
+            "dependsOn": "vision: configure",
+            "group": {"kind": "build", "isDefault": true},
+            "problemMatcher": ["$gcc"]
+        },
+        {
+            "label": "vision: selftest",
+            "type": "process",
+            "command": "ctest",
+            "args": ["--test-dir", "${workspaceFolder}/feature/vision/build", "--output-on-failure"],
+            "options": {"cwd": "${workspaceFolder}/feature/vision"},
+            "dependsOn": "vision: build",
+            "problemMatcher": []
+        },
+        {
+            "label": "vision: demo",
+            "type": "process",
+            "command": "${workspaceFolder}/feature/vision/build/vision_node",
+            "args": ["--config", "config/vision.json", "--source", "synthetic", "--max-frames", "30", "--record", "build/demo.jsonl", "--dump", "build/demo_frames"],
+            "options": {"cwd": "${workspaceFolder}/feature/vision"},
+            "dependsOn": "vision: build",
+            "problemMatcher": []
+        },
+        {
             "label": "cmake",
             "type": "shell",
             "command": "cmake",

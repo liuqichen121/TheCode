@@ -1,5 +1,5 @@
 CompileFlags:
-  CompilationDatabase: c++/build-clangd
+  CompilationDatabase: Ancestors
   Add:
     - -std=c++20
     - -isystem

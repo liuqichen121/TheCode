@@ -1,0 +1,69 @@
+{
+  "camera": {
+    "index": 0,
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "hfovDeg": 100.0,
+    "useFile": false,
+    "file": ""
+  },
+
+  "localizer": {
+    "backend": "floor_pattern",
+    "mapImage": "config/map.png",
+    "fieldWidthM": 3.2,
+    "fieldHeightM": 2.4,
+    "cameraHeightM": 0.5,
+    "heightToleranceM": 0.14,
+    "searchRadiusM": -1.0,
+    "siftFeatures": 6000,
+    "ratio": 0.8,
+    "ransacPx": 3.0,
+    "minInliers": 15,
+    "maxHypotheses": 6,
+    "tracking": true,
+    "minTrackPoints": 12,
+    "reseedPoints": 40,
+    "periodMs": 200
+  },
+
+  "aruco": {
+    "dictionary": "DICT_4X4_50",
+    "tagSizeM": 0.2,
+    "layout": []
+  },
+
+  "detector": {
+    "backend": "color",
+    "periodMs": 100,
+    "label": "doll",
+    "minAreaPx": 300.0,
+    "maxAreaPx": 200000.0,
+    "hsv": [0, 20, 90, 60, 160, 180, 90, 60],
+    "templateImage": "config/template.png",
+    "templateMinInliers": 12
+  },
+
+  "ledger": {
+    "enabled": true,
+    "mergeRadiusM": 0.10,
+    "minVotes": 2,
+    "targetHeightM": 0.06,
+    "maxMissFrames": 30
+  },
+
+  "publisher": {
+    "stdout": true,
+    "file": "",
+    "udpHost": "127.0.0.1",
+    "udpPort": 0
+  },
+
+  "runtime": {
+    "maxFrames": 0,
+    "verbose": 1,
+    "dumpDir": "",
+    "source": ""
+  }
+}
