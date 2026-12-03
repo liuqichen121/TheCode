@@ -1,3 +1,15 @@
+/**
+ * 目标检测统一接口与二维检测结果声明。
+ * 【职责与使用流程】
+ *   1. configure 接收 detector 配置；detect 接收 BGR 图像，输出框、中心、标签和质量分。
+ *   2. 颜色后端基于 HSV 分割与轮廓筛选；模板后端缓存 SIFT 并以单应定位单个模板实例。
+ *   3. NullDetector 为空实现，便于关闭识别；makeDetector 按 backend 创建实例。
+ *   4. 检测周期由 Pipeline 控制；true+空列表是正常未检出，不表示发现目标。
+ *   5. 像素坐标属于传入图像，反投影和多帧融合由 Pipeline/ObjectLedger 完成。
+ * 【接口与实现】
+ *   本文件声明共享类型和接口；具体算法见同名 cpp（Log 为头文件内实现）。
+ */
+
 #pragma once
 
 #include <opencv2/core.hpp>
@@ -12,11 +24,11 @@
 namespace vision {
 
 struct TargetDetection {
-    cv::Rect2f box;
-    cv::Point2f center;
-    float confidence = 0.0f;
-    std::string label;
-    int inliers = 0;
+    cv::Rect2f box;             ///< 输入图像上的轴对齐矩形（像素）
+    cv::Point2f center;         ///< 矩形中心，用于后续固定高度平面反投影
+    float confidence = 0.0f;    ///< 启发式质量分，并非类别概率
+    std::string label;          ///< 从配置复制的统一标签
+    int inliers = 0;            ///< 模板后端的几何一致点数；颜色后端不填
 };
 
 /// 目标识别模块接口。
@@ -24,6 +36,7 @@ class ITargetDetector {
 public:
     virtual ~ITargetDetector() = default;
     virtual bool configure(const VisionConfig& cfg, std::string& err) = 0;
+    /// 每次清空 out；true 表示调用完成，可以没有目标；返回坐标对应传入图像。
     virtual bool detect(const cv::Mat& bgr, std::vector<TargetDetection>& out) = 0;
     virtual std::string name() const = 0;
 };

@@ -1,3 +1,15 @@
+/**
+ * 定位后端接口、结果和跨帧状态声明。
+ * 【职责与使用流程】
+ *   1. configure 输入 VisionConfig 与处理图像对应的内参；process 输入灰度图、可空 prior 和时间戳。
+ *   2. FloorPatternLocalizer 缓存地图特征，用全局 SIFT 匹配校准，再以 LK 跟踪短时传播对应关系。
+ *   3. ArucoLocalizer 使用已知标签布局进行 PnP；reset 清理时间及跟踪状态，保留已配置资源。
+ *   4. LocalizationResult 输出场地位姿、R/t、质量分和残差；tracked 区分跟踪与全局结果。
+ *   5. process 返回 false 表示本帧无有效结果，也可能因标签周期未到而跳过；confidence 非概率。
+ * 【接口与实现】
+ *   本文件声明共享类型和接口；具体算法见同名 cpp（Log 为头文件内实现）。
+ */
+
 #pragma once
 
 #include <opencv2/core.hpp>
@@ -16,20 +28,21 @@ namespace vision {
 struct LocalizationResult {
     Pose2D pose;
     CameraPose camera;
-    double confidence = 0.0;
-    int inliers = 0;
-    int goodMatches = 0;
-    double reprojRmsPx = 0.0;
-    bool tracked = false;
+    double confidence = 0.0;     ///< 内点/残差/高度组成的质量分，非统计概率
+    int inliers = 0;             ///< 图案后端是一致点数；ArUco 后端是参与标签数
+    int goodMatches = 0;         ///< 几何验证前的有效点对数；标签后端同上
+    double reprojRmsPx = 0.0;    ///< 当前解的图像重投影均方根误差（像素）
+    bool tracked = false;       ///< true 来自光流，false 来自全局匹配或标签 PnP
     std::string backend;
 };
 
-/// 全局定位模块接口。成功时返回场地绝对位姿与确定率。
+/// 全局定位模块接口。成功时返回场地绝对位姿与质量评分。
 class ILocalizer {
 public:
     virtual ~ILocalizer() = default;
     virtual bool configure(const VisionConfig& cfg, const CameraIntrinsics& cam, std::string& err) = 0;
-    /// prior 为里程计/上一帧给出的粗略位姿，可为 nullptr。
+    /// prior 为上一帧/外部提供的粗略位姿，可为 nullptr；当前流水线使用上一帧结果。
+    /// stampNs>=0 时按输入时间调度；缺省 -1 改用处理时钟；out 在每次调用时清空。
     virtual bool process(const cv::Mat& gray, const Pose2D* prior, LocalizationResult& out,
                          int64_t stampNs = -1) = 0;
     virtual std::string name() const = 0;
@@ -66,15 +79,15 @@ private:
     cv::Ptr<cv::FlannBasedMatcher> matcher_;
 
     int diagCounter_ = 0;
-    int64_t lastGlobalAttemptNs_ = -1;
-    int64_t lastGlobalSuccessNs_ = -1;
+    int64_t lastGlobalAttemptNs_ = -1;  ///< 控制全局周期，失败尝试也会更新
+    int64_t lastGlobalSuccessNs_ = -1;  ///< 控制跟踪最长有效期，只在全局成功时更新
     bool forceGlobal_ = false;
     Pose2D lastPose_;
     bool hasLastPose_ = false;
     bool seeded_ = false;
     cv::Mat prevGray_;
-    std::vector<cv::Point2f> trackMapPx_;
-    std::vector<cv::Point2f> trackImgPx_;
+    std::vector<cv::Point2f> trackMapPx_;  ///< 不随光流移动的地图参照点
+    std::vector<cv::Point2f> trackImgPx_;  ///< 与参照点逐项配对的上一帧像素点
 };
 
 /// 备用后端：场地平面上的 ArUco 标签（配置给出每个标签的地面位姿）。

@@ -1,3 +1,24 @@
+/**
+ * 坐标与投影计算：为定位恢复和目标落点计算提供共同的几何规则。
+ * 【输入参数】
+ *   不直接读取 JSON；调用方传入内参 K、畸变系数、单应矩阵 H、地图米/像素比例、
+ *   世界到相机的 R/t，以及像素点 uv 和待求交平面高度 planeZ。
+ * 【坐标约定】
+ *   场地原点在地图左下角，x 向右、y 向上、z 离地向上，距离用米。
+ *   图像 u 向右、v 向下；相机 x 向右、y 向下、z 向前；yaw 在内部用弧度。
+ * 【实现步骤】
+ *   1. GroundMapper 将地图行方向翻转，建立地图像素到场地米制坐标的变换。
+ *   2. 从 H 消去内参与地图比例，恢复旋转列和位移；用 SVD 修正旋转正交性，
+ *      结合相机位于地面上方的条件选择符号，交给定位器继续验证物理解。
+ *   3. 由 C=-R^T*t 求光心位置，以光轴的水平投影求 yaw。
+ *   4. 反投影时先去除像素畸变，再把射线转到世界系，与指定高度的平面求交。
+ * 【提供结果】
+ *   输出 CameraPose、Pose2D 或场地点；退化、射线朝后、无有效输入时返回 false/无效位姿。
+ * 【使用限制】
+ *   单应恢复依赖平面场景；yaw 是相机方向，需外参标定才能转换成车辆方向。
+ *   检测框中心与固定高度平面的交点仅为目标位置估计，不能直接保证机械抓取精度。
+ */
+
 #include "Geometry.h"
 
 #include <opencv2/calib3d.hpp>
@@ -11,6 +32,7 @@ namespace {
 constexpr double kPi = 3.14159265358979323846;
 }
 
+// 构造零斜切项的标准内参矩阵；fx/fy/cx/cy 均以当前处理分辨率的像素为单位。
 cv::Matx33d CameraIntrinsics::K() const {
     return cv::Matx33d(fx, 0.0, cx, 0.0, fy, cy, 0.0, 0.0, 1.0);
 }
@@ -21,12 +43,14 @@ cv::Mat CameraIntrinsics::distCoeffs() const {
     return m;
 }
 
+// 地图左上角 (0,0) 对应场地 (0,fieldHeightM)，负比例项负责把向下的 v 变成向上的 y。
 cv::Matx33d GroundMapper::planeMatrix() const {
     return cv::Matx33d(metersPerPixel, 0.0, 0.0,
                        0.0, -metersPerPixel, fieldHeightM,
                        0.0, 0.0, 1.0);
 }
 
+// 先平移再取模，处理 C++ fmod 对负数的结果；最终统一到 [-pi, pi)。
 double wrapPi(double angle) {
     double a = std::fmod(angle + kPi, 2.0 * kPi);
     if (a < 0.0) a += 2.0 * kPi;
@@ -59,6 +83,8 @@ cv::Matx33d invert33(const cv::Matx33d& m) {
 
 }  // namespace
 
+// 输入 H 需要来自已去畸变像素；输出是世界→相机变换，不是相机在世界中的直接平移。
+// 先使 valid=false，调用者必须检查返回值，不能把失败后遗留的 R/t 当成有效结果。
 bool poseFromPlaneHomography(const cv::Matx33d& H_mapPxToImage,
                              const CameraIntrinsics& cam,
                              const GroundMapper& mapper,
@@ -78,6 +104,7 @@ bool poseFromPlaneHomography(const cv::Matx33d& H_mapPxToImage,
     const double n2 = cv::norm(a2);
     if (n1 < 1e-9 || n2 < 1e-9) return false;
 
+    // H 仅在比例意义下确定；用前两列平均长度恢复尺度，再由叉乘构造第三轴。
     const double scale = 2.0 / (n1 + n2);
     cv::Vec3d r1 = a1 * scale;
     cv::Vec3d r2 = a2 * scale;
@@ -147,6 +174,7 @@ bool backProjectToPlane(const cv::Point2d& uv,
 
     const cv::Vec3d C = cameraCenter(cam);
     if (std::abs(dWorld[2]) < 1e-9) return false;
+    // 世界射线 C+lambda*d 的 z 必须等于 planeZ；lambda<=0 表示交点在光心后方，应舍弃。
     const double lambda = (planeZ - C[2]) / dWorld[2];
     if (lambda <= 0.0) return false;
 

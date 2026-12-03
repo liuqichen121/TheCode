@@ -1,3 +1,24 @@
+/**
+ * 全局定位与短时跟踪：根据已知场地图案或已布置标签估计相机绝对位置。
+ * 【输入参数】
+ *   configure 读取 localizer 的地图、场地尺寸、相机高度容差、SIFT/比率测试/RANSAC、
+ *   多假设数量、搜索半径、跟踪点数和周期参数；标签后端另读取 aruco 字典及布局。
+ *   process 接收当前灰度图、可选先验位姿、帧时间戳；内参由流水线传入并匹配处理图像。
+ * 【地面图案步骤】
+ *   1. 初始化时提取整张正射地图的 SIFT 特征，并确认地图宽高比与场地一致。
+ *   2. 全局阶段提取当前特征，以 FLANN 查询地图，做比率筛选与地图匹配去重。
+ *   3. 用整集及随机子集生成 RANSAC 单应候选；重估内点、分解位姿，
+ *      检查高度/场内范围/正深度，按内点、重投影残差和高度误差选择候选。
+ *   4. 间隔帧使用双向 LK 光流维持地图点对应关系，并检查点数、几何与单帧跳变。
+ *   5. 周期到期、跟踪失效或超时触发全局定位；局部先验失败时可退回全地图。
+ * 【标签步骤与输出】
+ *   ArUco 后端将已知标签角点拼成世界点，用 PnP 恢复位姿并校验重投影误差。
+ *   返回 LocalizationResult：场地米制位置、弧度 yaw、R/t、质量分、内点与像素 RMS。
+ * 【使用限制】
+ *   质量分是启发式评分，未经统计标定；图案后端要求可见平面纹理且已有正确地图。
+ *   标签仅为备用后端，能否在比赛场地布置需另行确认；本文件不自动建立未知地图。
+ */
+
 #include "Localizer.h"
 
 #include <opencv2/calib3d.hpp>
@@ -67,6 +88,8 @@ int64_t processingTimeNs() {
 // FloorPatternLocalizer
 // ---------------------------------------------------------------------------
 
+// 配置阶段只提取一次地图特征；后续每帧只提取查询图特征，减少重复计算。
+// 比例来自场地宽/地图列数，地图高必须与同一米/像素比例相符。
 bool FloorPatternLocalizer::configure(const VisionConfig& cfg,
                                       const CameraIntrinsics& cam,
                                       std::string& err) {
@@ -111,6 +134,7 @@ bool FloorPatternLocalizer::configure(const VisionConfig& cfg,
     return true;
 }
 
+// 清除帧间状态与计时，不重读地图；时间倒退、尺寸变化或上层重置后从全局定位开始。
 void FloorPatternLocalizer::reset() {
     seeded_ = false;
     prevGray_.release();
@@ -121,6 +145,7 @@ void FloorPatternLocalizer::reset() {
     hasLastPose_ = false;
 }
 
+// 高度接近实测安装高度且光心落在场地附近才接受；边界额外容许 0.3 米误差。
 bool FloorPatternLocalizer::acceptPose(const CameraPose& pose, double* heightErrorOut) const {
     if (!pose.valid) return false;
     const cv::Vec3d C = cameraCenter(pose);
@@ -134,6 +159,8 @@ bool FloorPatternLocalizer::acceptPose(const CameraPose& pose, double* heightErr
     return true;
 }
 
+// 候选验证不直接提交跟踪缓存：先在全部匹配上选内点、重拟合，再校验物理解和评分。
+// seedMap/seedImage 是该候选成对的地图/图像点，仅最优候选最终写入跟踪状态。
 bool FloorPatternLocalizer::refineWithInliers(const cv::Mat& hypothesis,
                                               const std::vector<cv::Point2f>& mapPts,
                                               const std::vector<cv::Point2f>& imgPts,
@@ -169,7 +196,7 @@ bool FloorPatternLocalizer::refineWithInliers(const cv::Mat& hypothesis,
         if (cameraPoint[2] <= 0.0) return false;
     }
 
-    // 重投影残差（像素），用于确定率
+    // 重投影残差（像素）：将地图内点投回画面后与观测比较，用于质量评分。
     std::vector<cv::Point2f> proj;
     cv::perspectiveTransform(src, proj, Href);
     double sum = 0.0;
@@ -197,6 +224,7 @@ bool FloorPatternLocalizer::refineWithInliers(const cv::Mat& hypothesis,
     return true;
 }
 
+// 全局恢复不依赖已有跟踪；prior 只限制搜索/调整评分，局部失败的全图重试由 process 控制。
 bool FloorPatternLocalizer::recoverGlobal(const cv::Mat& gray,
                                           const Pose2D* prior,
                                           LocalizationResult& out) {
@@ -222,11 +250,13 @@ bool FloorPatternLocalizer::recoverGlobal(const cv::Mat& gray,
         if (pair.size() < 2) continue;
         const cv::DMatch& m = pair[0];
         const cv::DMatch& n = pair[1];
+        // 最近邻和次近邻过于相似表示匹配不唯一；ratio 越小，筛选越严格。
         if (m.distance >= cfg_.ratio * n.distance) continue;
         matches.push_back(m);
     }
     std::sort(matches.begin(), matches.end(),
                [](const cv::DMatch& a, const cv::DMatch& b) { return a.distance < b.distance; });
+    // 按匹配距离从好到差保留每个地图点的一条对应关系，避免同一点被重复计作证据。
     std::vector<bool> usedMap(keypointMapPx_.size(), false);
     for (const auto& m : matches) {
         if (usedMap[m.trainIdx]) continue;
@@ -321,6 +351,7 @@ bool FloorPatternLocalizer::recoverGlobal(const cv::Mat& gray,
     return true;
 }
 
+// 光流只更新画面中的位置，地图点保持不变；由新旧对应重算绝对单应，不对 x/y 直接积分。
 bool FloorPatternLocalizer::trackFrame(const cv::Mat& gray, LocalizationResult& out) {
     if (!seeded_ || prevGray_.empty() ||
         trackImgPx_.size() < static_cast<size_t>(cfg_.minTrackPoints)) return false;
@@ -330,6 +361,7 @@ bool FloorPatternLocalizer::trackFrame(const cv::Mat& gray, LocalizationResult& 
     std::vector<uchar> st1, st2;
     std::vector<float> err1, err2;
 
+    // 先从上一帧跟到当前帧，再反向跟回；回程偏差超过 1 像素的点丢弃。
     cv::calcOpticalFlowPyrLK(prevGray_, gray, trackImgPx_, next, st1, err1, cv::Size(21, 21), 3, crit);
     if (next.size() != trackImgPx_.size()) return false;
     cv::calcOpticalFlowPyrLK(gray, prevGray_, next, back, st2, err2, cv::Size(21, 21), 3, crit);
@@ -417,6 +449,8 @@ bool FloorPatternLocalizer::trackFrame(const cv::Mat& gray, LocalizationResult& 
     return true;
 }
 
+// 时序入口：优先到期的全局校准，未到期时尝试跟踪；失效/过期可立即全局恢复。
+// 传入 stampNs>=0 时使用数据时间，-1 才回退为处理时钟；每次先清空 out。
 bool FloorPatternLocalizer::process(const cv::Mat& gray, const Pose2D* prior,
                                     LocalizationResult& out, int64_t stampNs) {
     out = {};
@@ -477,6 +511,7 @@ cv::aruco::PredefinedDictionaryType dictionaryFromName(const std::string& name) 
 
 }  // namespace
 
+// 标签布局给出已知世界坐标；不在布局中的检测 ID 会被忽略，不参与 PnP。
 bool ArucoLocalizer::configure(const VisionConfig& cfg, const CameraIntrinsics& cam,
                                std::string& err) {
     cfg_ = cfg.aruco;
@@ -502,6 +537,7 @@ bool ArucoLocalizer::configure(const VisionConfig& cfg, const CameraIntrinsics& 
     return true;
 }
 
+// 标签后端没有光流：周期未到直接返回 false；检测到已知标签后用其角点共同估计相机。
 bool ArucoLocalizer::process(const cv::Mat& gray, const Pose2D*, LocalizationResult& out,
                              int64_t stampNs) {
     out = {};
@@ -546,6 +582,7 @@ bool ArucoLocalizer::process(const cv::Mat& gray, const Pose2D*, LocalizationRes
     if (objPts.size() < 4) return false;
 
     cv::Mat rvec, tvec;
+    // 优先 SQPNP，仅在它返回 false 时尝试 ITERATIVE；之后以角点重投影 RMS 验证结果。
     bool ok = cv::solvePnP(objPts, imgPts, cam_.K(), cam_.distCoeffs(), rvec, tvec, false,
                            cv::SOLVEPNP_SQPNP);
     if (!ok) {
@@ -578,6 +615,7 @@ bool ArucoLocalizer::process(const cv::Mat& gray, const Pose2D*, LocalizationRes
     out.camera = camPose;
     out.pose = pose2DFromCamera(camPose);
     if (!out.pose.valid) return false;
+    // 此后端 inliers/goodMatches 记录参与的标签个数；图案后端则记录点数，含义不能混用。
     out.inliers = static_cast<int>(objPts.size() / 4);
     out.goodMatches = out.inliers;
     out.reprojRmsPx = rms;
@@ -588,6 +626,7 @@ bool ArucoLocalizer::process(const cv::Mat& gray, const Pose2D*, LocalizationRes
     return true;
 }
 
+// none 表示禁用定位并返回空指针；未知名称会走图案后端，须由上层先校验名称。
 std::unique_ptr<ILocalizer> makeLocalizer(const std::string& backend) {
     if (backend == "aruco") return std::make_unique<ArucoLocalizer>();
     if (backend == "none") return nullptr;

@@ -1,6 +1,23 @@
-/*
-    生成多边形、圆和线段构成的复杂地图
-*/
+/**
+ * 合成地图与相机画面：为无摄像头演示、定位回归测试提供可复现输入。
+ * 【输入参数】
+ *   build 使用 seed 和地图像素尺寸生成纹理；buildFromImage 可加载已有正射图案。
+ *   render 接收相机平面位姿、内参、输出尺寸与 SyntheticOptions；
+ *   syntheticOptions 将 JSON 的 synthetic 配置以及 localizer 场地/高度转换为逐帧参数。
+ * 【实现步骤】
+ *   1. 绘制随机三角形、圆和线段形成背景；地图只生成一次，后续帧共用同一纹理。
+ *   2. 由 yaw、下俯角、光心高度构造世界到相机的 R/t。
+ *   3. 构造“地图像素→米制地面→相机像素”的单应矩阵，透视变换得到地面画面，
+ *      再遮掉地平线上方不应可见的平面投影。
+ *   4. 投影目标中心并画椭圆代理；叠加圆形遮挡、亮度梯度、模糊与局部随机噪声。
+ *   5. scriptedPose 根据秒数与速度在场内闭合矩形路线上计算位姿。
+ * 【提供结果】
+ *   texture 为地图，render 输出 BGR/灰度画面，writeSyntheticMap 将地图写入文件。
+ *   同样的地图、位姿、参数与帧种子可重现画面；失败返回 false 并清空渲染输出。
+ * 【使用限制】
+ *   这是理想针孔图像生成器，不包含车辆动力学、三维碰撞、真实玩偶网格和镜头畸变。
+ *   真值由输入位姿给出，只供评估；生成画面上的良好结果不能证明实景精度。
+ */
 
 #include "SyntheticScene.h"
 
@@ -18,6 +35,7 @@ namespace {
 constexpr const char* kTag = "synthetic";
 }
 
+// 地图随机数只由地图种子控制；纹理不随帧变化，否则定位器会面对每帧不同的环境。
 bool SyntheticScene::build(int seed, cv::Size mapSize) {
     if (mapSize.width <= 0 || mapSize.height <= 0) return false;
     std::mt19937 rng(static_cast<unsigned>(seed) * 7919u + 13u);
@@ -60,6 +78,8 @@ bool SyntheticScene::build(int seed, cv::Size mapSize) {
 
 namespace {
 
+// 用相机三个轴在世界中的方向组成 R 的行：右 xc、下 yc、前 zc；t=-R*C。
+// 俯角为正表示朝地面看，yaw 决定光轴水平投影方向；此合成模型没有横滚。
 CameraPose makeCameraPose(const Pose2D& pose, double heightM, double pitchDeg) {
     const double yaw = pose.yaw;
     const double phi = deg2rad(pitchDeg);
@@ -111,6 +131,8 @@ void drawTarget(cv::Mat& image, const CameraPose& camera, const CameraIntrinsics
     cv::ellipse(image, uv, {rx, ry}, 0, 0, 360, cv::Scalar(30, 30, 30), 1, cv::LINE_AA);
 }
 
+// 先转浮点再乘亮度、加噪声，最后饱和转换回 8 位，避免逐步操作带来的整数截断。
+// 亮度梯度随图像行变化，模拟画面上下亮度不均，不是物理光照模型。
 void applyImageEffects(cv::Mat& image, const SyntheticOptions& opt, cv::RNG& rng) {
     if (opt.lightGradient == 0.0 && opt.blurSigma == 0.0 && opt.noiseSigma == 0.0) return;
     cv::Mat pixels;
@@ -131,6 +153,7 @@ void applyImageEffects(cv::Mat& image, const SyntheticOptions& opt, cv::RNG& rng
 
 }  // namespace
 
+// 克隆三通道输入，避免外部改动原图时连带改变合成器缓存；单通道输入转成 BGR。
 bool SyntheticScene::buildFromImage(const cv::Mat& bgr) {
     if (bgr.empty()) return false;
     if (bgr.channels() == 3) {
@@ -143,6 +166,7 @@ bool SyntheticScene::buildFromImage(const cv::Mat& bgr) {
     return true;
 }
 
+// 投影只判断深度和有限坐标，不负责图像边界裁剪，也不应用 dist 畸变。
 bool SyntheticScene::projectPoint(const cv::Point3d& world, const CameraPose& cam,
                                   const CameraIntrinsics& camIntr, cv::Point2d& uv) {
     if (!cam.valid) return false;
@@ -199,6 +223,7 @@ bool writeSyntheticMap(const std::string& path, int seed, cv::Size mapSize) {
     return cv::imwrite(path, scene.texture());
 }
 
+// 地图种子保持固定，逐帧干扰种子加帧号变化；无符号加法再截取避免有符号溢出。
 SyntheticOptions syntheticOptions(const VisionConfig& cfg, int frame) {
     const auto& source = cfg.synthetic;
     SyntheticOptions opt;
@@ -219,6 +244,8 @@ SyntheticOptions syntheticOptions(const VisionConfig& cfg, int frame) {
     return opt;
 }
 
+// 将速度×时间换成沿矩形周长的弧长，再按四条边分段求坐标；fmod 实现循环。
+// 起点为 (margin,margin)，先向 +y，再 +x、-y、-x，拐角直接切换航向。
 Pose2D scriptedPose(double elapsedSeconds, const SyntheticConfig& cfg,
                     double fieldWidthM, double fieldHeightM) {
     const double margin = cfg.routeMarginM;

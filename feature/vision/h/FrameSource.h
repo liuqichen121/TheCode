@@ -1,3 +1,14 @@
+/**
+ * 统一帧数据与输入源接口。
+ * 【职责与使用流程】
+ *   1. Frame 保存图像、从零开始的帧号、纳秒时间和可选合成真值。
+ *   2. create 使用 camera/runtime 决定来源；read 提供下一帧，size/describe 提供实际尺寸与来源说明。
+ *   3. read 返回 false 表示结束或失败，调用者结束取帧循环；本接口不区分这两种情况。
+ *   4. groundTruth 仅用于合成评估，不可作为真实算法先验；时间戳不是 UTC 时间。
+ * 【接口与实现】
+ *   本文件声明共享类型和接口；具体算法见同名 cpp（Log 为头文件内实现）。
+ */
+
 #pragma once
 
 #include <opencv2/core.hpp>
@@ -12,9 +23,9 @@
 namespace vision {
 
 struct Frame {
-    cv::Mat bgr;
-    int index = 0;
-    int64_t stampNs = 0;
+    cv::Mat bgr;            ///< 图像数据；一般为 BGR，流水线也支持 8 位灰度/BGRA
+    int index = 0;         ///< 当前来源中从零开始的帧序号
+    int64_t stampNs = 0;   ///< 来源自身时间轴（纳秒），0 是合法首帧时间
     Pose2D groundTruth;  ///< 仅合成源提供
 };
 
@@ -22,6 +33,7 @@ struct Frame {
 class FrameSource {
 public:
     virtual ~FrameSource() = default;
+    /// 成功后填写 frame；false 包含输入结束/断流/渲染失败，不自动重连。
     virtual bool read(Frame& frame) = 0;
     virtual cv::Size size() const = 0;
     virtual std::string describe() const = 0;

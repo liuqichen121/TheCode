@@ -1,3 +1,22 @@
+/**
+ * 统一图像来源：让主循环以相同的 Frame 接口读取相机、视频和合成画面。
+ * 【输入参数】
+ *   runtime.source 优先；未指定时由 camera.useFile/file 或 camera.index 决定。
+ *   camera.width/height/fps 用于请求相机参数或设置合成输出；合成模式还读取
+ *   localizer.mapImage、场地尺寸、相机高度、内参与 synthetic 场景/路线参数。
+ * 【实现步骤】
+ *   1. 工厂识别 synthetic、纯整数相机索引或视频路径，并检查来源能否打开。
+ *   2. 相机/视频调用 VideoCapture 取帧；相机参数请求后记录设备实际尺寸。
+ *   3. 合成源加载已准备好的地图，按帧号/fps 计算路线位姿，再渲染当前画面。
+ *   4. 为每帧填写索引和纳秒时间戳，供定位、检测周期及跟踪有效期使用。
+ * 【提供结果】
+ *   read 成功给出 BGR 图像、序号、时间戳；合成源另外附带 groundTruth 供评估。
+ *   创建失败返回空指针并填写 err；视频结束、相机断流或渲染失败使 read 返回 false。
+ * 【时间与限制】
+ *   相机使用 steady_clock，视频/合成使用名义帧率构造时间，均不是 UTC 时间。
+ *   合成源不模拟镜头畸变；本模块不做识别，也不把 groundTruth 送进定位算法。
+ */
+
 #include "FrameSource.h"
 
 #include <opencv2/imgcodecs.hpp>
@@ -46,6 +65,7 @@ public:
         if (!built_) size_ = {};
     }
 
+    // 合成帧按数据时间前进：即使程序计算速度变慢，相邻帧仍相隔 1/fps，便于重复测试。
     bool read(Frame& frame) override {
         if (!built_) return false;
         const double elapsed = static_cast<double>(index_) / cfg_.camera.fps;
@@ -76,6 +96,8 @@ private:
 
 }  // namespace
 
+// 数字字符串解释为摄像头编号，其余字符串交给 VideoCapture 作为文件/流地址。
+// cap.set 是向设备请求参数，设备可能不接受，因此读取并记录实际尺寸供上层核对。
 VideoFrameSource::VideoFrameSource(const std::string& target, const CameraConfig& camera)
     : target_(target) {
     const bool numeric = isIntegerString(target);
@@ -102,6 +124,7 @@ VideoFrameSource::VideoFrameSource(const std::string& target, const CameraConfig
     }
 }
 
+// 不对视频做播放等待；主循环可尽快读完文件，调度则使用名义帧率构造的时间戳。
 bool VideoFrameSource::read(Frame& frame) {
     if (!cap_.isOpened()) return false;
     if (!cap_.read(frame.bgr) || frame.bgr.empty()) {
@@ -116,6 +139,7 @@ bool VideoFrameSource::read(Frame& frame) {
     return true;
 }
 
+// runtime.source 是最高优先级，留空才按 camera 配置选源；合成地图须由调用方先准备好。
 std::unique_ptr<FrameSource> FrameSource::create(const VisionConfig& cfg, std::string& err) {
     std::string source = cfg.runtime.source;
     if (source.empty()) {

@@ -1,3 +1,15 @@
+/**
+ * 视觉总流程接口、单帧输出与目标账本数据结构。
+ * 【职责与使用流程】
+ *   1. init 接收完整配置，processFrame 输入 Frame，setMapSink 绑定外部管理生命周期的输出端。
+ *   2. 流水线按预处理→定位→周期检测→目标平面投影→跨帧合并→消息发布组织调用。
+ *   3. PipelineOutput 保留当前处理图像、当前有效位姿、检测及本次命中对象，供主程序标注/统计。
+ *   4. ObjectLedger 使用固定高度平面和同类近邻匹配维护 ID；hits 达阈值后由流水线发布对象。
+ *   5. 账本 miss 计数以有效定位时的检测更新为单位；本模块不执行车体控制或抓取。
+ * 【接口与实现】
+ *   本文件声明共享类型和接口；具体算法见同名 cpp（Log 为头文件内实现）。
+ */
+
 #pragma once
 
 #include <cstdint>
@@ -20,9 +32,9 @@ struct TrackedObject {
     cv::Point2d ground;
     std::string label;
     double confidence = 0.0;
-    int hits = 0;
-    int misses = 0;
-    int64_t lastSeenNs = 0;
+    int hits = 0;                ///< 对象累计命中更新数，作为位置平均权重和发布票数
+    int misses = 0;              ///< 连续未命中的账本更新数，命中归零
+    int64_t lastSeenNs = 0;      ///< 最后一次观测的帧时间戳（纳秒）
 };
 
 class ObjectLedger {
@@ -53,12 +65,14 @@ struct PipelineOutput {
     double detectMs = 0.0;
 };
 
-/// 主控流水线：取帧 -> 定位 -> 识别 -> 投影合并 -> 发放。
+/// 主控流水线：接收已取出的帧 -> 预处理 -> 定位 -> 识别 -> 投影合并 -> 发放。
 class Pipeline {
 public:
     bool init(const VisionConfig& cfg, std::string& err);
-    /// 处理一帧并发放结果；返回 false 表示该帧被节流跳过（不算错误）。
+    /// 必须先成功 init。返回 true 表示定位成功或检测调用成功（检测可为空）。
+    /// false 也可能表示输入无效、无有效定位且检测未到期；定位有效性看 out.hasPose。
     bool processFrame(const Frame& frame, PipelineOutput& out);
+    /// 借用指针，不接管所有权；输出端必须活到最后一次处理结束，可传 nullptr 关闭发布。
     void setMapSink(IResultSink* sink) { sink_ = sink; }
     const VisionConfig& config() const { return cfg_; }
     const std::string& localizerName() const { return localizerName_; }

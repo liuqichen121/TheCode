@@ -1,3 +1,24 @@
+/**
+ * 配置读取与启动前校验：把 JSON 配置转换成各模块可直接使用的 VisionConfig。
+ * 【输入参数】
+ *   camera：视频源、分辨率、帧率、HFOV、标定内参及畸变；localizer：地图、场地尺寸、
+ *   特征匹配与跟踪阈值；aruco：标签布局；detector：颜色或模板检测参数；
+ *   ledger：跨帧合并参数；publisher：输出目的地；runtime：运行和保存参数；
+ *   synthetic：合成场景、干扰、运动路线与目标参数。路径按进程工作目录解释。
+ * 【实现步骤】
+ *   1. defaultVisionConfig 创建默认值，并按 HFOV 估算内参、设置红色 HSV 门限。
+ *   2. loadVisionConfig 用 OpenCV FileStorage 读取各组字段：缺失字段保留默认值，
+ *      已提供但类型错误的字段抛异常；显式内参 fx/fy/cx/cy 必须同时给全。
+ *   3. 有完整标定内参时读取 dist；无标定时给出 warning，估算值只适合初步调试。
+ *   4. 调用方应用命令行覆盖后，再调用 validateVisionConfig 检查范围及参数关系。
+ * 【提供结果】
+ *   返回 VisionConfig；warning 表示可继续运行的提示；读取错误抛异常；
+ *   语义校验返回 bool，并通过 err 给出首个错误。本文件不打开相机、不执行定位。
+ * 【阅读提示】
+ *   先看 defaultVisionConfig，再按 loadVisionConfig 的配置分组阅读，最后看校验函数。
+ *   距离通常用米、图像尺寸用像素、周期用毫秒；角度单位由字段 Deg 后缀区分。
+ */
+
 #include "VisionConfig.h"
 
 #include <opencv2/core.hpp>
@@ -14,6 +35,8 @@ namespace {
 
 constexpr const char* kTag = "config";
 
+// 统一读取约定：字段不存在才用默认值；字段存在但类型错误就拒绝，避免错误配置悄悄生效。
+// 浮点字段还要求有限值，防止 NaN/Inf 进入后续矩阵运算。
 double readDouble(const cv::FileNode& node, const char* key, double fallback) {
     if (node.empty()) return fallback;
     const cv::FileNode n = node[key];
@@ -23,6 +46,7 @@ double readDouble(const cv::FileNode& node, const char* key, double fallback) {
     return n.real();
 }
 
+// 不能直接强制转换：1.5 不应静默变成 1，超出 int 范围也必须在转换前拒绝。
 int readInt(const cv::FileNode& node, const char* key, int fallback) {
     if (node.empty()) return fallback;
     const cv::FileNode n = node[key];
@@ -34,6 +58,7 @@ int readInt(const cv::FileNode& node, const char* key, int fallback) {
     return static_cast<int>(std::lround(n.real()));
 }
 
+// 兼容 OpenCV FileStorage 的布尔表示，接受 true/false、1/0 对应的字符串或数值。
 bool readBool(const cv::FileNode& node, const char* key, bool fallback) {
     if (node.empty()) return fallback;
     const cv::FileNode n = node[key];
@@ -52,6 +77,7 @@ std::string readString(const cv::FileNode& node, const char* key, const std::str
     return n.string();
 }
 
+// 扁平数组先统一检查元素类型；各业务分组再检查长度和含义，例如 BGR 必须三个元素。
 std::vector<double> readDoubleArray(const cv::FileNode& node, const char* key) {
     std::vector<double> out;
     if (node.empty()) return out;
@@ -79,6 +105,8 @@ std::vector<int> readIntArray(const cv::FileNode& node, const char* key) {
 
 }  // namespace
 
+// 针孔近似：fx=(width/2)/tan(HFOV/2)，假定方形像素 fy=fx、主点位于图像中心。
+// 这些假设不能代替相机标定；返回内参的畸变默认全零。
 CameraIntrinsics estimateIntrinsics(int width, int height, double hfovDeg) {
     CameraIntrinsics intr;
     if (width <= 0 || height <= 0 || !(hfovDeg > 0.0 && hfovDeg < 179.0))
@@ -91,6 +119,8 @@ CameraIntrinsics estimateIntrinsics(int width, int height, double hfovDeg) {
     return intr;
 }
 
+// 结构体默认成员之外的派生默认值集中在这里，避免分辨率变了但内参仍是旧常量。
+// 红色色相跨 HSV 首尾，所以默认配置使用两个色相区间。
 VisionConfig defaultVisionConfig() {
     VisionConfig cfg;
     cfg.camera.intrinsics = estimateIntrinsics(cfg.camera.width, cfg.camera.height,
@@ -99,6 +129,8 @@ VisionConfig defaultVisionConfig() {
     return cfg;
 }
 
+// 本函数负责文件读取和字段类型，不代替完整语义校验；调用方覆盖命令行后还要 validate。
+// 空路径明确使用默认值；非空路径打不开则报错，避免误用默认值启动。
 VisionConfig loadVisionConfig(const std::string& path, std::string& warning) {
     VisionConfig cfg = defaultVisionConfig();
     warning.clear();
@@ -117,6 +149,7 @@ VisionConfig loadVisionConfig(const std::string& path, std::string& warning) {
         throw std::invalid_argument("配置文件打不开: " + path);
     }
 
+    // camera：先读取分辨率/HFOV，再推导内参，最后用完整的实测标定值覆盖估算值。
     const cv::FileNode cam = fs["camera"];
     cfg.camera.index = readInt(cam, "index", cfg.camera.index);
     cfg.camera.width = readInt(cam, "width", cfg.camera.width);
@@ -140,6 +173,7 @@ VisionConfig loadVisionConfig(const std::string& path, std::string& warning) {
         cfg.camera.intrinsics.fy = readDouble(cam, "fy", cfg.camera.intrinsics.fy);
         cfg.camera.intrinsics.cx = readDouble(cam, "cx", cfg.camera.intrinsics.cx);
         cfg.camera.intrinsics.cy = readDouble(cam, "cy", cfg.camera.intrinsics.cy);
+        // dist 仅在显式内参分支中读取，顺序为 k1,k2,p1,p2,k3；缺省保留零畸变。
         const auto dist = readDoubleArray(cam, "dist");
         if (!dist.empty() && dist.size() != 5)
             throw std::invalid_argument("camera.dist 当前仅支持 5 个畸变系数");
@@ -148,6 +182,8 @@ VisionConfig loadVisionConfig(const std::string& path, std::string& warning) {
         }
     }
 
+    // localizer：地图提供已知位置参照，场地尺寸提供尺度；其余参数控制匹配过滤和恢复时机。
+    // L 只是 cfg.localizer 的引用，下面赋值会直接写入最终配置。
     const cv::FileNode loc = fs["localizer"];
     auto& L = cfg.localizer;
     L.backend = readString(loc, "backend", L.backend);
@@ -168,11 +204,13 @@ VisionConfig loadVisionConfig(const std::string& path, std::string& warning) {
     L.periodMs = readInt(loc, "periodMs", L.periodMs);
     L.maxTrackAgeMs = readInt(loc, "maxTrackAgeMs", L.maxTrackAgeMs);
 
+    // aruco：布局每四个数表示 id、x 米、y 米、yaw 度；标签尺寸是实际边长。
     const cv::FileNode ar = fs["aruco"];
     cfg.aruco.dictionary = readString(ar, "dictionary", cfg.aruco.dictionary);
     cfg.aruco.tagSizeM = readDouble(ar, "tagSizeM", cfg.aruco.tagSizeM);
     cfg.aruco.layout = readDoubleArray(ar, "layout");
 
+    // detector：颜色和模板共用面积范围/标签，hsv 非空时才覆盖默认红色门限。
     const cv::FileNode det = fs["detector"];
     auto& D = cfg.detector;
     D.backend = readString(det, "backend", D.backend);
@@ -185,6 +223,7 @@ VisionConfig loadVisionConfig(const std::string& path, std::string& warning) {
     const auto hsv = readIntArray(det, "hsv");
     if (!hsv.empty()) D.hsv = hsv;
 
+    // ledger：把重复观测聚合成场地对象；targetHeightM 是反投影平面，不是相机高度。
     const cv::FileNode led = fs["ledger"];
     auto& G = cfg.ledger;
     G.enabled = readBool(led, "enabled", G.enabled);
@@ -193,6 +232,7 @@ VisionConfig loadVisionConfig(const std::string& path, std::string& warning) {
     G.targetHeightM = readDouble(led, "targetHeightM", G.targetHeightM);
     G.maxMissFrames = readInt(led, "maxMissFrames", G.maxMissFrames);
 
+    // publisher：stdout/file/UDP 可同时启用，udpPort=0 不创建 UDP 输出端。
     const cv::FileNode pub = fs["publisher"];
     auto& P = cfg.publisher;
     P.toStdout = readBool(pub, "stdout", P.toStdout);
@@ -200,6 +240,7 @@ VisionConfig loadVisionConfig(const std::string& path, std::string& warning) {
     P.udpHost = readString(pub, "udpHost", P.udpHost);
     P.udpPort = readInt(pub, "udpPort", P.udpPort);
 
+    // runtime：调度和调试输出开关；maxFrames=0 无限运行，dumpEveryN 是帧间隔。
     const cv::FileNode rt = fs["runtime"];
     cfg.runtime.maxFrames = readInt(rt, "maxFrames", cfg.runtime.maxFrames);
     cfg.runtime.verbose = readInt(rt, "verbose", cfg.runtime.verbose);
@@ -207,6 +248,7 @@ VisionConfig loadVisionConfig(const std::string& path, std::string& warning) {
     cfg.runtime.source = readString(rt, "source", cfg.runtime.source);
     cfg.runtime.dumpEveryN = readInt(rt, "dumpEveryN", cfg.runtime.dumpEveryN);
 
+    // synthetic：修改这些值只影响合成源；地图物理尺寸仍统一读取 localizer，避免两套尺度。
     const cv::FileNode sim = fs["synthetic"];
     auto& S = cfg.synthetic;
     S.seed = readInt(sim, "seed", S.seed);
@@ -234,6 +276,8 @@ VisionConfig loadVisionConfig(const std::string& path, std::string& warning) {
     return cfg;
 }
 
+// 启动前语义检查：返回第一个问题，由上层打印并终止初始化；不会修改传入配置。
+// 地图是否存在、HSV 分组、模板纹理等资源/后端检查还会在各模块 configure 中执行。
 bool validateVisionConfig(const VisionConfig& cfg, std::string& err) {
     err.clear();
     const auto fail = [&](const char* message) { err = message; return false; };
@@ -277,6 +321,7 @@ bool validateVisionConfig(const VisionConfig& cfg, std::string& err) {
         return fail("synthetic 地图/干扰/路线参数不合法");
     if (2.0 * S.routeMarginM >= std::min(L.fieldWidthM, L.fieldHeightM))
         return fail("synthetic.routeMarginM 过大，场内无法生成路线");
+    // 地图只配置像素宽度，高度按物理宽高比推导；两边都受限以避免异常内存分配。
     const double mapHeight = S.mapWidthPx * L.fieldHeightM / L.fieldWidthM;
     if (!(mapHeight >= 64.0 && mapHeight <= 8192.0))
         return fail("synthetic 地图高度必须在 64～8192 像素内");

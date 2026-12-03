@@ -1,3 +1,22 @@
+/**
+ * 无需摄像头的 C++ 回归测试入口：检查几何、配置、合成、账本及流水线契约。
+ * 【输入参数】
+ *   命令行第一个参数可选 geometry/config/synthetic/ledger/pipeline/localization/all，
+ *   默认 all；测试内部创建配置、图像、临时地图与内存输出端，不依赖正式相机。
+ * 【实现步骤】
+ *   1. geometry 用独立构造的相机与 OpenCV 投影验证 yaw、旋转、单应正负号和反投影。
+ *   2. config 检查默认值、字段读取、错误类型、缺失成组内参和非法范围。
+ *   3. synthetic 检查目标投影、局部随机数可复现、长路线边界与近距离稳定性。
+ *   4. ledger 检查同帧两个邻近目标不能互相合并、跨帧关联保持独立 ID。
+ *   5. pipeline 检查无定位有效性消息、零时间戳节流、时间倒退重置及标准去畸变。
+ *   6. localization 检查全局/跟踪调度、过期重定位、错误先验回退及遮挡失效。
+ * 【提供结果】
+ *   require/near 失败时抛出带说明的异常；main 打印 PASS 返回 0，失败打印原因返回 1。
+ *   CMake 将六组分别注册到 CTest，另用 vision_node --selftest 注册端到端自测。
+ * 【范围说明】
+ *   临时文件由对象析构清理；此处验证确定性行为和回归风险，不衡量真实场景泛化能力。
+ */
+
 #include <opencv2/calib3d.hpp>
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
@@ -18,6 +37,7 @@
 namespace {
 using namespace vision;
 
+// 轻量断言：任何失败立即终止当前测试组，由 main 输出原因并返回失败状态给 CTest。
 void require(bool condition, const std::string& message) {
     if (!condition) throw std::runtime_error(message);
 }
@@ -61,6 +81,7 @@ cv::Point2d referenceProjection(const cv::Point3d& point, const CameraPose& came
     return image.front();
 }
 
+// 通过独立解析相机和 OpenCV 投影验证，而非让被测合成器同时产生期望值和实际值。
 void geometryTests() {
     const auto intr = estimateIntrinsics(640, 480, 100);
     const GroundMapper mapper{0.002, 2.4};
@@ -101,6 +122,7 @@ void geometryTests() {
     require(!pose2DFromCamera(vertical).valid, "垂直光轴不能定义平面航向");
 }
 
+// 同时覆盖正常读取与拒绝错误输入，防止以后把配置错误误当成缺省值。
 void configTests() {
     auto cfg = defaultVisionConfig();
     std::string error;
@@ -130,6 +152,7 @@ void configTests() {
     }
 }
 
+// 分离无干扰投影检查与带干扰可复现检查，使失败能定位到几何或随机状态。
 void syntheticTests() {
     SyntheticScene scene;
     require(scene.buildFromImage(cv::Mat(120, 160, CV_8UC3, cv::Scalar(100, 100, 100))),
@@ -171,6 +194,7 @@ void syntheticTests() {
             "目标水平距离为零不能产生除零/整数溢出");
 }
 
+// 内存接收端代替网络/文件，检查流水线发出的实际消息，不依赖外部接收程序。
 class MemorySink final : public IResultSink {
 public:
     bool open(std::string&) override { return true; }
@@ -179,6 +203,7 @@ public:
     std::vector<std::string> lines;
 };
 
+// 两个相距小于合并半径的目标仍应在同一帧获得不同 ID，随后各自累计一票。
 void ledgerTests() {
     const auto camera = referenceCamera(deg2rad(90), deg2rad(35));
     const auto intr = estimateIntrinsics(640, 480, 100);
@@ -199,6 +224,7 @@ void ledgerTests() {
             touched[0].hits == 2 && touched[1].hits == 2, "跨帧关联必须一对一");
 }
 
+// 测试有效性和调度边界：第一帧时间 0、周期内帧、倒退时间，以及非零镜头畸变。
 void pipelineTests() {
     auto cfg = defaultVisionConfig();
     cfg.localizer.backend = cfg.detector.backend = "none";
@@ -244,6 +270,7 @@ void pipelineTests() {
     require(cv::norm(output.image, frame.bgr, cv::NORM_INF) > 0, "畸变配置确实生效");
 }
 
+// 使用显式给定的帧时间验证调度，避免测试结果受机器运行快慢影响。
 void localizationTests() {
     auto cfg = defaultVisionConfig();
     cfg.camera.width = 640;
@@ -297,6 +324,7 @@ void localizationTests() {
 
 }  // namespace
 
+// 一个进程可运行单组或全部组；正常退出码 0 让 CTest 判断通过，异常返回 1。
 int main(int argc, char** argv) {
     try {
         const std::string group = argc > 1 ? argv[1] : "all";

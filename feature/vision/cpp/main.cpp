@@ -1,3 +1,24 @@
+/**
+ * 程序入口与运行组织：把配置、输入源、视觉流水线和结果输出连接起来。
+ * 【输入参数】
+ *   默认读取 config/vision.json；命令行可覆盖 source、map、localizer、detector、
+ *   max-frames、dump、record、verbose；--selftest [帧数] 切换到固定合成基线自测。
+ *   source 可为摄像头索引、视频路径或 synthetic；相对路径以启动时工作目录为准。
+ * 【实现步骤】
+ *   1. 解析命令行，读取配置，以命令行覆盖配置，再执行统一合法性检查。
+ *   2. 普通运行时打开结果接收端；合成模式缺地图时生成一次临时地图。
+ *   3. 创建 FrameSource 和 Pipeline，逐帧读取、定位、检测、合并目标及发布结果。
+ *   4. 按 dumpEveryN 保存标注图片；输入结束或达到 maxFrames 后退出并清理临时地图。
+ *   5. 自测模式单独渲染固定可见目标的路径，将估计位姿与真值比较，统计检测命中。
+ * 【提供结果】
+ *   普通运行输出 JSON Lines，并可保存地图预览与标注帧；自测输出误差统计与 PASS/FAIL。
+ *   正常返回 0，配置/命令行部分错误返回 2，其余运行错误或捕获异常返回 1。
+ * 【使用限制】
+ *   当前通过保存图片查看效果，没有实时窗口；视频/合成源不按墙上时钟限速。
+ *   自测检测命中只统计“本帧有检测”，不能代替真实目标数据集上的精度、召回率评估。
+ *   阅读顺序建议：runMain → Pipeline::processFrame → 具体定位/检测后端。
+ */
+
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
 
@@ -24,6 +45,7 @@ namespace {
 
 constexpr const char* kTag = "main";
 
+// 这里只记录用户显式传入的覆盖项；帧数/日志的 -1 表示不覆盖 JSON 中已有值。
 struct Options {
     std::string configPath = "config/vision.json";
     std::string source;
@@ -50,6 +72,7 @@ struct TemporaryMap {
     }
 };
 
+// from_chars 要求整个字符串都消耗完，拒绝 abc、1x、小数、负数和整数溢出。
 int integerArgument(const char* text) {
     const std::string value(text);
     int result = 0;
@@ -77,6 +100,7 @@ void printUsage() {
         "  -h, --help          显示帮助\n");
 }
 
+// need 同时检查参数是否缺失并推进索引；这里只解析，配置组合是否合理在后面验证。
 bool parseArgs(int argc, char** argv, Options& opt) {
     for (int i = 1; i < argc; ++i) {
         const std::string a = argv[i];
@@ -120,6 +144,8 @@ bool parseArgs(int argc, char** argv, Options& opt) {
 }
 
 /// 自测：合成一张印刷地面 + 脚本运动，检查定位精度与识别召回。
+// 自测会覆盖部分用户配置以固定基线；不绑定结果接收端，只由内存输出检查链路。
+// 定位合格要求位置误差<30 毫米且航向误差<2 度，合格帧与检测命中帧都需达到 80%。
 int runSelftest(const vision::VisionConfig& baseCfg, int frames) {
     using namespace vision;
     std::printf("=== 自测：合成场地 %d 帧 ===\n", frames);
@@ -205,6 +231,7 @@ int runSelftest(const vision::VisionConfig& baseCfg, int frames) {
         if (!out.detections.empty()) detOk += 1;
     }
 
+    // 这里偶数样本取排序后中间偏上的元素；没有有效定位样本时用 -1 标记。
     auto median = [](std::vector<double> v) {
         if (v.empty()) return -1.0;
         std::sort(v.begin(), v.end());
@@ -224,6 +251,7 @@ int runSelftest(const vision::VisionConfig& baseCfg, int frames) {
 
 }  // namespace
 
+// 正常运行的装配入口：配置→输出端/地图→帧源→流水线→逐帧处理及可视化保存。
 int runMain(int argc, char** argv) {
     using namespace vision;
 
@@ -241,6 +269,7 @@ int runMain(int argc, char** argv) {
     VisionConfig cfg = loadVisionConfig(opt.configPath, warning);
     if (!warning.empty()) VLOG_WARN(kTag, "%s", warning.c_str());
 
+    // 覆盖优先级：命令行 > 文件字段 > 内置默认值；字符串留空表示不覆盖。
     if (!opt.source.empty()) cfg.runtime.source = opt.source;
     if (!opt.map.empty()) cfg.localizer.mapImage = opt.map;
     if (!opt.localizer.empty()) cfg.localizer.backend = opt.localizer;
@@ -249,6 +278,7 @@ int runMain(int argc, char** argv) {
     if (!opt.recordFile.empty()) cfg.publisher.file = opt.recordFile;
     if (opt.maxFrames >= 0) cfg.runtime.maxFrames = opt.maxFrames;
     if (opt.verbose >= 0) cfg.runtime.verbose = opt.verbose;
+    // 实际等级是 0 错误、1 警告、2 信息、3 调试；现有帮助文字对此描述较粗略。
     Log::setLevel(cfg.runtime.verbose);
 
     std::string validationError;
@@ -320,6 +350,7 @@ int runMain(int argc, char** argv) {
         VLOG_ERROR(kTag, "%s", err.c_str());
         return 1;
     }
+    // Pipeline 只借用 sink 指针；sink 在主函数作用域内存活，覆盖整个处理循环。
     pipeline.setMapSink(sink.get());
 
     int processed = 0;
@@ -330,6 +361,7 @@ int runMain(int argc, char** argv) {
         pipeline.processFrame(frame, out);
         if (out.hasPose) ++posed;
 
+        // 克隆后绘制，避免标注污染流水线处理图像；保存的是相机视图，不是俯视轨迹图。
         if (!cfg.runtime.dumpDir.empty() && frame.index % cfg.runtime.dumpEveryN == 0) {
             cv::Mat vis = out.image.empty() ? frame.bgr.clone() : out.image.clone();
             for (const auto& d : out.detections) {
@@ -368,6 +400,7 @@ int runMain(int argc, char** argv) {
     return 0;
 }
 
+// 统一捕获标准异常，让配置解析/OpenCV/文件系统等错误以日志和非零退出码呈现。
 int main(int argc, char** argv) {
     try {
         return runMain(argc, argv);

@@ -1,3 +1,21 @@
+/**
+ * 结果输出适配：将上层已组装的 JSON 行送到终端、文件或 UDP。
+ * 【输入参数】
+ *   makeSink 读取 publisher.stdout、file、udpHost、udpPort；publish 接收一条 JSON 文本。
+ *   本文件不接收图像、不解析定位参数，也不决定 pose/target/object 的业务字段。
+ * 【实现步骤】
+ *   1. 按配置创建接收端并放入 CompositeSink；至少配置一个接收端才能继续。
+ *   2. open 打开文件（追加模式）或创建 IPv4 UDP socket；组合端至少有一个成功即可。
+ *   3. publish 向各端分发：stdout/file 每条补换行并刷新，UDP 每条作为一个数据报发送。
+ *   4. 析构时关闭文件/socket；小型 JSON 工具负责数值格式及字符串转义。
+ * 【提供结果】
+ *   终端/文件得到 JSON Lines，UDP 得到不带补充换行的原始 JSON 数据报。
+ *   非有限数值序列化为 null，避免生成 NaN/Inf 这类非法 JSON 数字。
+ * 【使用限制】
+ *   UDP 为尽力发送，无握手、确认和重传；open 成功不代表远端在线或域名一定可解析。
+ *   发送返回值未对上层报告；文件父目录需预先存在；当前没有 TCP 实现。
+ */
+
 #include "ResultPublisher.h"
 
 #include <arpa/inet.h>
@@ -26,6 +44,7 @@ FileSink::~FileSink() {
     if (fp_) std::fclose(fp_);
 }
 
+// 追加模式保留已有结果；不自动创建父目录，文件打开失败通过 err 返回。
 bool FileSink::open(std::string& err) {
     if (fp_) return true;
     fp_ = std::fopen(path_.c_str(), "a");
@@ -47,6 +66,7 @@ UdpSink::~UdpSink() {
     if (fd_ >= 0) ::close(fd_);
 }
 
+// 这里只创建本地 socket，没有与接收端建立连接或验证其在线状态。
 bool UdpSink::open(std::string& err) {
     if (port_ <= 0) {
         err = "UDP 端口未配置（publisher.udpPort=0），跳过";
@@ -66,6 +86,7 @@ void UdpSink::publish(const std::string& jsonLine) {
     sockaddr_in addr{};
     addr.sin_family = AF_INET;
     addr.sin_port = htons(static_cast<uint16_t>(port_));
+    // 优先解析 IPv4 文本；主机名每条消息都做 DNS 查询，查询失败则放弃这条消息。
     if (::inet_pton(AF_INET, host_.c_str(), &addr.sin_addr) != 1) {
         addrinfo hints{};
         hints.ai_family = AF_INET;
@@ -79,6 +100,7 @@ void UdpSink::publish(const std::string& jsonLine) {
              sizeof(addr));
 }
 
+// 采用至少一个输出端可用的策略；其他端失败只记录警告，不能据此认为所有通道可用。
 bool CompositeSink::open(std::string& err) {
     bool anyOk = false;
     for (auto& s : sinks_) {
@@ -131,6 +153,7 @@ std::string jsonNumber(double value, int precision) {
 
 std::string jsonBool(bool value) { return value ? "true" : "false"; }
 
+// 对引号、反斜线与控制字符转义，防止标签/路径内容破坏 JSON 文本结构。
 std::string jsonString(const std::string& value) {
     std::string out;
     out.reserve(value.size() + 2);

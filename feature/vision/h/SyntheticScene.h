@@ -1,3 +1,15 @@
+/**
+ * 合成场景公共接口与逐帧渲染参数。
+ * 【职责与使用流程】
+ *   1. SyntheticOptions 描述干扰、相机高度/俯角、场地与椭圆目标；距离用米、pitchDeg 用度。
+ *   2. build 创建随机图案，buildFromImage 复用外部正射图；render 按已知位姿输出 BGR 和灰度画面。
+ *   3. projectPoint 使用理想针孔投影，writeSyntheticMap 保存纹理；syntheticOptions 从配置组装参数。
+ *   4. scriptedPose 将运行秒数转换成闭合矩形路线位姿，转角处航向瞬时改变，不含运动学求解。
+ *   5. 输出用于演示和测试；没有三维物理仿真，畸变需实拍验证；目标 x<0 是不绘制哨兵值。
+ * 【接口与实现】
+ *   本文件声明共享类型和接口；具体算法见同名 cpp（Log 为头文件内实现）。
+ */
+
 #pragma once
 
 #include <opencv2/core.hpp>
@@ -40,7 +52,7 @@ public:
     const cv::Mat& texture() const { return texture_; }
     cv::Size mapSize() const { return texture_.size(); }
 
-    /// 由相机位姿把世界点投到像素；失败返回 false。
+    /// 理想针孔投影，不应用镜头畸变；相机后方点返回 false，图外点仍可成功。
     static bool projectPoint(const cv::Point3d& world, const CameraPose& cam,
                              const CameraIntrinsics& camIntr, cv::Point2d& uv);
 

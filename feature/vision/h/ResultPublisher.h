@@ -1,3 +1,15 @@
+/**
+ * 输出端接口与 JSON 基础序列化声明。
+ * 【职责与使用流程】
+ *   1. makeSink 输入 PublisherConfig，创建 stdout、追加文件及可选 IPv4 UDP 输出端。
+ *   2. open 建立本地资源；publish 接收已序列化 JSON 文本；CompositeSink 将同一行分发给多个输出端。
+ *   3. 输出内容由 Pipeline 决定；jsonNumber/jsonBool/jsonString 仅负责合法文本格式。
+ *   4. open 返回 false 并填 err 代表初始化失败；组合端至少一个成功即可继续运行。
+ *   5. UDP 无可靠到达保证；文件/socket 随对象析构关闭，当前没有 TCP 输出实现。
+ * 【接口与实现】
+ *   本文件声明共享类型和接口；具体算法见同名 cpp（Log 为头文件内实现）。
+ */
+
 #pragma once
 
 #include <memory>
@@ -9,11 +21,12 @@
 
 namespace vision {
 
-/// 结果发放抽象：端口未定时先用 stdout（JSON Lines），定了换成 UDP/TCP 只改工厂。
+/// 结果发放抽象：现有 stdout/文件/UDP；新增协议需实现本接口并在工厂注册。
 class IResultSink {
 public:
     virtual ~IResultSink() = default;
     virtual bool open(std::string& err) = 0;
+    /// 传入一条不带尾部换行的 JSON；当前接口不向调用者返回发送/写入错误。
     virtual void publish(const std::string& jsonLine) = 0;
     virtual std::string describe() const = 0;
 };
