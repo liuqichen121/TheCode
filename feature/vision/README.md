@@ -112,7 +112,7 @@ cmake --build build -j8
 ctest --test-dir build --output-on-failure
 ```
 
-原 README 记录的合成自测结果（OpenCV 4.10，1280×720，2 mm/px 地图；本次文档修订未重新测量）：
+原 README 记录的合成自测结果（OpenCV 4.10，1280×720，2 mm/px 地图；以下保留历史记录，新一次干净构建与自测见第 1.1 节）：
 
 ```text
 定位成功  : 30/30 (100%)，误差中位 0.67 mm / 朝向 0.09 deg，最差 1.39 mm
@@ -132,6 +132,37 @@ SELFTEST PASS
 合成渲染与求解共享相机和地图模型，不能覆盖真实畸变、印刷伸缩、反光、滚动快门和安装误差。`--selftest` 将全局定位周期设为 0，不能据此验证默认周期的光流漂移；识别命中检查也不等价于多类别检测的 precision/recall。真实测试方案见第 9 节。
 
 依赖：C++20、CMake ≥ 3.16，以及包含 `opencv2/objdetect/aruco_detector.hpp` / `cv::aruco::ArucoDetector` API 的 OpenCV（建议先用已有验证记录的 4.10）。当前 CMake 只声明 OpenCV 4，旧版本未必具有所需 API。
+
+### 1.1 构建方式实测核验（2026-12-03）
+
+环境：Linux x86-64，CMake 4.5.0-rc1、GNU C++ 15.2.0、OpenCV 4.10.0。两个 ZIP 解压到独立临时目录，本地原型使用新的构建目录，未复用旧目标文件；未修改下载包或本地 CMake 标准设置。
+
+| 对象 | 实际验证 | 结果与边界 |
+| --- | --- | --- |
+| Cooperative-Ark-Vision 快照 `60a4240` | 原样执行 `bash shell/build.sh`，运行 `build/cooperative_ark_vision`，检查 CMake 缓存与编译选项 | 成功；本机链路为 CMake → Unix Makefiles → `/usr/bin/c++`（GCC），实际包含 `-std=c++17 -O3 -DNDEBUG -Wall -Wextra`。程序输出工程名及 OpenCV 4.10.0，只验证骨架构建/启动 |
+| Cooperative-Ark 快照 `319089f` | 检查全部归档文件与 README | 除 `.gitkeep` 外仅 README 和 `.gitignore`，没有 CMakeLists、源程序或构建脚本；“CMake（计划采用）”属实，目前不能实际编译主/从车 |
+| 当前本地原型 | CMake Release 干净构建，实际编译选项 `-std=c++20`，运行 CTest | 构建成功，`vision_selftest` 1/1 通过（30 帧，约 5.24 s） |
+| 本地原型 C++17 兼容性试验 | 复制 CMakeLists、cpp、h、config 到临时目录，仅将副本的 `CMAKE_CXX_STANDARD` 从 20 改为 17，重新配置/构建并运行 CTest | 实际使用 `-std=c++17`，构建成功，自测 1/1 通过（约 5.31 s）；说明当前代码在本机具备迁移基础，尚未完成仓库迁移或正式更改语言标准 |
+
+本次 C++20 原型合成测试：定位 30/30、检测命中 30/30，位置误差中位 1.46 mm、最差 5.21 mm，朝向误差中位 0.10°，`SELFTEST PASS`。与历史数值不同，不将合成结果当作实车精度保证。
+
+视觉仓库原始入口的复现方法（ZIP 解压后，在视觉仓库根目录执行）：
+
+```bash
+bash shell/build.sh
+./build/cooperative_ark_vision
+```
+
+本地原型干净构建的复现方法（在本地仓库根目录执行）：
+
+```bash
+cmake -S feature/vision -B feature/vision/build-verify \
+  -DCMAKE_BUILD_TYPE=Release -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+cmake --build feature/vision/build-verify --parallel 4
+ctest --test-dir feature/vision/build-verify --output-on-failure
+```
+
+本次生成的是 **x86-64 Linux 可执行文件**。两个快照未提供交叉编译 toolchain、sysroot、MCU 工具链、ROS 2/ament/colcon 配置或具体目标板部署入口；不能据此证明 i.MX95/NXP MCU 可直接运行。本次也没有验证最低 CMake 3.10/3.16 版本或其他编译器。clangd 仅用于编辑器分析，不参与程序编译。
 
 ## 2. 两个模块
 
@@ -245,7 +276,7 @@ vision_node --config config/vision.json [--source 0|video.mp4|synthetic]
 
 1. 记录并核对第 0.1 节快照版本；在功能/修复分支准备集成，通过 PR 审查，不直接提交稳定分支。
 2. 按第 0.3 节规划目录迁移，保持 camera、定位、检测、分类、位姿、坐标转换与通信边界；采用视觉仓库 `.clang-format`。本次仅更新计划，不执行搬迁和大范围格式化。
-3. 将原型迁移到 C++17 构建并运行已有自测，更新 CMake 源文件列表、OpenCV 组件和最低 API 版本；保持 `shell/build.sh` 与 `cooperative_ark_vision` 入口，输出编译数据库供 clangd 使用。不得仅修改标准数字而不验证。
+3. 将原型迁移到 C++17 构建并运行已有自测，更新 CMake 源文件列表、OpenCV 组件和最低 API 版本；保持 `shell/build.sh` 与 `cooperative_ark_vision` 入口，输出编译数据库供 clangd 使用。第 1.1 节已验证临时副本在本机的 C++17 构建/自测，但正式工程迁移、目标板工具链与迁移后回归仍待完成。
 4. 完成第 0.4 节的坐标/单位/时间/消息规范、传输选择与接口样例；明确 6DoF 的估计对象及验收方法。未确定的项目保留为待办，不自行写成团队已定方案。
 5. 在两仓库间完成固定样例的编解码与失效处理检查，再进入目标板实车联调；主从车独立构建，算法测试不依赖硬件驱动。
 
