@@ -2,7 +2,8 @@
 # 输入：C++17 编译器、CMake >=3.16、OpenCV >=4.7 及下面列出的组件。
 # 步骤：设置语言标准/编译数据库 → 查找 OpenCV → 构建 vision_core → 链接运行/测试/地图工具。
 # 结果：vision_node 运行视觉流程，vision_tests 执行测试，vision_make_map 生成地面纹理。
-# CTest 注册七项测试；VISION_GAZEBO_CHECKS 可选构建需要 Gazebo 开发库的集成检查工具。
+# CTest 基础七项，开启 VISION_WITH_GAZEBO 后增加图像/订阅测试；
+# VISION_GAZEBO_CHECKS 另可构建需要运行中世界的物理场景检查工具。
 # compile_commands.json 由 CMake 自动生成，供 clangd 获得真实头文件路径和编译参数。
 # 默认采用 Release；此脚本只定义构建规则，配置参数仍由运行时 JSON/命令行提供。
 

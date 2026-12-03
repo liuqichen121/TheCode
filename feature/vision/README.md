@@ -391,6 +391,7 @@ vision_node --config config/vision.json [--source 0|video.mp4|synthetic]
 | [main.cpp](cpp/main.cpp) | 开机负责人：读命令、加载参数、选择相机/合成输入、循环处理并保存预览 | 从 `runMain` 看启动顺序；`runSelftest` 是固定基线考试；最外层 main 负责把异常变成可读报错 |
 | [VisionConfig.h](h/VisionConfig.h) / [VisionConfig.cpp](cpp/VisionConfig.cpp) | 参数清单和检查员 | 定义 camera/localizer/detector/ledger/publisher/runtime/synthetic；加载 JSON，检查类型、范围和后端名称，拒绝不完整标定参数 |
 | [FrameSource.h](h/FrameSource.h) / [FrameSource.cpp](cpp/FrameSource.cpp) | 图像供应商 | 统一真实摄像头、视频回放和合成图片的输出；每帧含图像、编号和时间。摄像头请求配置分辨率，实际输入仍需核对 |
+| [GazeboFrameSource.h](h/GazeboFrameSource.h) / [GazeboFrameSource.cpp](cpp/GazeboFrameSource.cpp) | 仿真相机接线员 | 订阅图像，校验行跨度、通道和仿真时间，转换 BGR 并缓存最新帧；不读取世界真值，需可选 Gazebo 构建 |
 | [SyntheticScene.h](h/SyntheticScene.h) / [SyntheticScene.cpp](cpp/SyntheticScene.cpp) | 测试场地与虚拟相机 | 生成地图，将地图变成相机视角，画目标/遮挡，再加亮度变化、模糊和噪声。路线只描述位置，不模拟轮胎、转向、碰撞或机械臂 |
 | [Geometry.h](h/Geometry.h) / [Geometry.cpp](cpp/Geometry.cpp) | 尺子和坐标翻译员 | 将地图像素换成米、从图像几何估计相机位姿、把目标像素与指定高度平面求交；统一旋转矩阵和角度约定 |
 | [Localizer.h](h/Localizer.h) / [Localizer.cpp](cpp/Localizer.cpp) | 回答“我在哪里” | SIFT 全图匹配找位置，LK 在帧间接着跟；按输入时间定期校准，超过允许时长停止依赖旧跟踪。ArUco 是实验备用方案 |
@@ -399,6 +400,7 @@ vision_node --config config/vision.json [--source 0|video.mp4|synthetic]
 | [ResultPublisher.h](h/ResultPublisher.h) / [ResultPublisher.cpp](cpp/ResultPublisher.cpp) | 结果发货员 | 格式化 JSON，发往终端、文件或 UDP；文件资源退出时关闭。发送成功不等于电控已理解，正式协议仍待约定 |
 | [Log.h](h/Log.h) | 工作记录员 | 日志写 stderr，结果写 stdout/文件，避免把说明文字混入 JSON；显示量由 verbose 控制 |
 | [vision_tests.cpp](tests/vision_tests.cpp) | 回归检查员 | 用独立几何真值与错误场景检查算法，防止以后修改时重新出现同类问题；CTest 自动调用 |
+| [gazebo_input_tests.cpp](tests/gazebo_input_tests.cpp) | 仿真输入检查员 | 检查颜色和行末 padding、坏消息拒绝、超时、零时间戳及实际 Transport 发布订阅；无需运行 Gazebo 世界 |
 | [CMakeLists.txt](CMakeLists.txt) | 编译清单 | 指定 C++17、OpenCV 模块、主程序和测试程序，生成编译数据库供 clangd 分析 |
 | [.clangd](.clangd) | 编辑器索引入口 | 告诉 clangd 使用 build 中的真实编译参数，并覆盖父目录旧的 C++20 设置 |
 | [vision.json](config/vision.json) | 日常调整面板 | 改相机、定位、识别和合成场景；保存后重新启动程序生效，不用改 C++ 或重编译 |
@@ -456,4 +458,6 @@ ctest --test-dir build --output-on-failure
 
 新增可直接运行的 [Gazebo 场景与使用说明](gazebo/README.md)：3.2×2.4 米复杂代理图案地面、蓝色外围、黄色边线、红球目标和带 1280×720 摄像头的差速小车。仓库根目录执行 `./feature/vision/gazebo/run.sh`，点击三维视图后用方向键驾驶：上/下直行、左/右原地旋转，按 S 停车。按键保持上次速度，松键不自动停车。
 
-启动脚本隔离 ROS/Gazebo 动态库并固定 GUI 配置与通信分组。场地图案目前是可替换的测试代理，并非尚未公布的官方图案；地图 PNG 与定位坐标方向一致。连续接入 `vision_node` 的 Gazebo FrameSource 仍待实现；可选集成检查已通过订阅真实渲染图像调用现有定位/颜色检测，同时检查键盘映射和物理运动。
+启动脚本隔离 ROS/Gazebo 动态库并固定 GUI 配置与通信分组。场地图案目前是可替换的测试代理，并非尚未公布的官方图案；地图 PNG 与定位坐标方向一致。
+
+**连续视觉接口已接通：**场景运行后，另一个终端执行 `./feature/vision/gazebo/run_vision.sh`。脚本启用可选 `VISION_WITH_GAZEBO` 构建，以 `--source gazebo` 订阅相机，将 BGR 图像与仿真时间送入原有 Pipeline；默认结果追加到 `feature/vision/build-gazebo/results.jsonl`，标注图保存到 `feature/vision/build-gazebo/frames/`。只保留最新帧，跳过处理不及的中间画面；暂停时等帧，时间回退由流水线重置。地图、内参、话题和超时见 [仿真视觉配置](gazebo/vision.json)，连续接入与测试步骤见 [使用说明](gazebo/README.md)。输入层不使用世界真值进行定位。

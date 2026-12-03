@@ -133,12 +133,15 @@ void configTests() {
     cfg.localizer.backend = "typo";
     require(!validateVisionConfig(cfg, error), "拼错后端必须报告错误");
     TemporaryFile json;
-    json.write(R"({"synthetic":{"noiseSigma":8,"targetBgr":[1,2,3]},"runtime":{"dumpEveryN":1}})");
+    json.write(R"({"synthetic":{"noiseSigma":8,"targetBgr":[1,2,3]},"runtime":{"dumpEveryN":1},"gazebo":{"topic":"/test/camera","waitTimeoutMs":17}})");
     std::string warning;
     cfg = loadVisionConfig(json.path, warning);
     near(cfg.synthetic.noiseSigma, 8, 0, "读取合成参数");
     near(cfg.synthetic.targetBgr[2], 3, 0, "读取 BGR");
     require(cfg.runtime.dumpEveryN == 1, "读取保存间隔");
+    require(cfg.gazebo.topic == "/test/camera" && cfg.gazebo.waitTimeoutMs == 17, "读取 Gazebo 输入配置");
+    cfg.gazebo.waitTimeoutMs = -1;
+    require(!validateVisionConfig(cfg, error), "等帧超时不能是负数");
     for (const auto& bad : {
         R"({"synthetic":{"noiseSigma":"wrong"}})",
         R"({"camera":{"width":1.5}})",
