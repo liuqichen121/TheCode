@@ -1,5 +1,5 @@
 /**
- * 统一图像来源：让主循环以相同的 Frame 接口读取相机、视频和合成画面。
+ * 统一图像来源：让主循环以相同的 Frame 接口读取相机、视频、合成与 Gazebo 画面。
  * 【输入参数】
  *   runtime.source 优先；未指定时由 camera.useFile/file 或 camera.index 决定。
  *   camera.width/height/fps 用于请求相机参数或设置合成输出；合成模式还读取
@@ -27,6 +27,9 @@
 
 #include "Log.h"
 #include "SyntheticScene.h"
+#ifdef VISION_WITH_GAZEBO
+#include "GazeboFrameSource.h"
+#endif
 
 namespace vision {
 namespace {
@@ -148,6 +151,14 @@ std::unique_ptr<FrameSource> FrameSource::create(const VisionConfig& cfg, std::s
         } else {
             source = std::to_string(cfg.camera.index);
         }
+    }
+    if (source == "gazebo") {
+#ifdef VISION_WITH_GAZEBO
+        return makeGazeboFrameSource(cfg, err);
+#else
+        err = "当前构建未开启 Gazebo；使用 gazebo/run_vision.sh 或 CMake -DVISION_WITH_GAZEBO=ON";
+        return nullptr;
+#endif
     }
     if (source == "synthetic") {
         if (cv::norm(cfg.camera.intrinsics.dist) > 0.0) {

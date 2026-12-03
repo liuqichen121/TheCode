@@ -23,5 +23,12 @@ unset GZ_GUI_PLUGIN_PATH GZ_RENDERING_PLUGIN_PATH GZ_SIM_SERVER_CONFIG_PATH
 export PATH=/usr/local/bin:/usr/bin:/bin
 export GZ_PARTITION="${VISION_GZ_PARTITION:-vision_zh_ark}"
 gazebo_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-export GZ_SIM_RESOURCE_PATH="$gazebo_dir${GZ_SIM_RESOURCE_PATH:+:$GZ_SIM_RESOURCE_PATH}"
+export GZ_SIM_RESOURCE_PATH="$gazebo_dir/models:$gazebo_dir${GZ_SIM_RESOURCE_PATH:+:$GZ_SIM_RESOURCE_PATH}"
+# sdf 命令独立于模拟器，不会读取其资源查找回调；为离线校验另提供 SDF_PATH。
+export SDF_PATH="$gazebo_dir/worlds:$gazebo_dir/models${SDF_PATH:+:$SDF_PATH}"
+# 让视觉程序与工具共用同一套库搜索环境和分组，避免再次混用 ROS vendor 库。
+if [[ "${1:-}" == "--exec" ]]; then
+    shift
+    exec "$@"
+fi
 exec "$gz_launcher" "$@"

@@ -3,7 +3,7 @@
  * 【输入参数】
  *   默认读取 config/vision.json；命令行可覆盖 source、map、localizer、detector、
  *   max-frames、dump、record、verbose；--selftest [帧数] 切换到固定合成基线自测。
- *   source 可为摄像头索引、视频路径或 synthetic；相对路径以启动时工作目录为准。
+ *   source 可为摄像头索引、视频路径、synthetic 或可选 gazebo；相对路径按工作目录解释。
  * 【实现步骤】
  *   1. 解析命令行，读取配置，以命令行覆盖配置，再执行统一合法性检查。
  *   2. 普通运行时打开结果接收端；合成模式缺地图时生成一次临时地图。
@@ -88,7 +88,7 @@ void printUsage() {
         "\n"
         "用法: vision_node [选项]\n"
         "  --config <path>     配置文件 (默认 config/vision.json)\n"
-        "  --source <s>        帧源：摄像头索引(0) / 视频路径 / synthetic\n"
+        "  --source <s>        帧源：摄像头索引(0) / 视频路径 / synthetic / gazebo\n"
         "  --map <path>        覆盖地面图案地图\n"
         "  --localizer <b>     floor_pattern | aruco | none\n"
         "  --detector <b>      color | template | none\n"

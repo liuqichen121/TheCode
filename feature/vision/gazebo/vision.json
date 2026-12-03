@@ -1,0 +1,20 @@
+{
+  "camera": {
+    "width": 1280, "height": 720, "fps": 30, "hfovDeg": 100.0,
+    "fx": 537.0237639534592, "fy": 537.0237639534592, "cx": 640.0, "cy": 360.0,
+    "dist": [0, 0, 0, 0, 0]
+  },
+  "gazebo": {"topic": "/vision_car/camera", "waitTimeoutMs": 0},
+  "localizer": {
+    "backend": "floor_pattern", "mapImage": "gazebo/materials/textures/complex_map.png",
+    "fieldWidthM": 3.2, "fieldHeightM": 2.4, "cameraHeightM": 0.5,
+    "periodMs": 200, "maxTrackAgeMs": 1000
+  },
+  "detector": {"backend": "color", "label": "target_proxy", "periodMs": 100},
+  "ledger": {"enabled": true, "targetHeightM": 0.06},
+  "publisher": {"stdout": true, "file": "build-gazebo/results.jsonl"},
+  "runtime": {
+    "source": "gazebo", "verbose": 2, "maxFrames": 0,
+    "dumpDir": "build-gazebo/frames", "dumpEveryN": 10
+  }
+}

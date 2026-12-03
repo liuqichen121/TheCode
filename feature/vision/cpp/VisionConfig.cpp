@@ -4,7 +4,8 @@
  *   camera：视频源、分辨率、帧率、HFOV、标定内参及畸变；localizer：地图、场地尺寸、
  *   特征匹配与跟踪阈值；aruco：标签布局；detector：颜色或模板检测参数；
  *   ledger：跨帧合并参数；publisher：输出目的地；runtime：运行和保存参数；
- *   synthetic：合成场景、干扰、运动路线与目标参数。路径按进程工作目录解释。
+ *   synthetic：合成场景、干扰、运动路线与目标参数；gazebo：相机话题与等待超时。
+ *   路径按进程工作目录解释。
  * 【实现步骤】
  *   1. defaultVisionConfig 创建默认值，并按 HFOV 估算内参、设置红色 HSV 门限。
  *   2. loadVisionConfig 用 OpenCV FileStorage 读取各组字段：缺失字段保留默认值，
@@ -271,6 +272,11 @@ VisionConfig loadVisionConfig(const std::string& path, std::string& warning) {
         S.targetBgr = {color[0], color[1], color[2]};
     }
 
+    // Gazebo 图像输入不读取场地真值；超时按真实时间计算，不受仿真暂停影响。
+    const auto gz = fs["gazebo"];
+    cfg.gazebo.topic = readString(gz, "topic", cfg.gazebo.topic);
+    cfg.gazebo.waitTimeoutMs = readInt(gz, "waitTimeoutMs", cfg.gazebo.waitTimeoutMs);
+
     VLOG_INFO(kTag, "loaded %s (backend=%s/%s)", path.c_str(),
               cfg.localizer.backend.c_str(), cfg.detector.backend.c_str());
     return cfg;
@@ -284,6 +290,8 @@ bool validateVisionConfig(const VisionConfig& cfg, std::string& err) {
     const auto positive = [](double value) { return std::isfinite(value) && value > 0.0; };
     const auto nonnegative = [](double value) { return std::isfinite(value) && value >= 0.0; };
     const auto& C = cfg.camera;
+    if (cfg.gazebo.topic.size() < 2 || cfg.gazebo.topic.front() != '/' || cfg.gazebo.waitTimeoutMs < 0)
+        return fail("gazebo.topic 须为绝对话题，waitTimeoutMs 须非负（0 无限等待）");
     if (C.width <= 0 || C.height <= 0 || C.fps <= 0 || !positive(C.hfovDeg) || C.hfovDeg >= 179.0)
         return fail("camera 分辨率/帧率必须为正，hfovDeg 必须在 (0,179) 内");
     if (!positive(C.intrinsics.fx) || !positive(C.intrinsics.fy) ||

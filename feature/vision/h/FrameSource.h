@@ -29,11 +29,12 @@ struct Frame {
     Pose2D groundTruth;  ///< 仅合成源提供
 };
 
-/// 取帧抽象：摄像头 / 视频文件 / 合成场景。
+/// 取帧抽象：摄像头 / 视频文件 / 合成场景 / 可选 Gazebo 相机。
 class FrameSource {
 public:
     virtual ~FrameSource() = default;
-    /// 成功后填写 frame；false 包含输入结束/断流/渲染失败，不自动重连。
+    /// 成功后填写 frame；false 包含输入结束/断流/渲染失败。
+    /// Gazebo 源在等待超时或收到错误格式时抛异常，避免主程序误报正常完成。
     virtual bool read(Frame& frame) = 0;
     virtual cv::Size size() const = 0;
     virtual std::string describe() const = 0;

@@ -1,7 +1,7 @@
 /**
  * 视觉模块的配置数据结构、默认值与加载/校验接口。
  * 【职责与使用流程】
- *   1. VisionConfig 聚合 camera、localizer、aruco、detector、ledger、publisher、runtime、synthetic 八组参数。
+ *   1. VisionConfig 聚合相机、定位、检测、输出、仿真等参数；gazebo 分组控制话题和等帧超时。
  *   2. 结构体成员初值描述单字段默认值；defaultVisionConfig 还会计算匹配分辨率的内参并填 HSV。
  *   3. loadVisionConfig 读取 JSON 并返回结构；命令行覆盖之后调用 validateVisionConfig 完成语义检查。
  *   4. 读取阶段对字段类型错误抛异常；warning 为可继续运行的提示；校验阶段以 bool/err 返回结果。
@@ -126,6 +126,12 @@ struct SyntheticConfig {
     cv::Scalar targetBgr{40, 60, 200};  ///< 通道顺序是蓝、绿、红，每个范围 0～255
 };
 
+/// Gazebo 输入：使用相机消息的仿真时间，不订阅世界真值作为定位输入。
+struct GazeboConfig {
+    std::string topic = "/vision_car/camera";  ///< gz.msgs.Image 图像话题
+    int waitTimeoutMs = 30000;               ///< 等待下一张图的墙钟超时；0 无限等待（便于长时间暂停）
+};
+
 struct VisionConfig {
     CameraConfig camera;
     LocalizerConfig localizer;
@@ -135,6 +141,7 @@ struct VisionConfig {
     PublisherConfig publisher;
     RuntimeConfig runtime;
     SyntheticConfig synthetic;
+    GazeboConfig gazebo;
 };
 
 /// 读取 JSON；缺失标定参数时设置 warning，文件或字段类型错误时抛出异常。
