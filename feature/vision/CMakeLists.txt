@@ -47,6 +47,10 @@ endif()
 add_executable(vision_node cpp/main.cpp)
 target_link_libraries(vision_node PRIVATE vision_core)
 
+# 为 Gazebo 生成可重复的代理场地图案；不依赖 Gazebo，因此普通构建也能使用。
+add_executable(vision_make_map tools/make_gazebo_map.cpp)
+target_link_libraries(vision_make_map PRIVATE vision_core)
+
 # 六组针对性回归测试与一个合成端到端自测；均无需连接摄像头。
 enable_testing()
 add_executable(vision_tests tests/vision_tests.cpp)
