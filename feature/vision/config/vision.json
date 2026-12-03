@@ -1,9 +1,11 @@
 {
   "camera": {
+    "//":"摄像机配置",
     "index": 0,
     "width": 1280,
     "height": 720,
     "fps": 30,
+    "//":"水平场视角",
     "hfovDeg": 100.0,
     "useFile": false,
     "file": ""
