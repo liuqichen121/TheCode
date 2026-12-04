@@ -81,6 +81,18 @@ if(VISION_GAZEBO_CHECKS)
         gz-transport::gz-transport gz-msgs::gz-msgs)
 endif()
 
+# 可见的仿真摆位/光心调试面板，真值仅用于显示和显式协同测试，不进入视觉算法。
+option(VISION_SIM_CONSOLE "Build the optional Qt/Gazebo fleet control panel" OFF)
+if(VISION_SIM_CONSOLE)
+    find_package(Qt6 REQUIRED COMPONENTS Widgets)
+    find_package(gz-transport REQUIRED)
+    find_package(gz-msgs REQUIRED)
+    find_package(gz-math REQUIRED)
+    add_executable(vision_sim_console gazebo/tools/fleet_console.cpp)
+    target_link_libraries(vision_sim_console PRIVATE vision_core Qt6::Widgets
+        gz-transport::gz-transport gz-msgs::gz-msgs gz-math::gz-math)
+endif()
+
 # 六组针对性回归测试与一个合成端到端自测；均无需连接摄像头。
 enable_testing()
 if(VISION_WITH_GAZEBO)

@@ -54,6 +54,7 @@ struct LocalizerConfig {
     double queryScale = 1.0;                ///< 全局查询图缩放(0,1]；匹配点还原到原像素，光流保持原图
     double siftContrastThreshold = 0.04;    ///< 降低可保留云层等低对比纹理；过低会增加噪声特征
     int mapGridSize = 0;                    ///< 地图横向网格数；0沿用全图最强特征，>0分区分配特征预算
+    double mapFeatureScale = 1.0;           ///< 初始化提特征前放大地图，改善低位近景尺度匹配；点坐标还原
     double ratio = 0.80;                    ///< 最近邻/次近邻距离比上限，小值筛选更严格
     double ransacPx = 3.0;                  ///< 全局单应内点的图像重投影距离门限（像素）
     int minInliers = 15;                    ///< 接受全局定位的最低一致点数

@@ -3,9 +3,9 @@
     "width": 1280,
     "height": 720,
     "fps": 30,
-    "hfovDeg": 100,
-    "fx": 537.0237639534593,
-    "fy": 537.0237639534593,
+    "hfovDeg": 120,
+    "fx": 369.5041722813606,
+    "fy": 369.5041722813606,
     "cx": 640,
     "cy": 360,
     "dist": [
@@ -25,13 +25,15 @@
     "mapImage": "gazebo/materials/textures/complex_map.png",
     "fieldWidthM": 3.2,
     "fieldHeightM": 2.4,
-    "cameraHeightM": 0.2,
+    "cameraHeightM": 0.1,
     "periodMs": 500,
     "maxTrackAgeMs": 1500,
-    "heightToleranceM": 0.06,
+    "heightToleranceM": 0.03,
     "queryScale": 0.5,
-    "siftContrastThreshold": 0.015,
-    "mapGridSize": 8
+    "siftContrastThreshold": 0.01,
+    "mapGridSize": 16,
+    "siftFeatures": 20000,
+    "mapFeatureScale": 2
   },
   "detector": {
     "backend": "color",

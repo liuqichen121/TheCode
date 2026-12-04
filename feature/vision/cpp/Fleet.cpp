@@ -25,6 +25,8 @@
 #include <cctype>
 #include <cmath>
 #include <stdexcept>
+#include <map>
+#include <iomanip>
 
 namespace vision { namespace {
 using Clock=std::chrono::steady_clock;
@@ -43,10 +45,31 @@ struct Socket {int fd=-1;~Socket(){if(fd>=0)::close(fd);}};
 // 串行写结果，避免两个处理线程把JSON行交错。文件在主线程打开，生命周期覆盖所有工作线程。
 class Output {
     std::mutex mutex;std::ofstream file;
+    int summaryMs;
+    std::map<std::string, Clock::time_point> lastPrinted;
 public:
-    explicit Output(const std::string& path){if(!path.empty()){file.open(path);require(file.good(),"无法打开fleet输出文件");}}
-    void write(const std::string& line){std::lock_guard<std::mutex> lock(mutex);std::cout<<line<<'\n';
-        if(file.is_open()){file<<line<<'\n';file.flush();}}
+    explicit Output(const std::string& path, int period):summaryMs(period){if(!path.empty()){file.open(path);require(file.good(),"无法打开fleet输出文件");}}
+    void write(const std::string& line){std::lock_guard<std::mutex> lock(mutex);
+        if(file.is_open()){file<<line<<'\n';file.flush();}
+        if(summaryMs==0){std::cout<<line<<std::endl;return;}
+        // 文件保留完整JSONL，终端只按每车/协同分别节流，避免60Hz消息淹没定位属性。
+        cv::FileStorage message(line, cv::FileStorage::READ|cv::FileStorage::MEMORY|cv::FileStorage::FORMAT_JSON);
+        auto m=message.root();auto type=str(m,"type");
+        if(type!="pose"&&type!="cooperative_pose")return;
+        auto id=type=="pose"?str(m,"vehicle_id"):"COOP";
+        auto now=Clock::now();if(now-lastPrinted[id]<std::chrono::milliseconds(summaryMs))return;
+        lastPrinted[id]=now;std::cout<<std::fixed<<std::setprecision(3)<<"["<<id<<"] ";
+        if(type=="pose"){
+            auto value=m["valid"];
+            const bool ok=value.isString()?static_cast<std::string>(value)=="true":static_cast<int>(value)!=0;
+            if(!ok)std::cout<<"定位无效（未沿用旧坐标）";
+            else std::cout<<"x="<<num(m,"x",0)<<"m y="<<num(m,"y",0)<<"m yaw="<<num(m,"yaw_deg",0)
+                <<"deg conf="<<num(m,"confidence",0)<<" inliers="<<static_cast<int>(num(m,"inliers",0))
+                <<" latency="<<num(m,"latency_ms",0)<<"ms";
+        }else {auto status=str(m,"status");std::cout<<"status="<<status<<" range="<<num(m,"distance_m",0)<<"m residual="<<num(m,"residual_m",0)<<"m";
+            if(status=="stale_input")std::cout<<" （测距或视觉已过期，等待新数据）";}
+        std::cout<<std::endl;
+    }
 };
 struct TaggedSink final:IResultSink {
     Output& output;std::string id;
@@ -88,7 +111,7 @@ int runFleet(int argc,char** argv){
     options.maxResidualM=num(constraints,"maxResidualM",.5);
     options.maxCorrectionM=num(constraints,"maxCorrectionM",.15);
     require(options.visualSigmaM>0&&options.maxResidualM>0&&options.maxCorrectionM>0,"constraint尺度必须为正");
-    Output output(str(root,"outputFile"));std::array<Vehicle,2> cars;
+    Output output(str(root,"outputFile"),integer(root,"terminalSummaryMs",0,0,10000));std::array<Vehicle,2> cars;
     for(int i=0;i<2;++i){auto node=list[i];auto& car=cars[i];car.id=str(node,"id");
         require(!car.id.empty()&&std::all_of(car.id.begin(),car.id.end(),[](unsigned char c){return std::isalnum(c)||c=='_'||c=='-';}),"车辆ID仅允许字母数字下划线及连字符");
         std::string warning,error;car.cfg=loadVisionConfig(str(node,"config"),warning);

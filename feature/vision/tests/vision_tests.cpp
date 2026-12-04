@@ -338,6 +338,12 @@ void localizationTests() {
     require(std::hypot(result.pose.x - frame.groundTruth.x,
                        result.pose.y - frame.groundTruth.y) < 0.03,
             "地图分区不能破坏描述子与坐标的对应关系");
+    cfg.localizer.mapFeatureScale = 2.0;
+    require(localizer.configure(cfg, cfg.camera.intrinsics, error), error);
+    require(localizer.process(gray, nullptr, result, 0), "放大参考地图后应能恢复全局位姿");
+    require(std::hypot(result.pose.x - frame.groundTruth.x,
+                       result.pose.y - frame.groundTruth.y) < 0.03,
+            "地图特征放大后坐标必须还原，米制尺度不能翻倍");
     cfg.localizer.fieldHeightM = 3.2;
     require(!localizer.configure(cfg, cfg.camera.intrinsics, error), "不等比例地图不得静默定位");
 }

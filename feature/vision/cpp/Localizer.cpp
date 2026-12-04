@@ -121,32 +121,41 @@ bool FloorPatternLocalizer::configure(const VisionConfig& cfg,
         cv::makePtr<cv::flann::SearchParams>(64));
 
     std::vector<cv::KeyPoint> kp;
+    // 10cm近景会放大原印刷像素；仅在初始化时放大地图提特征，描述子保留此尺度，
+    // 地图匹配点稍后还原到原像素坐标。场地米/像素比例不随这个工作图改变。
+    cv::Mat featureMap = mapGray_;
+    if (cfg_.mapFeatureScale > 1.0)
+        cv::resize(mapGray_, featureMap, {}, cfg_.mapFeatureScale, cfg_.mapFeatureScale, cv::INTER_CUBIC);
     if (cfg_.mapGridSize > 0) {
         // 波浪等高对比区域会占满全图前N个特征，导致云层几乎没有地图参照。
         // 先检测候选，各网格保留响应最好的配额，再将空余预算分给其余强特征。
         auto mapSift = cv::SIFT::create(0, 3, cfg_.siftContrastThreshold);
         std::vector<cv::KeyPoint> candidates;
-        mapSift->detect(mapGray_, candidates);
+        mapSift->detect(featureMap, candidates);
         std::sort(candidates.begin(), candidates.end(), [](const auto& a, const auto& b) {
             return a.response > b.response;
         });
         const int cols = cfg_.mapGridSize;
-        const int rows = std::max(1, static_cast<int>(std::lround(cols * mapGray_.rows / double(mapGray_.cols))));
+        const int rows = std::max(1, static_cast<int>(std::lround(cols * featureMap.rows / double(featureMap.cols))));
         const int quota = cfg_.siftFeatures / (rows * cols);
         std::vector<int> counts(rows * cols, 0);
         std::vector<bool> selected(candidates.size(), false);
         for (size_t i = 0; i < candidates.size() && kp.size() < static_cast<size_t>(cfg_.siftFeatures); ++i) {
             const auto& point = candidates[i];
-            const int col = std::clamp(static_cast<int>(point.pt.x * cols / mapGray_.cols), 0, cols-1);
-            const int row = std::clamp(static_cast<int>(point.pt.y * rows / mapGray_.rows), 0, rows-1);
+            const int col = std::clamp(static_cast<int>(point.pt.x * cols / featureMap.cols), 0, cols-1);
+            const int row = std::clamp(static_cast<int>(point.pt.y * rows / featureMap.rows), 0, rows-1);
             if (counts[row * cols + col] >= quota) continue;
             ++counts[row * cols + col]; selected[i] = true; kp.push_back(point);
         }
         for (size_t i = 0; i < candidates.size() && kp.size() < static_cast<size_t>(cfg_.siftFeatures); ++i)
             if (!selected[i]) kp.push_back(candidates[i]);
-        sift_->compute(mapGray_, kp, descriptors_);
+        sift_->compute(featureMap, kp, descriptors_);
     } else {
-        sift_->detectAndCompute(mapGray_, cv::noArray(), kp, descriptors_);
+        sift_->detectAndCompute(featureMap, cv::noArray(), kp, descriptors_);
+    }
+    for (auto& point : kp) {
+        point.pt.x *= static_cast<float>(mapGray_.cols) / featureMap.cols;
+        point.pt.y *= static_cast<float>(mapGray_.rows) / featureMap.rows;
     }
     keypointMapPx_.reserve(kp.size());
     for (const auto& k : kp) keypointMapPx_.push_back(k.pt);

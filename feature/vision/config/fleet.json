@@ -19,7 +19,7 @@
       "rangeOffset": [
         -0.15,
         0,
-        -0.08
+        0.02
       ]
     },
     {
@@ -28,8 +28,17 @@
       "rangeOffset": [
         -0.15,
         0,
-        -0.08
+        0.02
       ]
     }
-  ]
+  ],
+  "terminalSummaryMs": 500,
+  "simulation": {
+    "cameraOffset": [
+      0.15,
+      0,
+      0.06
+    ],
+    "cameraPitchDeg": 65
+  }
 }
