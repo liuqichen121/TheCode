@@ -225,6 +225,11 @@ VisionConfig loadVisionConfig(const std::string& path, std::string& warning) {
     D.maxAreaPx = readDouble(det, "maxAreaPx", D.maxAreaPx);
     D.templateImage = readString(det, "templateImage", D.templateImage);
     D.templateMinInliers = readDouble(det, "templateMinInliers", D.templateMinInliers);
+    D.model = readString(det, "model", D.model);
+    D.classesFile = readString(det, "classesFile", D.classesFile);
+    D.inputSize = readInt(det, "inputSize", D.inputSize);
+    D.confidenceThreshold = readDouble(det, "confidenceThreshold", D.confidenceThreshold);
+    D.nmsThreshold = readDouble(det, "nmsThreshold", D.nmsThreshold);
     const auto hsv = readIntArray(det, "hsv");
     if (!hsv.empty()) D.hsv = hsv;
 
@@ -311,11 +316,17 @@ bool validateVisionConfig(const VisionConfig& cfg, std::string& err) {
         return fail("camera 内参必须有限，fx/fy 必须为正");
     for (double d : C.intrinsics.dist.val)
         if (!std::isfinite(d)) return fail("camera.dist 必须为有限数");
+    const auto& D = cfg.detector;
+    if (D.backend == "yolo" && (D.model.empty() || D.classesFile.empty() ||
+        D.inputSize < 32 || D.inputSize > 2048 || D.inputSize % 32 != 0 ||
+        !(D.confidenceThreshold > 0 && D.confidenceThreshold < 1) ||
+        !(D.nmsThreshold > 0 && D.nmsThreshold < 1)))
+        return fail("YOLO须配置model/classesFile，inputSize为32倍数，confidenceThreshold/nmsThreshold在(0,1)");
     const auto& L = cfg.localizer;
     if (L.backend != "floor_pattern" && L.backend != "aruco" && L.backend != "none")
         return fail("未知 localizer.backend");
     if (cfg.detector.backend != "color" && cfg.detector.backend != "template" &&
-        cfg.detector.backend != "none") return fail("未知 detector.backend");
+        cfg.detector.backend != "yolo" && cfg.detector.backend != "none") return fail("未知 detector.backend");
     if (!positive(L.fieldWidthM) || !positive(L.fieldHeightM) || !positive(L.cameraHeightM) ||
         !positive(L.heightToleranceM) || !std::isfinite(L.searchRadiusM))
         return fail("localizer 场地尺寸、相机高度和高度容差必须为正且有限");

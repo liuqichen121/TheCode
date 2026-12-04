@@ -54,7 +54,12 @@
       60
     ],
     "templateImage": "config/template.png",
-    "templateMinInliers": 12
+    "templateMinInliers": 12,
+    "model": "models/dolls.onnx",
+    "classesFile": "models/dolls.names",
+    "inputSize": 640,
+    "confidenceThreshold": 0.35,
+    "nmsThreshold": 0.45
   },
   "ledger": {
     "enabled": true,
@@ -83,7 +88,7 @@
     "blurSigma": 1,
     "noiseSigma": 2,
     "lightGradient": 0.3,
-    "pitchDeg": 65,
+    "pitchDeg": 35,
     "speedMps": 0.2,
     "routeMarginM": 0.4,
     "targetEnabled": true,

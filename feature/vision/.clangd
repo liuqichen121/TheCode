@@ -5,6 +5,6 @@ CompileFlags:
 ---
 # Gazebo 专用代码使用可选构建的真实参数，不要求普通构建安装 Gazebo 依赖。
 If:
-  PathMatch: (cpp/GazeboFrameSource\.cpp|h/GazeboFrameSource\.h|tests/gazebo_input_tests\.cpp|gazebo/tests/.*)
+  PathMatch: (cpp/GazeboFrameSource\.cpp|h/GazeboFrameSource\.h|tests/gazebo_input_tests\.cpp|gazebo/(tests|tools)/.*)
 CompileFlags:
   CompilationDatabase: build-gazebo

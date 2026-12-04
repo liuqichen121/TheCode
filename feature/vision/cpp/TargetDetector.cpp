@@ -16,7 +16,7 @@
  * 【使用限制】
  *   label 由配置统一赋值；颜色检测不能分辨动物类别，模板后端每帧最多输出一个实例。
  *   confidence 为启发式分数，非分类概率；模板法更适合有纹理、近似平面的外观。
- *   本文件没有训练模型推理，也不计算目标场地坐标。
+ *   YOLO 推理实现在 YoloDetector.cpp；此文件不计算目标场地坐标。
  */
 
 #include "TargetDetector.h"
@@ -218,6 +218,7 @@ bool TemplateTargetDetector::detect(const cv::Mat& bgr, std::vector<TargetDetect
 
 // 工厂只负责实例化；未知名称会落到空检测器，因此上层须先执行统一配置校验。
 std::unique_ptr<ITargetDetector> makeDetector(const std::string& backend) {
+    if (backend == "yolo") return std::make_unique<YoloTargetDetector>();
     if (backend == "color") return std::make_unique<ColorTargetDetector>();
     if (backend == "template") return std::make_unique<TemplateTargetDetector>();
     return std::make_unique<NullDetector>();

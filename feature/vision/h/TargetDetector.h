@@ -14,6 +14,7 @@
 
 #include <opencv2/core.hpp>
 #include <opencv2/features2d.hpp>
+#include <opencv2/dnn.hpp>
 
 #include <memory>
 #include <string>
@@ -69,6 +70,22 @@ private:
     cv::Mat templateDesc_;
     cv::Ptr<cv::SIFT> sift_;
     cv::Ptr<cv::FlannBasedMatcher> matcher_;
+};
+
+/// YOLO ONNX 检测：一次加载网络，每车独立实例，CPU 推理；坐标还原到原图。
+class YoloTargetDetector final : public ITargetDetector {
+public:
+    bool configure(const VisionConfig& cfg, std::string& err) override;
+    bool detect(const cv::Mat& bgr, std::vector<TargetDetection>& out) override;
+    std::string name() const override { return "yolo"; }
+    // 独立后处理入口便于验证张量布局、letterbox还原和按类别NMS。
+    static std::vector<TargetDetection> decode(const cv::Mat& output,
+        const std::vector<std::string>& classes, const DetectorConfig& cfg,
+        cv::Size original, cv::Size resized, cv::Point padding);
+private:
+    DetectorConfig cfg_;
+    cv::dnn::Net net_;
+    std::vector<std::string> classes_;
 };
 
 /// 空检测器：目标样式完全未定时占位，保证链路可运行。

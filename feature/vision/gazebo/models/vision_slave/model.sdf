@@ -83,7 +83,7 @@
     <joint name="front_support_fixed" type="fixed"><parent>chassis</parent><child>front_support</child></joint>
     <joint name="rear_support_fixed" type="fixed"><parent>chassis</parent><child>rear_support</child></joint>
     <link name="camera_mount">
-      <pose>0.15 0 0.06 0 1.1344640138 0</pose>
+      <pose>0.15 0 0.06 0 0.6108652382 0</pose>
       <inertial><mass>0.05</mass><inertia><ixx>0.00002</ixx><iyy>0.00002</iyy><izz>0.00002</izz></inertia></inertial>
       <!-- 光心放在镜头前端，外壳整体退到相机局部-x，避免镜头从盒子内部拍摄。 -->
       <visual name="housing_visual">

@@ -38,7 +38,12 @@
   "detector": {
     "backend": "color",
     "label": "target_proxy",
-    "periodMs": 100
+    "periodMs": 100,
+    "model": "models/dolls.onnx",
+    "classesFile": "models/dolls.names",
+    "inputSize": 640,
+    "confidenceThreshold": 0.35,
+    "nmsThreshold": 0.45
   },
   "ledger": {
     "enabled": true,

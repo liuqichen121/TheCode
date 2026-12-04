@@ -22,7 +22,7 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
 endif()
 
 find_package(OpenCV 4.7 REQUIRED COMPONENTS
-    core imgproc imgcodecs videoio video calib3d features2d flann objdetect)
+    core imgproc imgcodecs videoio video calib3d features2d flann objdetect dnn)
 
 # 公共算法只编译进库，入口和测试共用同一实现，避免复制算法代码。
 add_library(vision_core STATIC
@@ -31,6 +31,7 @@ add_library(vision_core STATIC
     cpp/FrameSource.cpp
     cpp/Localizer.cpp
     cpp/TargetDetector.cpp
+    cpp/YoloDetector.cpp
     cpp/ResultPublisher.cpp
     cpp/SyntheticScene.cpp
     cpp/Pipeline.cpp

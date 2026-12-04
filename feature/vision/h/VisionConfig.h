@@ -76,13 +76,19 @@ struct ArucoConfig {
 
 /// 目标识别配置。
 struct DetectorConfig {
-    std::string backend = "color";  ///< color | template | none
+    std::string backend = "color";  ///< color | template | yolo | none
     int periodMs = 100;                     ///< Pipeline 的检测调用间隔；0 每帧运行
     std::string label = "target";          ///< 统一输出标签，不是训练得到的类别集合
     double minAreaPx = 300.0;               ///< 最小面积：颜色看轮廓，模板看外接框，单位 px²
     double maxAreaPx = 200000.0;            ///< 最大面积，过滤大块背景误检
     /// 扁平 HSV 门限：hmin,hmax,smin,vmin 每 4 个一组
     std::vector<int> hsv;
+    // YOLOv8/YOLO11 detect ONNX：固定 batch=1、无内置 NMS、FP32；不支持分割/姿态输出。
+    std::string model;                      ///< ONNX 路径，相对工作目录
+    std::string classesFile;                ///< UTF-8 每行一个类别，顺序须与训练 names 一致
+    int inputSize = 640;                    ///< 正方形网络输入，须与导出 imgsz 一致
+    double confidenceThreshold = 0.35;      ///< 保留候选的类别分数下限
+    double nmsThreshold = 0.45;             ///< 同类别框的 IoU 抑制阈值
     std::string templateImage;              ///< 模板后端的参考图路径，需要明显纹理
     double templateMinInliers = 12;         ///< 模板单应所需最少内点，使用时转换成整数
 };

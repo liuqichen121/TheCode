@@ -298,6 +298,8 @@ void Pipeline::publishDetection(const Frame& frame, const TargetDetection& det,
     s += ",\"u\":" + jsonNumber(det.center.x, 1);
     s += ",\"v\":" + jsonNumber(det.center.y, 1);
     s += ",\"confidence\":" + jsonNumber(det.confidence, 3);
+    s += ",\"box\":[" + jsonNumber(det.box.x, 1) + "," + jsonNumber(det.box.y, 1) +
+         "," + jsonNumber(det.box.width, 1) + "," + jsonNumber(det.box.height, 1) + "]";
     if (pose != nullptr) {
         s += ",\"pose_valid\":true";
     } else {
