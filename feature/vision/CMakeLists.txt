@@ -63,6 +63,10 @@ target_link_libraries(vision_node PRIVATE vision_core)
 add_executable(vision_make_map tools/make_gazebo_map.cpp)
 target_link_libraries(vision_make_map PRIVATE vision_core)
 
+# 以现有流水线测量计算耗时、等帧时间和进程 CPU，不修改生产算法。
+add_executable(vision_profile tools/profile_vision.cpp)
+target_link_libraries(vision_profile PRIVATE vision_core)
+
 # 可选实机 Gazebo 集成检查：默认关闭，保持普通视觉构建无需 Gazebo 开发包。
 option(VISION_GAZEBO_CHECKS "Build the live Gazebo scene checker" OFF)
 if(VISION_GAZEBO_CHECKS)
