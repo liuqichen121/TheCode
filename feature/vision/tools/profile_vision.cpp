@@ -14,13 +14,13 @@
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
 
-#include <algorithm>
 #include <chrono>
 #include <ctime>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <stdexcept>
+#include <string>
 #include <sys/resource.h>
 
 namespace {
@@ -43,6 +43,7 @@ template<class F> double micro(int count, F fn) {
 
 int main(int argc, char** argv) {
     try {
+        std::cout << std::unitbuf;
         if (argc != 4) throw std::invalid_argument("用法: vision_profile 配置.json 帧数 输出.csv");
         size_t consumed = 0;
         const int count = std::stoi(argv[2], &consumed);
@@ -99,6 +100,11 @@ int main(int argc, char** argv) {
         std::cout << "frames=" << count << ", wall_ms=" << ms(wallStart)
                   << ", process_cpu_ms=" << 1000.0 * (std::clock()-cpuStart)/CLOCKS_PER_SEC
                   << ", sim_span_s=" << (lastStamp-firstStamp)*1e-9 << ", json_bytes=" << sink.bytes << '\n';
+        // 连续采样结束就解除输入订阅，避免图像回调影响随后独立的微基准与资源释放。
+        source.reset();
+        rusage pipelineUsage{};
+        getrusage(RUSAGE_SELF, &pipelineUsage);
+        std::cout << "pipeline_peak_rss_kib=" << pipelineUsage.ru_maxrss << '\n';
         // 独立微基准不计入上述连续流水线统计，不对主流程插入额外图像处理。
         if (!sample.empty()) {
             cv::Mat gray, map = cv::imread(cfg.localizer.mapImage, cv::IMREAD_GRAYSCALE);
@@ -120,9 +126,12 @@ int main(int argc, char** argv) {
             const vision::GroundMapper mapper{cfg.localizer.fieldWidthM / map.cols, cfg.localizer.fieldHeightM};
             const auto H = cfg.camera.intrinsics.K() * cv::Matx33d(r(0,0),r(0,1),t[0],r(1,0),r(1,1),t[1],r(2,0),r(2,1),t[2]) * mapper.planeMatrix();
             vision::CameraPose recovered;
+            vision::Pose2D planar;
             cv::Point2d point;
             std::cout << "homography_pose_ms=" << micro(10000, [&] {
                 vision::poseFromPlaneHomography(H, cfg.camera.intrinsics, mapper, recovered);
+            }) << ", xy_yaw_ms=" << micro(20000, [&] {
+                planar = vision::pose2DFromCamera(sampleCamera);
             }) << ", backproject_ms=" << micro(20000, [&] {
                 vision::backProjectToPlane({640,500}, sampleCamera, cfg.camera.intrinsics, cfg.ledger.targetHeightM, point);
             }) << ", morphology_kernel_nonzero=" << cv::countNonZero(cv::getStructuringElement(cv::MORPH_ELLIPSE,{5,5})) << '\n';
