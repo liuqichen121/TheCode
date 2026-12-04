@@ -2,7 +2,7 @@
 # 输入：C++17 编译器、CMake >=3.16、OpenCV >=4.7 及下面列出的组件。
 # 步骤：设置语言标准/编译数据库 → 查找 OpenCV → 构建 vision_core → 链接运行/测试/地图工具。
 # 结果：vision_node 运行视觉流程，vision_tests 执行测试，vision_make_map 生成地面纹理。
-# CTest 基础七项，开启 VISION_WITH_GAZEBO 后增加图像/订阅测试；
+# CTest 基础八项（含距离约束），开启 VISION_WITH_GAZEBO 后增加图像/订阅测试；
 # VISION_GAZEBO_CHECKS 另可构建需要运行中世界的物理场景检查工具。
 # compile_commands.json 由 CMake 自动生成，供 clangd 获得真实头文件路径和编译参数。
 # 默认采用 Release；此脚本只定义构建规则，配置参数仍由运行时 JSON/命令行提供。
@@ -34,7 +34,11 @@ add_library(vision_core STATIC
     cpp/ResultPublisher.cpp
     cpp/SyntheticScene.cpp
     cpp/Pipeline.cpp
+    cpp/Cooperative.cpp
+    cpp/Fleet.cpp
 )
+find_package(Threads REQUIRED)
+target_link_libraries(vision_core PUBLIC Threads::Threads)
 
 # PUBLIC 将头文件路径与 OpenCV 链接依赖传播给使用 vision_core 的目标。
 target_include_directories(vision_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/h ${OpenCV_INCLUDE_DIRS})
@@ -87,6 +91,9 @@ if(VISION_WITH_GAZEBO)
 endif()
 add_executable(vision_tests tests/vision_tests.cpp)
 target_link_libraries(vision_tests PRIVATE vision_core)
+add_executable(vision_cooperative_tests tests/cooperative_tests.cpp)
+target_link_libraries(vision_cooperative_tests PRIVATE vision_core)
+add_test(NAME vision_cooperative COMMAND vision_cooperative_tests)
 foreach(group geometry config synthetic ledger pipeline localization)
     add_test(NAME vision_${group} COMMAND vision_tests ${group})
 endforeach()

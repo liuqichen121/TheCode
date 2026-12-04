@@ -12,6 +12,7 @@
 #include "VisionConfig.h"
 
 #include <gz/msgs/boolean.pb.h>
+#include <gz/msgs/clock.pb.h>
 #include <gz/msgs/image.pb.h>
 #include <gz/msgs/int32.pb.h>
 #include <gz/msgs/odometry.pb.h>
@@ -44,12 +45,22 @@ struct Observation {
 
 int main(int argc, char** argv) {
     try {
-        require(argc == 3, "用法: vision_gazebo_check 地图.png 截图.png（场景需暂停）");
+        require(argc == 3 || argc == 4, "用法: vision_gazebo_check 地图.png 截图.png [master|slave]（场景需暂停）");
+        const bool slave = argc == 4 && std::string(argv[3]) == "slave";
+        require(argc == 3 || slave || std::string(argv[3]) == "master", "未知车辆ID");
+        const std::string vehicleName = slave ? "vision_slave" : "vision_car";
         std::mutex mutex;
         std::condition_variable changed;
         cv::Mat latestImage;
         Observation latest;
         gz::transport::Node node;
+        int64_t clockNs = -1;
+        std::function<void(const gz::msgs::Clock&)> onClock = [&](const auto& message) {
+            std::lock_guard<std::mutex> lock(mutex);
+            clockNs = message.sim().sec()*1000000000LL + message.sim().nsec();
+            changed.notify_all();
+        };
+        require(node.Subscribe("/world/vision_arena/clock", onClock), "订阅时钟失败");
         std::function<void(const gz::msgs::Image&)> onImage = [&](const auto& message) {
             if (message.pixel_format_type() != gz::msgs::RGB_INT8 ||
                 message.width() != 1280 || message.height() != 720 ||
@@ -76,12 +87,12 @@ int main(int argc, char** argv) {
                            message.header().stamp().nsec();
             changed.notify_all();
         };
-        require(node.Subscribe("/vision_car/camera", onImage), "订阅相机失败");
-        require(node.Subscribe("/model/vision_car/odometry", onOdom), "订阅里程计失败");
+        require(node.Subscribe("/" + vehicleName + "/camera", onImage), "订阅相机失败");
+        require(node.Subscribe("/model/" + vehicleName + "/odometry", onOdom), "订阅里程计失败");
         // 同时检查物理世界位姿，避免轮子空转但轮式里程计仍报告移动的假通过。
         std::function<void(const gz::msgs::Pose_V&)> onWorld = [&](const auto& message) {
             for (const auto& pose : message.pose()) {
-                if (pose.name() != "vision_car") continue;
+                if (pose.name() != vehicleName) continue;
                 std::lock_guard<std::mutex> lock(mutex);
                 const auto& q = pose.orientation();
                 latest.worldX = pose.position().x();
@@ -97,7 +108,20 @@ int main(int argc, char** argv) {
         require(keyboard.Valid(), "创建按键发布端失败");
         // 等待节点发现；各按键发布后也留出到达控制器的时间，再推进物理仿真。
         std::this_thread::sleep_for(std::chrono::seconds(1));
-        int64_t targetTime = 0;
+        // 可在已经运行过的世界里检查，不能假设仿真时刻仍为0。
+        // 暂停世界未必主动重发clock；先单步一次，取得当前时间再设置绝对等待门限。
+        {
+            gz::msgs::WorldControl prime;
+            prime.set_pause(true); prime.set_multi_step(1);
+            gz::msgs::Boolean response; bool result = false;
+            require(node.Request("/world/vision_arena/control", prime, 5000, response, result)
+                    && result && response.data(), "初始化仿真时钟失败");
+            std::unique_lock<std::mutex> lock(mutex);
+            require(changed.wait_for(lock, std::chrono::seconds(5), [&]{return clockNs>=0;}),
+                    "等待仿真时钟失败");
+        }
+        int64_t targetTime;
+        { std::lock_guard<std::mutex> lock(mutex); targetTime = std::max<int64_t>(0, clockNs); }
         auto step = [&](unsigned count) {
             gz::msgs::WorldControl request;
             request.set_pause(true);
@@ -109,24 +133,36 @@ int main(int argc, char** argv) {
             targetTime += static_cast<int64_t>(count) * 1000000;
             std::unique_lock<std::mutex> lock(mutex);
             require(changed.wait_for(lock, std::chrono::seconds(30), [&] {
-                return latest.stamp >= targetTime - 40000000 && !latestImage.empty() && latest.hasWorldPose;
+                return clockNs >= targetTime && latest.stamp >= targetTime - 40000000 &&
+                       !latestImage.empty() && latest.hasWorldPose;
             }), "等待里程计/相机超时");
             return latest;
         };
         auto key = [&](int code) {
+            if (slave) {
+                switch(code) {
+                    case 16777235: code=73; break;
+                    case 16777237: code=75; break;
+                    case 16777234: code=74; break;
+                    case 16777236: code=76; break;
+                    case 83: code=32; break;
+                    default: break;
+                }
+            }
             gz::msgs::Int32 message;
             message.set_data(code);
             require(keyboard.Publish(message), "发送按键失败");
             std::this_thread::sleep_for(std::chrono::milliseconds(150));
         };
-        step(500);
+        const auto initial = step(500);
         cv::Mat image;
         {
             std::lock_guard<std::mutex> lock(mutex);
             image = latestImage.clone();
         }
         require(cv::imwrite(argv[2], image), "保存相机截图失败");
-        auto cfg = vision::defaultVisionConfig();
+        std::string warning;
+        auto cfg = vision::loadVisionConfig(slave ? "gazebo/slave.json" : "gazebo/vision.json", warning);
         cfg.localizer.mapImage = argv[1];
         cfg.localizer.periodMs = 0;
         vision::FloorPatternLocalizer localizer;
@@ -138,14 +174,19 @@ int main(int argc, char** argv) {
         require(localizer.process(gray, nullptr, pose, 0), "真实渲染画面不能匹配地面图，检查纹理 UV/光照");
         std::cout << "camera: " << image.cols << 'x' << image.rows
                   << ", map pose: " << vision::toString(pose.pose) << '\n';
-        require(std::hypot(pose.pose.x - 0.4, pose.pose.y - 0.4) < 0.05,
+        // 光心在底盘原点前方15cm；世界真值仅用于测试误差，不传给定位器。
+        const double cameraX = initial.worldX + .15 * std::cos(initial.worldYaw);
+        const double cameraY = initial.worldY + .15 * std::sin(initial.worldYaw);
+        require(std::hypot(pose.pose.x - cameraX, pose.pose.y - cameraY) < 0.05,
                 "地图方向或相机位置不一致，初始位置误差超过 5 cm");
         require(std::abs(vision::wrapPi(pose.pose.yaw - vision::deg2rad(90))) < vision::deg2rad(3),
                 "地图或相机航向误差超过 3 度");
         vision::ColorTargetDetector detector;
         require(detector.configure(cfg, error), error.c_str());
         std::vector<vision::TargetDetection> detections;
-        require(detector.detect(image, detections) && !detections.empty(), "初始画面未检出目标代理");
+        require(detector.detect(image, detections), "目标检测调用失败");
+        // 降低安装高度后远处代理可能不在视野内，空检测合法；目标识别由独立测试验证。
+        std::cout << "visible target proxies: " << detections.size() << '\n';
         auto before = step(100);
         for (int code : {16777235, 16777237, 16777234, 16777236}) {
             key(code);

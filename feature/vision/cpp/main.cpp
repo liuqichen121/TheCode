@@ -4,6 +4,7 @@
  *   默认读取 config/vision.json；命令行可覆盖 source、map、localizer、detector、
  *   max-frames、dump、record、verbose；--selftest [帧数] 切换到固定合成基线自测。
  *   source 可为摄像头索引、视频路径、synthetic 或可选 gazebo；相对路径按工作目录解释。
+ *   --fleet config/fleet.json 分派到Fleet.cpp：双路独立定位及外部距离约束，参数不与单车混用。
  * 【实现步骤】
  *   1. 解析命令行，读取配置，以命令行覆盖配置，再执行统一合法性检查。
  *   2. 普通运行时打开结果接收端；合成模式缺地图时生成一次临时地图。
@@ -28,7 +29,6 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
-#include <cstring>
 #include <string>
 #include <vector>
 #include <stdexcept>
@@ -40,6 +40,7 @@
 #include "ResultPublisher.h"
 #include "SyntheticScene.h"
 #include "VisionConfig.h"
+#include "Cooperative.h"
 
 namespace {
 
@@ -88,6 +89,7 @@ void printUsage() {
         "\n"
         "用法: vision_node [选项]\n"
         "  --config <path>     配置文件 (默认 config/vision.json)\n"
+        "  --fleet <path>      主车集中处理双路相机（fleet配置，可选--max-frames N）\n"
         "  --source <s>        帧源：摄像头索引(0) / 视频路径 / synthetic / gazebo\n"
         "  --map <path>        覆盖地面图案地图\n"
         "  --localizer <b>     floor_pattern | aruco | none\n"
@@ -403,6 +405,8 @@ int runMain(int argc, char** argv) {
 // 统一捕获标准异常，让配置解析/OpenCV/文件系统等错误以日志和非零退出码呈现。
 int main(int argc, char** argv) {
     try {
+        if (argc > 1 && std::string(argv[1]) == "--fleet")
+            return vision::runFleet(argc - 1, argv + 1);
         return runMain(argc, argv);
     } catch (const std::exception& error) {
         VLOG_ERROR("main", "%s", error.what());

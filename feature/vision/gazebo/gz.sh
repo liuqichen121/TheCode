@@ -21,7 +21,8 @@ fi
 unset LD_LIBRARY_PATH GZ_CONFIG_PATH GZ_SIM_GUI_PLUGIN_PATH GZ_SIM_SYSTEM_PLUGIN_PATH
 unset GZ_GUI_PLUGIN_PATH GZ_RENDERING_PLUGIN_PATH GZ_SIM_SERVER_CONFIG_PATH
 export PATH=/usr/local/bin:/usr/bin:/bin
-export GZ_PARTITION="${VISION_GZ_PARTITION:-vision_zh_ark}"
+# 双车版本使用新默认分组，避免连接仍暂停着的旧单车世界。
+export GZ_PARTITION="${VISION_GZ_PARTITION:-vision_zh_ark_dual}"
 gazebo_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 export GZ_SIM_RESOURCE_PATH="$gazebo_dir/models:$gazebo_dir${GZ_SIM_RESOURCE_PATH:+:$GZ_SIM_RESOURCE_PATH}"
 # sdf 命令独立于模拟器，不会读取其资源查找回调；为离线校验另提供 SDF_PATH。

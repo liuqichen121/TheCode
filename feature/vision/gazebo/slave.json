@@ -1,0 +1,56 @@
+{
+  "camera": {
+    "width": 1280,
+    "height": 720,
+    "fps": 30,
+    "hfovDeg": 100,
+    "fx": 537.0237639534593,
+    "fy": 537.0237639534593,
+    "cx": 640,
+    "cy": 360,
+    "dist": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "gazebo": {
+    "topic": "/vision_slave/camera",
+    "waitTimeoutMs": 0
+  },
+  "localizer": {
+    "backend": "floor_pattern",
+    "mapImage": "gazebo/materials/textures/complex_map.png",
+    "fieldWidthM": 3.2,
+    "fieldHeightM": 2.4,
+    "cameraHeightM": 0.2,
+    "periodMs": 500,
+    "maxTrackAgeMs": 1500,
+    "heightToleranceM": 0.06,
+    "queryScale": 0.5,
+    "siftContrastThreshold": 0.015,
+    "mapGridSize": 8
+  },
+  "detector": {
+    "backend": "color",
+    "label": "target_proxy",
+    "periodMs": 100
+  },
+  "ledger": {
+    "enabled": true,
+    "targetHeightM": 0.06
+  },
+  "publisher": {
+    "stdout": true,
+    "file": ""
+  },
+  "runtime": {
+    "source": "gazebo",
+    "verbose": 2,
+    "maxFrames": 0,
+    "dumpDir": "",
+    "dumpEveryN": 10
+  }
+}

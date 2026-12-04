@@ -115,13 +115,39 @@ bool FloorPatternLocalizer::configure(const VisionConfig& cfg,
         return false;
     }
 
-    sift_ = cv::SIFT::create(cfg_.siftFeatures);
+    sift_ = cv::SIFT::create(cfg_.siftFeatures, 3, cfg_.siftContrastThreshold);
     matcher_ = cv::makePtr<cv::FlannBasedMatcher>(
         cv::makePtr<cv::flann::KDTreeIndexParams>(5),
         cv::makePtr<cv::flann::SearchParams>(64));
 
     std::vector<cv::KeyPoint> kp;
-    sift_->detectAndCompute(mapGray_, cv::noArray(), kp, descriptors_);
+    if (cfg_.mapGridSize > 0) {
+        // 波浪等高对比区域会占满全图前N个特征，导致云层几乎没有地图参照。
+        // 先检测候选，各网格保留响应最好的配额，再将空余预算分给其余强特征。
+        auto mapSift = cv::SIFT::create(0, 3, cfg_.siftContrastThreshold);
+        std::vector<cv::KeyPoint> candidates;
+        mapSift->detect(mapGray_, candidates);
+        std::sort(candidates.begin(), candidates.end(), [](const auto& a, const auto& b) {
+            return a.response > b.response;
+        });
+        const int cols = cfg_.mapGridSize;
+        const int rows = std::max(1, static_cast<int>(std::lround(cols * mapGray_.rows / double(mapGray_.cols))));
+        const int quota = cfg_.siftFeatures / (rows * cols);
+        std::vector<int> counts(rows * cols, 0);
+        std::vector<bool> selected(candidates.size(), false);
+        for (size_t i = 0; i < candidates.size() && kp.size() < static_cast<size_t>(cfg_.siftFeatures); ++i) {
+            const auto& point = candidates[i];
+            const int col = std::clamp(static_cast<int>(point.pt.x * cols / mapGray_.cols), 0, cols-1);
+            const int row = std::clamp(static_cast<int>(point.pt.y * rows / mapGray_.rows), 0, rows-1);
+            if (counts[row * cols + col] >= quota) continue;
+            ++counts[row * cols + col]; selected[i] = true; kp.push_back(point);
+        }
+        for (size_t i = 0; i < candidates.size() && kp.size() < static_cast<size_t>(cfg_.siftFeatures); ++i)
+            if (!selected[i]) kp.push_back(candidates[i]);
+        sift_->compute(mapGray_, kp, descriptors_);
+    } else {
+        sift_->detectAndCompute(mapGray_, cv::noArray(), kp, descriptors_);
+    }
     keypointMapPx_.reserve(kp.size());
     for (const auto& k : kp) keypointMapPx_.push_back(k.pt);
 
@@ -129,6 +155,9 @@ bool FloorPatternLocalizer::configure(const VisionConfig& cfg,
         err = "地图特征太少，检查地图图是否为空或过于单调";
         return false;
     }
+    // 地图固定：只构建一次 KD 树；特征不足时先退出，避免用空描述子建立索引。
+    matcher_->add(std::vector<cv::Mat>{descriptors_});
+    matcher_->train();
     VLOG_INFO(kTag, "map %dx%d (%.3f mm/px), features=%d", mapGray_.cols, mapGray_.rows,
               mapper_.metersPerPixel * 1000.0, descriptors_.rows);
     return true;
@@ -230,7 +259,19 @@ bool FloorPatternLocalizer::recoverGlobal(const cv::Mat& gray,
                                           LocalizationResult& out) {
     std::vector<cv::KeyPoint> kp;
     cv::Mat desc;
-    sift_->detectAndCompute(gray, cv::noArray(), kp, desc);
+    // 低安装高度会把地面纹理放大；缩小查询图也可改善与正射地图的尺度匹配。
+    // 只缩小全局SIFT，不改几何内参/光流图像；关键点按实际缩放比例还原。
+    cv::Mat query = gray;
+    if (cfg_.queryScale < 1.0) {
+        const cv::Size size(std::max(16, static_cast<int>(std::lround(gray.cols * cfg_.queryScale))),
+                            std::max(16, static_cast<int>(std::lround(gray.rows * cfg_.queryScale))));
+        cv::resize(gray, query, size, 0, 0, cv::INTER_AREA);
+    }
+    sift_->detectAndCompute(query, cv::noArray(), kp, desc);
+    if (query.size() != gray.size()) for (auto& point : kp) {
+        point.pt.x *= static_cast<float>(gray.cols) / query.cols;
+        point.pt.y *= static_cast<float>(gray.rows) / query.rows;
+    }
     if (desc.rows < cfg_.minInliers) {
         if (++diagCounter_ % 30 == 1) {
             VLOG_WARN(kTag, "当前帧可用特征过少（%d），画面可能过曝/过暗/失焦", desc.rows);
@@ -240,7 +281,7 @@ bool FloorPatternLocalizer::recoverGlobal(const cv::Mat& gray,
 
     std::vector<std::vector<cv::DMatch>> knn;
     // 从当前画面查询地图；反方向在低分辨率画面中容易把很多地图点挤到同一像素。
-    matcher_->knnMatch(desc, descriptors_, knn, 2);
+    matcher_->knnMatch(desc, knn, 2);
 
     std::vector<cv::Point2f> mapPts, imgPts;
     mapPts.reserve(knn.size());

@@ -16,10 +16,13 @@
     "mapImage": "config/map.png",
     "fieldWidthM": 3.2,
     "fieldHeightM": 2.4,
-    "cameraHeightM": 0.5,
-    "heightToleranceM": 0.14,
+    "cameraHeightM": 0.2,
+    "heightToleranceM": 0.06,
     "searchRadiusM": -1.0,
     "siftFeatures": 6000,
+    "queryScale": 0.5,
+    "siftContrastThreshold": 0.015,
+    "mapGridSize": 8,
     "ratio": 0.8,
     "ransacPx": 3.0,
     "minInliers": 15,
@@ -27,8 +30,8 @@
     "tracking": true,
     "minTrackPoints": 12,
     "reseedPoints": 40,
-    "periodMs": 200,
-    "maxTrackAgeMs": 1000
+    "periodMs": 500,
+    "maxTrackAgeMs": 1500
   },
 
   "aruco": {
@@ -78,7 +81,7 @@
     "blurSigma": 1.0,
     "noiseSigma": 2.0,
     "lightGradient": 0.3,
-    "pitchDeg": 35.0,
+    "pitchDeg": 65.0,
     "speedMps": 0.2,
     "routeMarginM": 0.4,
     "targetEnabled": true,

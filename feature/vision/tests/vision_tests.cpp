@@ -321,6 +321,23 @@ void localizationTests() {
     cv::Mat blank(gray.size(), gray.type(), cv::Scalar(0));
     require(!localizer.process(blank, nullptr, result, 1000000000) && !result.pose.valid,
             "完全遮挡必须失效，不能沿用成功结果");
+    cfg.localizer.queryScale = 0.5;
+    cfg.localizer.searchRadiusM = -1;
+    cfg.localizer.maxTrackAgeMs = 1000;
+    require(localizer.configure(cfg, cfg.camera.intrinsics, error), error);
+    require(localizer.process(gray, nullptr, result, 0), "缩小查询图仍应完成全局定位");
+    require(std::hypot(result.pose.x - frame.groundTruth.x,
+                       result.pose.y - frame.groundTruth.y) < 0.03,
+            "缩放关键点必须还原到原图，不能改变几何尺度");
+    require(localizer.process(gray, nullptr, result, 100000000) && result.tracked,
+            "缩小全局查询后，原分辨率光流仍应有效");
+    cfg.localizer.mapGridSize = 8;
+    cfg.localizer.siftContrastThreshold = 0.015;
+    require(localizer.configure(cfg, cfg.camera.intrinsics, error), error);
+    require(localizer.process(gray, nullptr, result, 0), "地图均匀分区后仍应完成全局定位");
+    require(std::hypot(result.pose.x - frame.groundTruth.x,
+                       result.pose.y - frame.groundTruth.y) < 0.03,
+            "地图分区不能破坏描述子与坐标的对应关系");
     cfg.localizer.fieldHeightM = 3.2;
     require(!localizer.configure(cfg, cfg.camera.intrinsics, error), "不等比例地图不得静默定位");
 }

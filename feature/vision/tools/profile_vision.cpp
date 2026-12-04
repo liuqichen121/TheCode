@@ -118,9 +118,13 @@ int main(int argc, char** argv) {
                 cv::makePtr<cv::flann::KDTreeIndexParams>(5), cv::makePtr<cv::flann::SearchParams>(64));
             std::vector<std::vector<cv::DMatch>> matches;
             const double matchMs = micro(8, [&] { matcher->knnMatch(desc, mapDesc, matches, 2); });
+            matcher->add(std::vector<cv::Mat>{mapDesc});
+            matcher->train();
+            const double cachedMs = micro(8, [&] { matcher->knnMatch(desc, matches, 2); });
             std::cout << "map_features=" << mapKp.size() << ", query_features=" << kp.size()
                       << ", descriptor_dim=" << desc.cols << ", descriptor_bytes=" << desc.elemSize()
-                      << ", sift_ms=" << siftMs << ", flann_with_index_ms=" << matchMs << '\n';
+                      << ", micro_query_scale=1, sift_ms=" << siftMs << ", flann_with_index_ms=" << matchMs
+                      << ", flann_cached_ms=" << cachedMs << '\n';
             const auto& r = sampleCamera.R;
             const auto& t = sampleCamera.t;
             const vision::GroundMapper mapper{cfg.localizer.fieldWidthM / map.cols, cfg.localizer.fieldHeightM};

@@ -92,6 +92,11 @@
       <uri>../models/vision_car/model.sdf</uri><name>vision_car</name>
       <pose>0.4 0.4 0.041 0 0 1.57079632679</pose>
     </include>
+    <!-- 从车独立相机与控制话题；I/K前后，J/L旋转，空格停车。 -->
+    <include>
+      <uri>../models/vision_slave/model.sdf</uri><name>vision_slave</name>
+      <pose>1.2 0.4 0.041 0 0 1.57079632679</pose>
+    </include>
     <!-- forward: linear.x=0.2 m/s, angular.z=0 rad/s；不叠加上一个按键的速度。 -->
     <plugin filename="gz-sim-triggered-publisher-system" name="gz::sim::systems::TriggeredPublisher">
       <input type="gz.msgs.Int32" topic="/keyboard/keypress"><match field="data">16777235</match></input>
@@ -116,6 +121,26 @@
     <plugin filename="gz-sim-triggered-publisher-system" name="gz::sim::systems::TriggeredPublisher">
       <input type="gz.msgs.Int32" topic="/keyboard/keypress"><match field="data">83</match></input>
       <output type="gz.msgs.Twist" topic="/model/vision_car/cmd_vel">linear: {x: 0}, angular: {z: 0}</output>
+    </plugin>
+    <plugin filename="gz-sim-triggered-publisher-system" name="gz::sim::systems::TriggeredPublisher">
+      <input type="gz.msgs.Int32" topic="/keyboard/keypress"><match field="data">73</match></input>
+      <output type="gz.msgs.Twist" topic="/model/vision_slave/cmd_vel">linear: {x: 0.2}, angular: {z: 0}</output>
+    </plugin>
+    <plugin filename="gz-sim-triggered-publisher-system" name="gz::sim::systems::TriggeredPublisher">
+      <input type="gz.msgs.Int32" topic="/keyboard/keypress"><match field="data">75</match></input>
+      <output type="gz.msgs.Twist" topic="/model/vision_slave/cmd_vel">linear: {x: -0.2}, angular: {z: 0}</output>
+    </plugin>
+    <plugin filename="gz-sim-triggered-publisher-system" name="gz::sim::systems::TriggeredPublisher">
+      <input type="gz.msgs.Int32" topic="/keyboard/keypress"><match field="data">74</match></input>
+      <output type="gz.msgs.Twist" topic="/model/vision_slave/cmd_vel">linear: {x: 0}, angular: {z: 0.8}</output>
+    </plugin>
+    <plugin filename="gz-sim-triggered-publisher-system" name="gz::sim::systems::TriggeredPublisher">
+      <input type="gz.msgs.Int32" topic="/keyboard/keypress"><match field="data">76</match></input>
+      <output type="gz.msgs.Twist" topic="/model/vision_slave/cmd_vel">linear: {x: 0}, angular: {z: -0.8}</output>
+    </plugin>
+    <plugin filename="gz-sim-triggered-publisher-system" name="gz::sim::systems::TriggeredPublisher">
+      <input type="gz.msgs.Int32" topic="/keyboard/keypress"><match field="data">32</match></input>
+      <output type="gz.msgs.Twist" topic="/model/vision_slave/cmd_vel">linear: {x: 0}, angular: {z: 0}</output>
     </plugin>
   </world>
 </sdf>

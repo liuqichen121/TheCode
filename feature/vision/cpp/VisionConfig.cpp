@@ -195,6 +195,9 @@ VisionConfig loadVisionConfig(const std::string& path, std::string& warning) {
     L.heightToleranceM = readDouble(loc, "heightToleranceM", L.heightToleranceM);
     L.searchRadiusM = readDouble(loc, "searchRadiusM", L.searchRadiusM);
     L.siftFeatures = readInt(loc, "siftFeatures", L.siftFeatures);
+    L.queryScale = readDouble(loc, "queryScale", L.queryScale);
+    L.siftContrastThreshold = readDouble(loc, "siftContrastThreshold", L.siftContrastThreshold);
+    L.mapGridSize = readInt(loc, "mapGridSize", L.mapGridSize);
     L.ratio = readDouble(loc, "ratio", L.ratio);
     L.ransacPx = readDouble(loc, "ransacPx", L.ransacPx);
     L.minInliers = readInt(loc, "minInliers", L.minInliers);
@@ -290,6 +293,11 @@ bool validateVisionConfig(const VisionConfig& cfg, std::string& err) {
     const auto positive = [](double value) { return std::isfinite(value) && value > 0.0; };
     const auto nonnegative = [](double value) { return std::isfinite(value) && value >= 0.0; };
     const auto& C = cfg.camera;
+    if (!positive(cfg.localizer.queryScale) || cfg.localizer.queryScale > 1.0)
+        return fail("localizer.queryScale 必须在 (0,1] 内");
+    if (!positive(cfg.localizer.siftContrastThreshold) || cfg.localizer.siftContrastThreshold > 1.0 ||
+        cfg.localizer.mapGridSize < 0 || cfg.localizer.mapGridSize > 32)
+        return fail("siftContrastThreshold须在(0,1]，mapGridSize须在[0,32]");
     if (cfg.gazebo.topic.size() < 2 || cfg.gazebo.topic.front() != '/' || cfg.gazebo.waitTimeoutMs < 0)
         return fail("gazebo.topic 须为绝对话题，waitTimeoutMs 须非负（0 无限等待）");
     if (C.width <= 0 || C.height <= 0 || C.fps <= 0 || !positive(C.hfovDeg) || C.hfovDeg >= 179.0)
