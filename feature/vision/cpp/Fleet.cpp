@@ -55,6 +55,14 @@ public:
         // 文件保留完整JSONL，终端只按每车/协同分别节流，避免60Hz消息淹没定位属性。
         cv::FileStorage message(line, cv::FileStorage::READ|cv::FileStorage::MEMORY|cv::FileStorage::FORMAT_JSON);
         auto m=message.root();auto type=str(m,"type");
+        if(type=="target"){
+            auto vehicle=str(m,"vehicle_id"); auto label=str(m,"label");
+            auto key=vehicle+":"+label; auto now=Clock::now();
+            if(now-lastPrinted[key]>=std::chrono::milliseconds(summaryMs)){
+                lastPrinted[key]=now; std::cout<<"["<<vehicle<<"] target="<<label
+                    <<" score="<<num(m,"confidence",0)<<" pixel=("<<num(m,"u",0)<<","<<num(m,"v",0)<<")"<<std::endl;
+            }return;
+        }
         if(type!="pose"&&type!="cooperative_pose")return;
         auto id=type=="pose"?str(m,"vehicle_id"):"COOP";
         auto now=Clock::now();if(now-lastPrinted[id]<std::chrono::milliseconds(summaryMs))return;

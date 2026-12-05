@@ -93,7 +93,7 @@ void printUsage() {
         "  --source <s>        帧源：摄像头索引(0) / 视频路径 / synthetic / gazebo\n"
         "  --map <path>        覆盖地面图案地图\n"
         "  --localizer <b>     floor_pattern | aruco | none\n"
-        "  --detector <b>      color | template | none\n"
+        "  --detector <b>      color | template | yolo | none\n"
         "  --max-frames <n>    处理帧数上限 (0=不限)\n"
         "  --dump <dir>        保存带标注的帧（每 10 帧一张）\n"
         "  --record <file>     结果另存 JSONL 文件\n"

@@ -33,14 +33,14 @@
     "siftContrastThreshold": 0.01,
     "mapGridSize": 16,
     "siftFeatures": 20000,
-    "mapFeatureScale": 2
+    "mapFeatureScale": 1
   },
   "detector": {
-    "backend": "color",
+    "backend": "yolo",
     "label": "target_proxy",
-    "periodMs": 100,
-    "model": "models/dolls.onnx",
-    "classesFile": "models/dolls.names",
+    "periodMs": 200,
+    "model": "models/yolov8n-coco.onnx",
+    "classesFile": "models/coco.names",
     "inputSize": 640,
     "confidenceThreshold": 0.35,
     "nmsThreshold": 0.45

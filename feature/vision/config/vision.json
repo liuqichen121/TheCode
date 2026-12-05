@@ -30,7 +30,7 @@
     "reseedPoints": 40,
     "periodMs": 500,
     "maxTrackAgeMs": 1500,
-    "mapFeatureScale": 2
+    "mapFeatureScale": 1
   },
   "aruco": {
     "dictionary": "DICT_4X4_50",
@@ -38,8 +38,8 @@
     "layout": []
   },
   "detector": {
-    "backend": "color",
-    "periodMs": 100,
+    "backend": "yolo",
+    "periodMs": 200,
     "label": "doll",
     "minAreaPx": 300,
     "maxAreaPx": 200000,
@@ -55,8 +55,8 @@
     ],
     "templateImage": "config/template.png",
     "templateMinInliers": 12,
-    "model": "models/dolls.onnx",
-    "classesFile": "models/dolls.names",
+    "model": "models/yolov8n-coco.onnx",
+    "classesFile": "models/coco.names",
     "inputSize": 640,
     "confidenceThreshold": 0.35,
     "nmsThreshold": 0.45

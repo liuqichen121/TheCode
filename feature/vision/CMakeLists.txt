@@ -113,3 +113,14 @@ endforeach()
 add_test(NAME vision_selftest
          COMMAND vision_node --selftest 30 --verbose 1
          WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR})
+
+# 验证YOLO输出坐标、类别和NMS；不依赖外部模型文件。
+add_executable(vision_yolo_tests tests/yolo_tests.cpp)
+target_link_libraries(vision_yolo_tests PRIVATE vision_core)
+add_test(NAME vision_yolo COMMAND vision_yolo_tests)
+
+# 保存无标注训练原图，以及独立检查导出的检测模型。
+add_executable(vision_capture tools/capture_dataset.cpp)
+target_link_libraries(vision_capture PRIVATE vision_core)
+add_executable(vision_detect tools/detect_image.cpp)
+target_link_libraries(vision_detect PRIVATE vision_core)

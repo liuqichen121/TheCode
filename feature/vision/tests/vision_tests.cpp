@@ -142,6 +142,14 @@ void configTests() {
     require(cfg.gazebo.topic == "/test/camera" && cfg.gazebo.waitTimeoutMs == 17, "读取 Gazebo 输入配置");
     cfg.gazebo.waitTimeoutMs = -1;
     require(!validateVisionConfig(cfg, error), "等帧超时不能是负数");
+    json.write(R"({"detector":{"backend":"yolo","model":"m.onnx","classesFile":"c.names","inputSize":320,"confidenceThreshold":0.4,"nmsThreshold":0.5}})");
+    cfg = loadVisionConfig(json.path, warning);
+    require(validateVisionConfig(cfg, error), error);
+    require(cfg.detector.inputSize == 320 && cfg.detector.model == "m.onnx", "YOLO配置读取");
+    cfg.detector.inputSize = 319;
+    require(!validateVisionConfig(cfg, error), "YOLO输入必须为32倍数");
+    cfg.detector.inputSize = 320; cfg.detector.classesFile.clear();
+    require(!validateVisionConfig(cfg, error), "YOLO类别文件路径必填");
     for (const auto& bad : {
         R"({"synthetic":{"noiseSigma":"wrong"}})",
         R"({"camera":{"width":1.5}})",

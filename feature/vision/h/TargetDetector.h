@@ -27,8 +27,8 @@ namespace vision {
 struct TargetDetection {
     cv::Rect2f box;             ///< 输入图像上的轴对齐矩形（像素）
     cv::Point2f center;         ///< 矩形中心，用于后续固定高度平面反投影
-    float confidence = 0.0f;    ///< 启发式质量分，并非类别概率
-    std::string label;          ///< 从配置复制的统一标签
+    float confidence = 0.0f;    ///< color/template为启发式质量分；YOLO为网络类别分数，均非定位概率
+    std::string label;          ///< color/template为统一标签；YOLO来自类别文件
     int inliers = 0;            ///< 模板后端的几何一致点数；颜色后端不填
 };
 

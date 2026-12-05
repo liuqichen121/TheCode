@@ -58,7 +58,7 @@ public:
     gz::transport::Node node;
     std::array<gz::transport::Node::Publisher,2> commands;
     gz::math::Vector3d mount{.15,0,.06};
-    double pitch=65;
+    double pitch=35;
     bool coop=false;int64_t coopStamp=-1;
     int port=15150;
     explicit Bridge(const std::string& config){

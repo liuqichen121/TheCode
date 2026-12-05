@@ -4,6 +4,7 @@
 set -euo pipefail
 vision_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$vision_dir"
+./tools/fetch_yolo_model.sh
 mkdir -p build-gazebo
 exec 9>build-gazebo/demo.lock
 flock -n 9 || { echo '双车联调已在运行，请使用已打开的窗口。'; exit 1; }

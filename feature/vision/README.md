@@ -5,6 +5,8 @@
 本工程的目标：**从摄像头取帧，估计相机在场地的绝对位姿，识别目标玩偶并估计其场地坐标，把结果按 JSON Lines 发出一行一条**。当前是 C++17 可运行原型，已补充独立几何、配置、仿真、目标关联、流水线及定位调度测试；尚未完成实车全局定位、玩偶分类和抓取精度验收。输出的 `confidence` 是启发式质量分数，不是经过标定的正确概率。
 地图样式、玩偶样式、接收端口都未定，因此三者全部做成"配置驱动 + 接口抽象"，换实现不动主流程。本目录是本地算法原型；后续按 Cooperative-Ark-Vision 的工程结构集成，并与 Cooperative-Ark 的电控接口对齐，当前 JSON Lines 不是双方已确认的通信协议。
 
+当前YOLO接入、35°相机角度及训练步骤见[第18节](#18-yolo目标识别与前方视野2026-12-05)及[训练指南](docs/YOLO_TRAINING.md)。以下第17节记录此前65°方案。
+
 当前10cm相机与可见双车联调见[第17节](#17-10cm相机可见双车联调与协同测试)。双车计算与外部距离接口见[第15节](#15-双车集中定位低位相机与外部距离约束2026-12-04)。
 
 ## 0. 规则依据与当前阶段
@@ -748,3 +750,32 @@ cd feature/vision
 普通CTest 8/8、Gazebo CTest 9/9通过；另执行`vision_sim_console --selftest`验证长纳秒时间戳解析。调试面板直接解析原始时间戳，避免OpenCV JSON整数节点的32位截断影响同步测试。
 
 新增文件：`gazebo/demo.sh`组织一键运行；`gazebo/tools/fleet_console.cpp`提供Qt位置面板、仅GUI标记与协同测试；CMake的`VISION_SIM_CONSOLE`控制可选Qt依赖，普通无Gazebo构建不需要Qt。
+
+
+## 18. YOLO目标识别与前方视野（2026-12-05）
+
+相机保持离地10cm，向下俯角改为35°，HFOV120°不变；目标识别需要前方视野，不能继续只拍脚下。两车SDF和调试面板光轴标记同步修改。当前地图特征缩放改为1，queryScale仍为0.5，其余高度/内参不变。65°版本的覆盖率与速度结果不代表本版本。
+
+[YOLO后端](cpp/YoloDetector.cpp)用OpenCV DNN加载YOLOv8/YOLO11 detect ONNX，固定输入640×640、batch=1、FP32、无内置NMS。支持多类别、保持比例补边、像素框还原、按类别NMS；网络在初始化时加载并检查输出，错误模型/类别数会拒绝启动。配置字段为detector.backend/model/classesFile/inputSize/confidenceThreshold/nmsThreshold/periodMs；[主车](gazebo/vision.json)、[从车](gazebo/slave.json)默认使用已下载的COCO示例模型。检测周期200ms不等于保证5FPS，目前仅CPU后端，未接i.MX95 NPU。
+
+一键运行：
+
+```bash
+cd /home/liuqichen121/TheCode/feature/vision
+./tools/fetch_yolo_model.sh
+VISION_CPUSET=0-2 ./gazebo/demo.sh
+```
+
+终端增加target类别、网络分数、中心像素；原始JSONL增加box字段。Gazebo两个ImageDisplay仍显示原始传感器图片，想看画框结果可使用单车--dump，或[单图检测工具](tools/detect_image.cpp)：
+
+```bash
+./gazebo/gz.sh --exec ./build-gazebo/vision_detect gazebo/vision.json 原图.png 标注结果.png
+```
+
+COCO示例模型并未训练比赛玩偶：实测会把地图中的图案识别为surfboard，把红色椭球识别为frisbee，不能把这些输出当成合格的比赛识别结果。必须采集实物玩偶与空场地图负样本，并使用专门训练的模型替换。
+
+完整步骤见[训练、验证、导出与双车部署指南](docs/YOLO_TRAINING.md)，配套[数据配置模板](training/dolls.yaml)和[原图采集工具](tools/capture_dataset.cpp)。后者只取原始相机帧，不画框、不混入仿真真值。类别模板bear/rabbit/duck仅占位，应按实际玩偶修改。
+
+验证记录：普通构建9/9 CTest通过；真实COCO ONNX已完成加载、空图前向和Gazebo图片识别；35°两车初始场景均看见红色代理，原始scale=2配置的地面定位误差分别约1mm和1.1cm，前后行驶与原地旋转检查通过。改为mapFeatureScale=1后，带YOLO的协同静态场景1～3通过，场景4从车定位不稳定，测试中止，运动阶段未执行。此版本尚不能宣称全场协同定位验收通过；下一步需要更多摆位数据评估视角与地图特征策略。
+
+目标二维识别与米制定位需分别验收：框中心投影仍假设目标中心高6cm，玩偶尺寸变化或高于10cm光心时不能保证正确。后续应按实物定义接地点/关键点，并标定外参，不能用网络类别分数替代场地坐标误差。
